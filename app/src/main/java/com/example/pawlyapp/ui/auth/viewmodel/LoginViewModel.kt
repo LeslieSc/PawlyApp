@@ -23,6 +23,7 @@ class LoginViewModel(
 
     private val session = SessionPreferences(application)
     private val authService = AuthRetrofitClient.authService
+    private val demoMode = true
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
@@ -31,7 +32,31 @@ class LoginViewModel(
         username: String,
         password: String
     ) {
+        if (demoMode) {
 
+            if (username.trim() == "admin" && password == "123456") {
+
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = null,
+                        isLoggedIn = true,
+                        showBiometricPromptDialog = false
+                    )
+                }
+
+            } else {
+
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = "Credenciales de prueba incorrectas"
+                    )
+                }
+            }
+
+            return
+        }
         if (username.isBlank() || password.isBlank()) {
             _uiState.update {
                 it.copy(
