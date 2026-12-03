@@ -42,9 +42,9 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
 import com.example.pawlyapp.ui.home.model.Walk
-import com.example.pawlyapp.ui.theme.PawlyBrown
-import com.example.pawlyapp.ui.theme.PawlyDarkBrown
-import com.example.pawlyapp.ui.theme.PawlyTextSoft
+import com.example.pawlyapp.ui.theme.PawlyPurple
+import com.example.pawlyapp.ui.theme.PawlyDarkGreen
+import com.example.pawlyapp.ui.theme.PawlyMutedText
 import com.example.pawlyapp.ui.theme.PawlyWhite
 
 import java.util.Locale
@@ -103,7 +103,7 @@ fun WalkCard(
                         }
                     )
                     .clipToBounds()
-                    .background(PawlyBrown)
+                    .background(PawlyPurple)
             ) {
 
                 // Mostrar imagen si existe
@@ -238,7 +238,7 @@ fun WalkCard(
                         ),
 
                         fontWeight = FontWeight.SemiBold,
-                        color = PawlyBrown
+                        color = PawlyPurple
                     )
 
                     Spacer(
@@ -252,7 +252,7 @@ fun WalkCard(
                         style = MaterialTheme.typography
                             .bodySmall,
 
-                        color = PawlyTextSoft
+                        color = PawlyMutedText
                     )
                 }
             }
@@ -281,7 +281,7 @@ private fun WalkStat(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = PawlyBrown
+            tint = PawlyPurple
         )
 
         Text(
@@ -291,7 +291,7 @@ private fun WalkStat(
                 .titleMedium,
 
             fontWeight = FontWeight.Bold,
-            color = PawlyDarkBrown
+            color = PawlyDarkGreen
         )
 
         Text(
@@ -300,7 +300,7 @@ private fun WalkStat(
             style = MaterialTheme.typography
                 .bodySmall,
 
-            color = PawlyTextSoft
+            color = PawlyMutedText
         )
     }
 }

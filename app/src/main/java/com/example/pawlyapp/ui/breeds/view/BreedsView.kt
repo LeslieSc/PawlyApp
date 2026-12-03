@@ -32,11 +32,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.pawlyapp.ui.breeds.model.RazaPerro
 import com.example.pawlyapp.ui.breeds.viewmodel.BreedsViewModel
-import com.example.pawlyapp.ui.theme.PawlyBrown
-import com.example.pawlyapp.ui.theme.PawlyCream
-import com.example.pawlyapp.ui.theme.PawlyDarkBrown
-import com.example.pawlyapp.ui.theme.PawlySoftBeige
-import com.example.pawlyapp.ui.theme.PawlyTextSoft
+import com.example.pawlyapp.ui.theme.PawlyPurple
+import com.example.pawlyapp.ui.theme.PawlyBackground
+import com.example.pawlyapp.ui.theme.PawlyDarkGreen
+import com.example.pawlyapp.ui.theme.PawlyTint
+import com.example.pawlyapp.ui.theme.PawlyMutedText
 import com.example.pawlyapp.ui.theme.PawlyWhite
 
 /**
@@ -69,7 +69,7 @@ fun BreedsView(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(PawlyCream)
+            .background(PawlyBackground)
     ) {
         // Encabezado reducido para aprovechar mejor el espacio.
         CompactBreedsHeader(onBack = onBack)
@@ -120,7 +120,7 @@ fun BreedsView(
                 isLoading -> {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
-                        color = PawlyBrown
+                        color = PawlyPurple
                     )
                 }
 
@@ -134,7 +134,7 @@ fun BreedsView(
                     ) {
                         Text(
                             text = "Ocurrió un error al cargar las razas:\n$error",
-                            color = PawlyDarkBrown,
+                            color = PawlyDarkGreen,
                             style = MaterialTheme.typography.bodyLarge,
                             textAlign = TextAlign.Center
                         )
@@ -144,7 +144,7 @@ fun BreedsView(
                         Button(
                             onClick = { viewModel.fetchBreeds() },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = PawlyBrown
+                                containerColor = PawlyPurple
                             ),
                             shape = RoundedCornerShape(20.dp)
                         ) {
@@ -169,7 +169,7 @@ fun BreedsView(
                             imageVector = Icons.Default.SearchOff,
                             contentDescription = null,
                             modifier = Modifier.size(48.dp),
-                            tint = PawlyTextSoft
+                            tint = PawlyMutedText
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
@@ -181,7 +181,7 @@ fun BreedsView(
                                 "No hay razas disponibles en este momento."
                             },
                             style = MaterialTheme.typography.bodyLarge,
-                            color = PawlyDarkBrown,
+                            color = PawlyDarkGreen,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center
                         )
@@ -228,7 +228,7 @@ private fun CompactBreedsHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(PawlyBrown)
+            .background(PawlyPurple)
             .statusBarsPadding()
             .height(48.dp)
             .padding(horizontal = 16.dp),
@@ -276,7 +276,7 @@ private fun CompactSearchTextField(
         placeholder = {
             Text(
                 text = "Buscar razas...",
-                color = PawlyTextSoft,
+                color = PawlyMutedText,
                 style = MaterialTheme.typography.bodyMedium
             )
         },
@@ -284,7 +284,7 @@ private fun CompactSearchTextField(
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = "Buscar",
-                tint = PawlyBrown
+                tint = PawlyPurple
             )
         },
         trailingIcon = {
@@ -299,7 +299,7 @@ private fun CompactSearchTextField(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Limpiar búsqueda",
-                        tint = PawlyBrown
+                        tint = PawlyPurple
                     )
                 }
             }
@@ -310,10 +310,10 @@ private fun CompactSearchTextField(
             focusedContainerColor = PawlyWhite,
             unfocusedContainerColor = PawlyWhite,
             disabledContainerColor = PawlyWhite,
-            focusedBorderColor = PawlyBrown,
-            unfocusedBorderColor = PawlySoftBeige,
-            focusedLeadingIconColor = PawlyBrown,
-            unfocusedLeadingIconColor = PawlyTextSoft
+            focusedBorderColor = PawlyPurple,
+            unfocusedBorderColor = PawlyTint,
+            focusedLeadingIconColor = PawlyPurple,
+            unfocusedLeadingIconColor = PawlyMutedText
         )
     )
 }
@@ -390,16 +390,16 @@ private fun CompactFilterDropdownChip(
             onClick = { expanded = true },
             shape = RoundedCornerShape(20.dp),
             color = if (isActive) {
-                PawlyBrown
+                PawlyPurple
             } else {
-                PawlySoftBeige
+                PawlyTint
             },
             border = BorderStroke(
                 width = 1.dp,
                 color = if (isActive) {
-                    PawlyBrown
+                    PawlyPurple
                 } else {
-                    PawlySoftBeige
+                    PawlyTint
                 }
             ),
             modifier = Modifier.fillMaxWidth()
@@ -426,7 +426,7 @@ private fun CompactFilterDropdownChip(
                     color = if (isActive) {
                         PawlyWhite
                     } else {
-                        PawlyDarkBrown
+                        PawlyDarkGreen
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -439,7 +439,7 @@ private fun CompactFilterDropdownChip(
                     tint = if (isActive) {
                         PawlyWhite
                     } else {
-                        PawlyDarkBrown
+                        PawlyDarkGreen
                     },
                     modifier = Modifier.size(18.dp)
                 )
@@ -459,9 +459,9 @@ private fun CompactFilterDropdownChip(
                             text = option,
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (option == selectedValue) {
-                                PawlyBrown
+                                PawlyPurple
                             } else {
-                                PawlyDarkBrown
+                                PawlyDarkGreen
                             },
                             fontWeight = if (option == selectedValue) {
                                 FontWeight.Bold
@@ -502,7 +502,7 @@ private fun SubtleResultsCounter(
             "$count razas disponibles"
         },
         style = MaterialTheme.typography.labelMedium,
-        color = PawlyTextSoft,
+        color = PawlyMutedText,
         fontWeight = FontWeight.Medium,
         modifier = Modifier.padding(
             horizontal = 20.dp,
@@ -547,7 +547,7 @@ private fun CompactBreedCard(
                 modifier = Modifier
                     .size(82.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(PawlySoftBeige),
+                    .background(PawlyTint),
                 contentScale = ContentScale.Crop
             )
 
@@ -562,7 +562,7 @@ private fun CompactBreedCard(
                     text = breed.nombre,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = PawlyDarkBrown,
+                    color = PawlyDarkGreen,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -570,7 +570,7 @@ private fun CompactBreedCard(
                 Text(
                     text = "Origen: ${breed.origen}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = PawlyTextSoft,
+                    color = PawlyMutedText,
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -579,7 +579,7 @@ private fun CompactBreedCard(
                 Text(
                     text = breed.temperamento,
                     style = MaterialTheme.typography.bodySmall,
-                    color = PawlyDarkBrown,
+                    color = PawlyDarkGreen,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 12.sp,
@@ -594,13 +594,13 @@ private fun CompactBreedCard(
                 ) {
                     CompactAttributeBadge(
                         label = breed.tamano,
-                        containerColor = PawlySoftBeige,
-                        textColor = PawlyDarkBrown
+                        containerColor = PawlyTint,
+                        textColor = PawlyDarkGreen
                     )
 
                     CompactAttributeBadge(
                         label = "Cuidado ${breed.nivelCuidado}",
-                        containerColor = PawlyBrown,
+                        containerColor = PawlyPurple,
                         textColor = PawlyWhite
                     )
                 }
