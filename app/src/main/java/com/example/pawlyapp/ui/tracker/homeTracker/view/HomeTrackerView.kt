@@ -49,6 +49,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.example.pawlyapp.ui.tracker.homeTracker.model.TrackerMapType
 import com.example.pawlyapp.ui.tracker.homeTracker.viewmodel.HomeTrackerViewModel
+import com.example.pawlyapp.ui.theme.PawlyBackground
+import com.example.pawlyapp.ui.theme.PawlyDarkGreen
+import com.example.pawlyapp.ui.theme.PawlyPurple
+import com.example.pawlyapp.ui.theme.PawlyMutedText
+import com.example.pawlyapp.ui.theme.PawlyTint
 
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -76,12 +81,12 @@ fun HomeTrackerView(
     // COLORES PAWLYAPP
     // ========================================
 
-    val backgroundColor = Color(0xFFF7F1EA)
+    val backgroundColor = PawlyBackground
     val cardColor = Color.White
-    val primaryBrown = Color(0xFF8B6B4F)
-    val darkBrown = Color(0xFF4E342E)
-    val softBeige = Color(0xFFE8D8C3)
-    val textSoft = Color(0xFF8D7B68)
+    val primaryBrown = PawlyPurple
+    val darkBrown = PawlyDarkGreen
+    val softBeige = PawlyTint
+    val textSoft = PawlyMutedText
 
     // ========================================
     // ESTADOS PARA LOS MENSAJES
