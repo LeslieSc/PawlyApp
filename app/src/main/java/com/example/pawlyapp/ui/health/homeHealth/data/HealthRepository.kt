@@ -1,0 +1,141 @@
+package com.example.pawlyapp.ui.health.homeHealth.data
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.util.AtomicFile
+import androidx.compose.ui.geometry.Offset
+import com.example.pawlyapp.ui.health.homeHealth.model.HealthDocument
+import com.example.pawlyapp.ui.health.homeHealth.model.HomeHealthModel
+import com.google.gson.Gson
+import java.io.File
+import java.io.FileNotFoundException
+import java.io.IOException
+import java.security.MessageDigest
+import java.util.UUID
+
+internal class HealthRepository(private val context: Context, account: String) {
+    private val accountKey = MessageDigest.getInstance("SHA-256")
+        .digest(account.toByteArray()).joinToString("") { "%02x".format(it) }
+    private val directory = File(context.noBackupFilesDir, "health/$accountKey")
+    private val records = AtomicFile(File(directory, "records.json"))
+    private val gson = Gson()
+
+    fun load(): HomeHealthModel {
+        val content = try {
+            records.readFully().decodeToString()
+        } catch (error: FileNotFoundException) {
+            if (records.baseFile.exists() || File(directory, "records.json.bak").exists()) throw error
+            return HomeHealthModel()
+        }
+        val model = gson.fromJson(content, HomeHealthModel::class.java)
+            ?: throw IOException("No se pudo leer el historial de salud.")
+        return model.copy(pet = model.pet.withStructuredMeasurements())
+    }
+
+    fun save(model: HomeHealthModel) {
+        ensureDirectory()
+        val output = records.startWrite()
+        try {
+            output.write(gson.toJson(model).encodeToByteArray())
+            records.finishWrite(output)
+        } catch (error: Exception) {
+            records.failWrite(output)
+            throw error
+        }
+    }
+
+    fun importDocument(uri: Uri, petId: String): HealthDocument {
+        val resolver = context.contentResolver
+        val mimeType = resolver.getType(uri).orEmpty()
+        require(mimeType == "application/pdf" || mimeType.startsWith("image/")) {
+            "Selecciona un PDF o una fotografía."
+        }
+        val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+            ?.takeIf { it.isNotBlank() } ?: "Documento"
+        val id = UUID.randomUUID().toString()
+        val fileName = "$id.document"
+        writeFile(fileName) { file ->
+            val input = resolver.openInputStream(uri) ?: throw IOException("No se pudo abrir el archivo.")
+            input.use { source ->
+                file.outputStream().use { output ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    var total = 0L
+                    while (true) {
+                        val count = source.read(buffer)
+                        if (count == -1) break
+                        total += count
+                        require(total <= 25L * 1024 * 1024) { "El archivo supera los 25 MB." }
+                        output.write(buffer, 0, count)
+                    }
+                    require(total > 0) { "El archivo está vacío." }
+                }
+            }
+        }
+        return HealthDocument(id, petId, name, mimeType, fileName)
+    }
+
+    fun saveSignature(id: String, strokes: List<List<Offset>>): String {
+        require(strokes.any { it.size > 1 }) { "Dibuja la firma del veterinario." }
+        val fileName = "$id.png"
+        writeFile(fileName) { file ->
+            val bitmap = Bitmap.createBitmap(900, 450, Bitmap.Config.ARGB_8888)
+            try {
+                val canvas = Canvas(bitmap)
+                canvas.drawColor(Color.WHITE)
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.BLACK
+                    strokeWidth = 7f
+                    strokeCap = Paint.Cap.ROUND
+                }
+                val inset = paint.strokeWidth
+                strokes.forEach { stroke ->
+                    stroke.zipWithNext().forEach { (start, end) ->
+                        canvas.drawLine(
+                            inset + start.x * (bitmap.width - 2 * inset),
+                            inset + start.y * (bitmap.height - 2 * inset),
+                            inset + end.x * (bitmap.width - 2 * inset),
+                            inset + end.y * (bitmap.height - 2 * inset),
+                            paint
+                        )
+                    }
+                }
+                file.outputStream().use { output ->
+                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
+                        throw IOException("No se pudo guardar la firma.")
+                    }
+                }
+            } finally {
+                bitmap.recycle()
+            }
+        }
+        return fileName
+    }
+
+    fun file(name: String): File {
+        require(name.matches(Regex("[a-f0-9-]{36}\\.(png|document)")))
+        return File(directory, name)
+    }
+
+    private fun writeFile(name: String, write: (File) -> Unit) {
+        ensureDirectory()
+        val target = file(name)
+        try {
+            write(target)
+        } catch (error: Exception) {
+            target.delete()
+            throw error
+        }
+    }
+
+    private fun ensureDirectory() {
+        if (!directory.isDirectory && !directory.mkdirs()) {
+            throw IOException("No se pudo abrir el almacenamiento de Salud.")
+        }
+    }
+}
