@@ -245,8 +245,9 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
                 Spacer(modifier = Modifier.height(26.dp))
 
                 Button(
-                    onClick = { viewModel.login(username,
-                        password) },
+                    onClick = { onLoginSuccess()//viewModel.login(username,
+                        //password)
+                        },
                     enabled = !uiState.isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
