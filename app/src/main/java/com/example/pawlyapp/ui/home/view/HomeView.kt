@@ -37,10 +37,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pawlyapp.ui.components.PawLoaderOverlay
 import com.example.pawlyapp.ui.home.viewmodel.PetsHomeViewModel
-import com.example.pawlyapp.ui.theme.PawlyBrown
-import com.example.pawlyapp.ui.theme.PawlyCream
-import com.example.pawlyapp.ui.theme.PawlyDarkBrown
-import com.example.pawlyapp.ui.theme.PawlyTextSoft
+import com.example.pawlyapp.ui.theme.PawlyPurple
+import com.example.pawlyapp.ui.theme.PawlyBackground
+import com.example.pawlyapp.ui.theme.PawlyDarkGreen
+import com.example.pawlyapp.ui.theme.PawlyMutedText
 
 /**
  * Vista principal de Home (PetsHomeView).
@@ -75,7 +75,7 @@ fun PetsHomeView(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(PawlyCream)
+            .background(PawlyBackground)
     ) {
 
         when {
@@ -259,7 +259,7 @@ fun PetsHomeView(
 
                                         colors =
                                             ButtonDefaults.outlinedButtonColors(
-                                                contentColor = PawlyBrown
+                                                contentColor = PawlyPurple
                                             )
                                     ) {
 
@@ -308,7 +308,7 @@ private fun HomeHeader() {
 
             fontWeight = FontWeight.Bold,
 
-            color = PawlyDarkBrown
+            color = PawlyDarkGreen
         )
 
         Spacer(
@@ -325,7 +325,7 @@ private fun HomeHeader() {
                 MaterialTheme.typography
                     .bodyLarge,
 
-            color = PawlyTextSoft
+            color = PawlyMutedText
         )
     }
 }
@@ -345,7 +345,7 @@ private fun SectionTitle(
 
         fontWeight = FontWeight.Bold,
 
-        color = PawlyDarkBrown
+        color = PawlyDarkGreen
     )
 }
 
@@ -382,7 +382,7 @@ private fun HomeError(
                 FontWeight.Bold,
 
             color =
-                PawlyDarkBrown
+                PawlyDarkGreen
         )
 
 
@@ -401,7 +401,7 @@ private fun HomeError(
                     .bodyMedium,
 
             color =
-                PawlyTextSoft
+                PawlyMutedText
         )
 
 
@@ -418,7 +418,7 @@ private fun HomeError(
             colors =
                 ButtonDefaults.buttonColors(
                     containerColor =
-                        PawlyBrown
+                        PawlyPurple
                 ),
 
             shape = RoundedCornerShape(
