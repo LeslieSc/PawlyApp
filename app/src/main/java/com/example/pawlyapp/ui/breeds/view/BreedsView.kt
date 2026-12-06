@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,7 +40,10 @@ import com.example.pawlyapp.ui.theme.PawlyDarkGreen
 import com.example.pawlyapp.ui.theme.PawlyTint
 import com.example.pawlyapp.ui.theme.PawlyMutedText
 import com.example.pawlyapp.ui.theme.PawlyWhite
-
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
 /**
  * Pantalla principal del apartado de Razas.
  *
@@ -60,17 +65,25 @@ fun BreedsView(
     val selectedCareLevel by viewModel.selectedCareLevel.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+
 
     // Determina si hay una búsqueda o filtro activo.
     val isSearching = searchQuery.isNotBlank() ||
             (selectedSize != null && selectedSize != "Todos") ||
             (selectedCareLevel != null && selectedCareLevel != "Todos")
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PawlyBackground)
-    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PawlyBackground)
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = {
+                        focusManager.clearFocus()
+                    })
+                }
+        ) {
         // Encabezado reducido para aprovechar mejor el espacio.
         CompactBreedsHeader(onBack = onBack)
 
@@ -213,6 +226,7 @@ fun BreedsView(
         }
     }
 }
+
 
 /**
  * Encabezado exclusivo de la pantalla de Razas.
