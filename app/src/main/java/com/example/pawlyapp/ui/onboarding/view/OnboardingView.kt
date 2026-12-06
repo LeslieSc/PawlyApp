@@ -40,6 +40,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pawlyapp.R
+import com.example.pawlyapp.ui.theme.PawlyBackground
+import com.example.pawlyapp.ui.theme.PawlyDarkGreen
+import com.example.pawlyapp.ui.theme.PawlyPurple
+import com.example.pawlyapp.ui.theme.PawlyMutedText
+import com.example.pawlyapp.ui.theme.PawlyTint
 import kotlinx.coroutines.launch
 
 @Composable
@@ -47,12 +52,12 @@ fun OnboardingView(
     onFinishOnboarding: () -> Unit
 ) {
 
-    val backgroundColor = Color(0xFFF7F1EA)
+    val backgroundColor = PawlyBackground
     val cardColor = Color.White
-    val primaryBrown = Color(0xFF8B6B4F)
-    val darkBrown = Color(0xFF4E342E)
-    val softBeige = Color(0xFFE8D8C3)
-    val textSoft = Color(0xFF8D7B68)
+    val primaryBrown = PawlyPurple
+    val darkBrown = PawlyDarkGreen
+    val softBeige = PawlyTint
+    val textSoft = PawlyMutedText
 
     val pagerState = rememberPagerState(
         initialPage = 0,

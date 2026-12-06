@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
+import com.example.pawlyapp.ui.theme.PawlyDarkGreen
+import com.example.pawlyapp.ui.theme.PawlyPurple
 
 @Composable
 fun HomePersonalinformationView(
@@ -49,8 +51,8 @@ fun HomePersonalinformationView(
         ) == BiometricManager.BIOMETRIC_SUCCESS
     }
 
-    val primaryBrown = Color(0xFF8B6B4F)
-    val darkBrown = Color(0xFF4E342E)
+    val primaryBrown = PawlyPurple
+    val darkBrown = PawlyDarkGreen
 
     Column(
         modifier = Modifier

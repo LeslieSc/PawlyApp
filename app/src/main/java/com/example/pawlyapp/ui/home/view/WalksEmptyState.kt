@@ -19,9 +19,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-import com.example.pawlyapp.ui.theme.PawlyBrown
-import com.example.pawlyapp.ui.theme.PawlyDarkBrown
-import com.example.pawlyapp.ui.theme.PawlyTextSoft
+import com.example.pawlyapp.ui.theme.PawlyPurple
+import com.example.pawlyapp.ui.theme.PawlyDarkGreen
+import com.example.pawlyapp.ui.theme.PawlyMutedText
 
 @Composable
 fun WalksEmptyState(
@@ -54,7 +54,7 @@ fun WalksEmptyState(
 
                 // Almohadilla principal
                 drawCircle(
-                    color = PawlyBrown,
+                    color = PawlyPurple,
                     radius = width * 0.21f,
                     center = Offset(
                         width * 0.50f,
@@ -73,7 +73,7 @@ fun WalksEmptyState(
                 toes.forEach { position ->
 
                     drawCircle(
-                        color = PawlyBrown,
+                        color = PawlyPurple,
                         radius = width * 0.095f,
                         center = position
                     )
@@ -89,7 +89,7 @@ fun WalksEmptyState(
                 text = "Aún no hay paseos",
                 fontSize = 21.sp,
                 fontWeight = FontWeight.Bold,
-                color = PawlyDarkBrown,
+                color = PawlyDarkGreen,
                 textAlign = TextAlign.Center
             )
 
@@ -103,7 +103,7 @@ fun WalksEmptyState(
                         "Inicia tu primer paseo con tu mascota " +
                         "y comienza a registrar sus recorridos.",
                 fontSize = 14.sp,
-                color = PawlyTextSoft,
+                color = PawlyMutedText,
                 textAlign = TextAlign.Center,
                 lineHeight = 21.sp
             )
@@ -120,7 +120,7 @@ fun WalksEmptyState(
                     .height(52.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = PawlyBrown,
+                    containerColor = PawlyPurple,
                     contentColor = Color.White
                 )
             ) {
