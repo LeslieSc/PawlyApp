@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.pawlyapp.ui.auth.data.SessionPreferences
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
 import com.example.pawlyapp.ui.components.ProfileOption
 import com.example.pawlyapp.ui.components.ProfileSwitch
@@ -38,6 +39,7 @@ import com.example.pawlyapp.ui.theme.ThemeMode
 @Composable
 fun HomePersonalinformationView(
     onLogout: () -> Unit,
+    onDogId: (() -> Unit)? = null,
     homeViewModel: HomePersonalinformationViewModel = viewModel(
         viewModelStoreOwner = LocalActivity.current as FragmentActivity
     )
@@ -184,6 +186,10 @@ fun HomePersonalinformationView(
                     Text("Editar mi perfil")
                 }
             }
+            onDogId?.let {
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) { Text("Placa QR") }
+            }
         }
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -270,7 +276,7 @@ fun HomePersonalinformationView(
 
                 // ACCESO BIOMÉTRICO
 
-                if (isBiometricAvailable) {
+                if (isBiometricAvailable && SessionPreferences(context).pawlySession() == null) {
 
                     ProfileSwitch(
                         icon = Icons.Default.Fingerprint,
