@@ -42,10 +42,6 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
 import com.example.pawlyapp.ui.home.model.Walk
-import com.example.pawlyapp.ui.theme.PawlyPurple
-import com.example.pawlyapp.ui.theme.PawlyDarkGreen
-import com.example.pawlyapp.ui.theme.PawlyMutedText
-import com.example.pawlyapp.ui.theme.PawlyWhite
 
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -78,7 +74,7 @@ fun WalkCard(
         ),
 
         colors = CardDefaults.elevatedCardColors(
-            containerColor = PawlyWhite
+            containerColor = MaterialTheme.colorScheme.surface
         ),
 
         elevation = CardDefaults.elevatedCardElevation(
@@ -103,7 +99,7 @@ fun WalkCard(
                         }
                     )
                     .clipToBounds()
-                    .background(PawlyPurple)
+                    .background(MaterialTheme.colorScheme.primary)
             ) {
 
                 // Mostrar imagen si existe
@@ -130,7 +126,7 @@ fun WalkCard(
                             Brush.verticalGradient(
                                 listOf(
                                     Color.Transparent,
-                                    Color.Black.copy(
+                                    MaterialTheme.colorScheme.scrim.copy(
                                         alpha = 0.65f
                                     )
                                 )
@@ -238,7 +234,7 @@ fun WalkCard(
                         ),
 
                         fontWeight = FontWeight.SemiBold,
-                        color = PawlyPurple
+                        color = MaterialTheme.colorScheme.primary
                     )
 
                     Spacer(
@@ -252,7 +248,7 @@ fun WalkCard(
                         style = MaterialTheme.typography
                             .bodySmall,
 
-                        color = PawlyMutedText
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -281,7 +277,7 @@ private fun WalkStat(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = PawlyPurple
+            tint = MaterialTheme.colorScheme.primary
         )
 
         Text(
@@ -291,7 +287,7 @@ private fun WalkStat(
                 .titleMedium,
 
             fontWeight = FontWeight.Bold,
-            color = PawlyDarkGreen
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(
@@ -300,7 +296,7 @@ private fun WalkStat(
             style = MaterialTheme.typography
                 .bodySmall,
 
-            color = PawlyMutedText
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

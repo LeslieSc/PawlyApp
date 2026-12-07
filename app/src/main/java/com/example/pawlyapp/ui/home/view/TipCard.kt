@@ -39,11 +39,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.pawlyapp.ui.home.model.Tip
-import com.example.pawlyapp.ui.theme.PawlyPurple
-import com.example.pawlyapp.ui.theme.PawlyDarkGreen
-import com.example.pawlyapp.ui.theme.PawlyTint
-import com.example.pawlyapp.ui.theme.PawlyMutedText
-import com.example.pawlyapp.ui.theme.PawlyWhite
 
 @Composable
 fun TipCard(
@@ -65,7 +60,7 @@ fun TipCard(
             .animateContentSize(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.elevatedCardColors(
-            containerColor = PawlyWhite
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 2.dp
@@ -115,7 +110,7 @@ fun TipCard(
                         text = "Consejo recomendado",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = PawlyPurple
+                        color = MaterialTheme.colorScheme.primary
                     )
 
                     IconButton(
@@ -135,7 +130,7 @@ fun TipCard(
                             } else {
                                 "Guardar consejo"
                             },
-                            tint = PawlyPurple
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -155,10 +150,10 @@ fun TipCard(
                         ),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = PawlyDarkGreen,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier
                             .background(
-                                color = PawlyTint,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
                                 shape = RoundedCornerShape(
                                     20.dp
                                 )
@@ -174,7 +169,7 @@ fun TipCard(
                             tip.publishedAt
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = PawlyMutedText
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -183,14 +178,14 @@ fun TipCard(
                     text = tip.title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = PawlyDarkGreen
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 // Contenido
                 Text(
                     text = tip.content,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = PawlyMutedText,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = if (expanded) {
                         Int.MAX_VALUE
                     } else {
@@ -213,7 +208,7 @@ fun TipCard(
                         vertical = 4.dp
                     ),
                     colors = ButtonDefaults.textButtonColors(
-                        contentColor = PawlyPurple
+                        contentColor = MaterialTheme.colorScheme.primary
                     )
                 ) {
 

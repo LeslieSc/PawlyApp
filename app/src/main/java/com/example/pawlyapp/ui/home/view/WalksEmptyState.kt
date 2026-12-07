@@ -4,6 +4,7 @@ package com.example.pawlyapp.ui.home.view
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -13,27 +14,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-import com.example.pawlyapp.ui.theme.PawlyPurple
-import com.example.pawlyapp.ui.theme.PawlyDarkGreen
-import com.example.pawlyapp.ui.theme.PawlyMutedText
 
 @Composable
 fun WalksEmptyState(
     onStartWalk: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = MaterialTheme.colorScheme
 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = colors.surface
         )
     ) {
 
@@ -54,7 +52,7 @@ fun WalksEmptyState(
 
                 // Almohadilla principal
                 drawCircle(
-                    color = PawlyPurple,
+                    color = colors.primary,
                     radius = width * 0.21f,
                     center = Offset(
                         width * 0.50f,
@@ -73,7 +71,7 @@ fun WalksEmptyState(
                 toes.forEach { position ->
 
                     drawCircle(
-                        color = PawlyPurple,
+                        color = colors.primary,
                         radius = width * 0.095f,
                         center = position
                     )
@@ -89,7 +87,7 @@ fun WalksEmptyState(
                 text = "Aún no hay paseos",
                 fontSize = 21.sp,
                 fontWeight = FontWeight.Bold,
-                color = PawlyDarkGreen,
+                color = colors.onSurface,
                 textAlign = TextAlign.Center
             )
 
@@ -103,7 +101,7 @@ fun WalksEmptyState(
                         "Inicia tu primer paseo con tu mascota " +
                         "y comienza a registrar sus recorridos.",
                 fontSize = 14.sp,
-                color = PawlyMutedText,
+                color = colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 lineHeight = 21.sp
             )
@@ -120,8 +118,8 @@ fun WalksEmptyState(
                     .height(52.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = PawlyPurple,
-                    contentColor = Color.White
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary
                 )
             ) {
 

@@ -1,8 +1,10 @@
 
 package com.example.pawlyapp.ui.tracker.homeTracker.view
 
-import android.graphics.Color
 
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -21,6 +23,7 @@ import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Overlay
@@ -35,6 +38,10 @@ fun PawlyOsmMap(
 ) {
 
     val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
+    val darkMap = colors.background.luminance() < colors.onBackground.luminance()
+
+    val copyright = remember(context) { CopyrightOverlay(context) }
 
     // ========================================
     // CONFIGURAR OPENSTREETMAP
@@ -68,9 +75,7 @@ fun PawlyOsmMap(
             )
 
             // Creditos obligatorios del mapa
-            overlays.add(
-                CopyrightOverlay(context)
-            )
+            overlays.add(copyright)
         }
     }
 
@@ -137,6 +142,12 @@ fun PawlyOsmMap(
         },
 
         update = { map ->
+            map.overlayManager.tilesOverlay.apply {
+                setColorFilter(if (darkMap) TilesOverlay.INVERT_COLORS else null)
+                setLoadingBackgroundColor(colors.surface.toArgb())
+                setLoadingLineColor(colors.outlineVariant.toArgb())
+            }
+            copyright.setTextColor(colors.onSurface.toArgb())
 
             // =================================
             // LIMPIAR RUTAS ANTERIORES
@@ -191,13 +202,7 @@ fun PawlyOsmMap(
 
                         setPoints(points)
 
-                        // Color cafe de PawlyApp
-                        outlinePaint.color =
-                            Color.rgb(
-                                139,
-                                107,
-                                79
-                            )
+                        outlinePaint.color = colors.primary.toArgb()
 
                         outlinePaint.strokeWidth = 10f
                     }

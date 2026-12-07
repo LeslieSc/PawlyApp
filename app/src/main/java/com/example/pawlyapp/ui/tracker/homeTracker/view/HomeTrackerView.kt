@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Layers
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,11 +50,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.example.pawlyapp.ui.tracker.homeTracker.model.TrackerMapType
 import com.example.pawlyapp.ui.tracker.homeTracker.viewmodel.HomeTrackerViewModel
-import com.example.pawlyapp.ui.theme.PawlyBackground
-import com.example.pawlyapp.ui.theme.PawlyDarkGreen
-import com.example.pawlyapp.ui.theme.PawlyPurple
-import com.example.pawlyapp.ui.theme.PawlyMutedText
-import com.example.pawlyapp.ui.theme.PawlyTint
 
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -81,12 +77,12 @@ fun HomeTrackerView(
     // COLORES PAWLYAPP
     // ========================================
 
-    val backgroundColor = PawlyBackground
-    val cardColor = Color.White
-    val primaryBrown = PawlyPurple
-    val darkBrown = PawlyDarkGreen
-    val softBeige = PawlyTint
-    val textSoft = PawlyMutedText
+    val backgroundColor = MaterialTheme.colorScheme.background
+    val cardColor = MaterialTheme.colorScheme.surface
+    val primaryBrown = MaterialTheme.colorScheme.primary
+    val darkBrown = MaterialTheme.colorScheme.onSurface
+    val softBeige = MaterialTheme.colorScheme.secondaryContainer
+    val textSoft = MaterialTheme.colorScheme.onSurfaceVariant
 
     // ========================================
     // ESTADOS PARA LOS MENSAJES
@@ -433,7 +429,7 @@ fun HomeTrackerView(
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = primaryBrown,
-                        contentColor = Color.White
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
 
@@ -469,7 +465,7 @@ fun HomeTrackerView(
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = primaryBrown,
-                        contentColor = Color.White
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
 
@@ -499,8 +495,8 @@ fun HomeTrackerView(
                         .height(56.dp),
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = darkBrown,
-                        contentColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.inverseSurface,
+                        contentColor = MaterialTheme.colorScheme.inverseOnSurface
                     )
                 ) {
 

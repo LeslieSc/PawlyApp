@@ -38,6 +38,23 @@ class AppPreferences(context: Context) {
         return prefs.getString(key, null)
     }
 
+    fun putBoolean(
+        key: String,
+        value: Boolean
+    ){
+        prefs.edit()
+            .putBoolean(key, value)
+            .apply()
+
+    }
+
+    fun getBoolean(
+        key: String,
+        defaultValue: Boolean = false
+    ): Boolean {
+        return prefs.getBoolean(key, defaultValue)
+    }
+
     fun remove(
         vararg keys: String
     ) {
