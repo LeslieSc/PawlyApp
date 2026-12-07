@@ -35,7 +35,7 @@ class HomeHealthViewModel internal constructor(
 ) : AndroidViewModel(application) {
     constructor(application: Application) : this(
         application,
-        HealthRepository(application, SessionPreferences(application).username().orEmpty())
+        HealthRepository(application, SessionPreferences(application).healthAccountKey())
     )
 
     private val _uiState = MutableStateFlow(HealthUiState(busy = false))

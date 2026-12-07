@@ -67,7 +67,8 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeTrackerView(
-    homeViewModel: HomeTrackerViewModel = viewModel()
+    homeViewModel: HomeTrackerViewModel = viewModel(),
+    onOpenReminders: () -> Unit = {}
 ) {
 
     // ========================================
@@ -311,6 +312,8 @@ fun HomeTrackerView(
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
+
+            TextButton(onClick = onOpenReminders) { Text("Recordatorios de paseo") }
 
             Spacer(
                 modifier = Modifier.height(6.dp)

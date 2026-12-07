@@ -15,7 +15,9 @@ Aplicación Android universitaria para el cuidado de perros. El único módulo G
 - Inicio con consejos y paseos locales y remotos. Explorar consulta un catálogo de razas desde un Gist.
 - Tracker registra paseos con ubicación y sensor de pasos mediante un servicio en primer plano. Inicio reutiliza su almacenamiento local.
 - Salud usa un perfil local por cuenta, cartilla con fotos y PDF, vacunas programadas o aplicadas, desparasitaciones, historial y próximos vencimientos en pantalla. La edad y el peso se guardan con su unidad y el lector conserva los perfiles guardados con el formato anterior. Las firmas manuscritas de vacunas aplicadas y los documentos se guardan en el almacenamiento privado de Android.
-- La sincronización de Salud depende de un contrato de backend y de identificadores de mascotas reales. Dog ID (F07), alertas de extravío y recordatorios de paseo (F10) quedan para sus etapas respectivas.
+- La sincronización de Salud depende del contrato de backend y de identificadores de mascotas reales. Dog ID (F07) se desarrolla en su propia rama. Las alertas remotas de extravío requieren un transporte de backend y destinatarios con consentimiento.
+- F10 está en **Paseo → Recordatorios de paseo**. Con Cuenta Pawly consulta las mascotas propias en BDpawlyapp. El acceso anterior conserva el perfil local guardado en Salud. Los avisos ya programados funcionan sin conexión. AlarmManager programa la siguiente ocurrencia y los aplazamientos. El receptor reconstruye las alarmas al reiniciar, actualizar la app, cambiar la hora o conceder alarmas exactas. Si el permiso exacto está desactivado, Android puede retrasar el aviso.
+- El canal `walk_reminders` pertenece a los recordatorios locales de paseo. **Ya lo paseé** guarda un registro manual sin métricas de GPS en el almacenamiento de Tracker, una vez por ocurrencia. **Posponer 30 min** conserva la ocurrencia original. F10 funciona con las API del sistema Android, incluidos dispositivos Huawei con Android compatible.
 
 ## Convenciones y colaboración
 
