@@ -15,7 +15,8 @@ Aplicación Android universitaria para el cuidado de perros. El único módulo G
 - Inicio con consejos y paseos locales y remotos. Explorar consulta un catálogo de razas desde un Gist.
 - Tracker registra paseos con ubicación y sensor de pasos mediante un servicio en primer plano. Inicio reutiliza su almacenamiento local.
 - Salud usa un perfil local por cuenta, cartilla con fotos y PDF, vacunas programadas o aplicadas, desparasitaciones, historial y próximos vencimientos en pantalla. La edad y el peso se guardan con su unidad y el lector conserva los perfiles guardados con el formato anterior. Las firmas manuscritas de vacunas aplicadas y los documentos se guardan en el almacenamiento privado de Android.
-- La sincronización de Salud depende de un contrato de backend y de identificadores de mascotas reales. Dog ID (F07), alertas de extravío y recordatorios de paseo (F10) quedan para sus etapas respectivas.
+- Salud sincroniza el expediente de Android con BDpawlyapp mediante **Salud → Sincronizar Salud**. Solo aparece con Cuenta Pawly y requiere elegir explícitamente una mascota de esa identidad. Después de la primera sincronización, el perfil local queda vinculado a esa mascota. Las cuentas del acceso anterior conservan su almacenamiento por separado.
+- La copia incluye vacunas, desparasitaciones, documentos y firmas manuscritas. Se guarda como un ZIP privado asociado a la mascota y versionado mediante el SHA-256 del archivo. Si el teléfono y el servidor cambian desde la última sincronización, la app conserva ambos y muestra el conflicto. El flujo actual es manual y admite un expediente activo por cuenta de Android. La cartilla histórica del backend y Pawly Web conservan sus contratos existentes. Los ZIP no se publican en Dog ID.
 
 ## Convenciones y colaboración
 

@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
-class AppPreferences(context: Context) {
+class AppPreferences(context: Context, requiredEncryptedFile: String? = null) {
 
     private val prefs: SharedPreferences = try {
         val masterKey = MasterKey.Builder(context)
@@ -14,12 +14,13 @@ class AppPreferences(context: Context) {
 
         EncryptedSharedPreferences.create(
             context,
-            "pawly_encrypted_preferences",
+            requiredEncryptedFile ?: "pawly_encrypted_preferences",
             masterKey,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
         )
-    } catch (_: Exception) {
+    } catch (error: Exception) {
+        if (requiredEncryptedFile != null) throw error
         context.getSharedPreferences("pawly_preferences", Context.MODE_PRIVATE)
     }
 

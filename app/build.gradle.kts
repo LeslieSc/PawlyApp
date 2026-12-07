@@ -20,6 +20,11 @@ val localProperties = Properties().apply {
 val mapsApiKey =
     localProperties.getProperty("MAPS_API_KEY") ?: ""
 
+val pawlyGraphQlUrl = localProperties.getProperty("PAWLY_GRAPHQL_URL").orEmpty().trim()
+fun buildConfigString(value: String): String = "\""
+    .plus(value.replace("\\", "\\\\").replace("\"", "\\\""))
+    .plus("\"")
+
 android {
     namespace = "com.example.pawlyapp"
     compileSdk = 37
@@ -35,9 +40,15 @@ android {
             "androidx.test.runner.AndroidJUnitRunner"
 
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        buildConfigField("String", "PAWLY_GRAPHQL_URL", buildConfigString(pawlyGraphQlUrl))
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "PAWLY_GRAPHQL_URL", buildConfigString(
+                pawlyGraphQlUrl.ifBlank { "http://10.0.2.2:4000/" }
+            ))
+        }
         release {
             isMinifyEnabled = false
 
@@ -58,6 +69,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
