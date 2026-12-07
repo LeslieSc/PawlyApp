@@ -35,6 +35,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
 import com.example.pawlyapp.ui.auth.data.SessionPreferences
+import com.example.pawlyapp.ui.dogids.homeDogids.view.HomeDogidsView
 import com.example.pawlyapp.ui.auth.view.LoginScreenView
 import com.example.pawlyapp.ui.auth.viewmodel.LogoutViewModel
 
@@ -393,8 +394,12 @@ private fun TabsScaffold(
             ) {
 
                 HomePersonalinformationView(
-                    onLogout = onLogout
+                    onLogout = onLogout,
+                    onDogId = { navController.navigate("dog-id") { launchSingleTop = true } }
                 )
+            }
+            composable("dog-id") {
+                HomeDogidsView(onBack = { navController.popBackStack() })
             }
         }
     }

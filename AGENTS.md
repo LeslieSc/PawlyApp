@@ -15,7 +15,11 @@ Aplicación Android universitaria para el cuidado de perros. El único módulo G
 - Inicio con consejos y paseos locales y remotos. Explorar consulta un catálogo de razas desde un Gist.
 - Tracker registra paseos con ubicación y sensor de pasos mediante un servicio en primer plano. Inicio reutiliza su almacenamiento local.
 - Salud usa un perfil local por cuenta, cartilla con fotos y PDF, vacunas programadas o aplicadas, desparasitaciones, historial y próximos vencimientos en pantalla. La edad y el peso se guardan con su unidad y el lector conserva los perfiles guardados con el formato anterior. Las firmas manuscritas de vacunas aplicadas y los documentos se guardan en el almacenamiento privado de Android.
-- La sincronización de Salud depende de un contrato de backend y de identificadores de mascotas reales. Dog ID (F07), alertas de extravío y recordatorios de paseo (F10) quedan para sus etapas respectivas.
+- La sincronización de Salud depende de un contrato de backend y de identificadores de mascotas reales.
+- Dog ID (F07) está en **Perfil → Placa QR**. Consulta las mascotas propias en BDpawlyapp, guarda la configuración autenticada y presenta la ficha pública `/p/{public_id}`. El UUID v4 es persistente e independiente de los datos locales de Salud. La ficha solo muestra los datos autorizados. La placa PNG con ZXing se puede guardar o compartir para una ficha con origen HTTPS público.
+- **Cuenta Pawly** usa el login real de [BDpawlyapp](https://github.com/Beca1804/BDpawlyapp). Android guarda el token cifrado y llama al logout para revocarlo en Redis. **Acceso anterior** conserva el REST y su biometría como identidad separada. Los perfiles locales de Salud usan espacios distintos por identidad. Su sincronización requiere una etapa propia.
+- En Debug la API GraphQL predeterminada es `http://10.0.2.2:4000/`. Dog ID permite abrir la ficha y previsualizar el QR local. Configura `PAWLY_GRAPHQL_URL` en `local.properties` para otro origen. Release requiere HTTPS. En Pawly Web configura `VITE_PREVIEW=false` y `VITE_API_URL=http://localhost:4000/` en desarrollo para usar los mismos usuarios y mascotas. La API usa `PAWLY_PUBLIC_URL` para emitir enlaces HTTPS aptos para exportación y uso fuera del emulador.
+- Tracker usa un canal local para el paseo activo. El proyecto Android todavía no tiene transporte de alertas remotas de extravío. Dog ID puede emitir un evento al activar el modo extraviado desde el backend, con deduplicación por evento y destinatarios que hayan autorizado recibir alertas. La entrega a otros usuarios y los recordatorios locales de paseo son flujos distintos.
 
 ## Convenciones y colaboración
 
@@ -23,6 +27,6 @@ Aplicación Android universitaria para el cuidado de perros. El único módulo G
 - Conserva el diseño de paquetes y las rutas existentes. Reutiliza servicios y componentes. Evita refactorizaciones ajenas a la tarea y dependencias que la plataforma ya cubre.
 - Expón el estado del ViewModel como `StateFlow` de solo lectura y mantén la lógica de persistencia fuera de los composables. Usa el tema para los colores. Mantén los textos de las funcionalidades nuevas en español.
 - Usa fuentes de datos reales cuando existan. Documenta las integraciones pendientes. Mantén claves y credenciales fuera del código y de Git.
-- Respeta las ramas del equipo. Para Salud se usa `health`. F07 y F10 se pueden desarrollar en ramas independientes después de validar Salud.
+- Respeta las ramas del equipo. Para Salud se usa `health`. `feature/f07-dog-id` y `feature/f10-walk-reminders` parten de la versión aprobada de Salud. Valida F07 antes de implementar F10.
 - Ejecuta `./gradlew :app:assembleDebug :app:testDebugUnitTest` (en Windows, `.\gradlew.bat`) y verifica los flujos en emulador con `:app:connectedDebugAndroidTest`. Informa el resultado, las limitaciones y los archivos tocados en español.
 - Espera la aprobación explícita del usuario después de sus pruebas para hacer commits, push o merges.

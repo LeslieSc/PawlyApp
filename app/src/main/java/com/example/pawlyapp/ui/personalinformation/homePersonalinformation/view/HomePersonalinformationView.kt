@@ -18,6 +18,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.pawlyapp.ui.auth.data.SessionPreferences
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
 import com.example.pawlyapp.ui.theme.PawlyDarkGreen
 import com.example.pawlyapp.ui.theme.PawlyPurple
@@ -40,6 +42,7 @@ import com.example.pawlyapp.ui.theme.PawlyPurple
 @Composable
 fun HomePersonalinformationView(
     onLogout: () -> Unit,
+    onDogId: (() -> Unit)? = null,
     homeViewModel: HomePersonalinformationViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -71,7 +74,7 @@ fun HomePersonalinformationView(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            if (isBiometricAvailable) {
+            if (isBiometricAvailable && SessionPreferences(context).pawlySession() == null) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -117,6 +120,10 @@ fun HomePersonalinformationView(
                         )
                     }
                 }
+            }
+            onDogId?.let {
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) { Text("Placa QR") }
             }
         }
 

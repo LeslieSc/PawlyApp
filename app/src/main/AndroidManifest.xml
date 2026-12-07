@@ -44,6 +44,16 @@
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
 
+        <provider
+            android:name=".ui.dogids.homeDogids.data.DogIdFileProvider"
+            android:authorities="${applicationId}.dogidfiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/dog_id_file_paths" />
+        </provider>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
