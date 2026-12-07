@@ -47,11 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.pawlyapp.R
 import com.example.pawlyapp.ui.components.PawLoaderOverlay
-import com.example.pawlyapp.ui.theme.PawlyBackground
-import com.example.pawlyapp.ui.theme.PawlyDarkGreen
-import com.example.pawlyapp.ui.theme.PawlyPurple
-import com.example.pawlyapp.ui.theme.PawlyMutedText
-import com.example.pawlyapp.ui.theme.PawlyTint
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -101,12 +96,12 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
         }
     }
 
-    val backgroundColor = PawlyBackground
-    val cardColor = Color.White
-    val primaryBrown = PawlyPurple
-    val darkBrown = PawlyDarkGreen
-    val softBeige = PawlyTint
-    val textSoft = PawlyMutedText
+    val backgroundColor = MaterialTheme.colorScheme.background
+    val cardColor = MaterialTheme.colorScheme.surface
+    val primaryBrown = MaterialTheme.colorScheme.primary
+    val darkBrown = MaterialTheme.colorScheme.onSurface
+    val fieldOutline = MaterialTheme.colorScheme.outlineVariant
+    val textSoft = MaterialTheme.colorScheme.onSurfaceVariant
 
     Box(modifier = Modifier.fillMaxSize()) {
     Box(
@@ -172,12 +167,12 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = primaryBrown,
-                        unfocusedBorderColor = softBeige,
+                        unfocusedBorderColor = fieldOutline,
                         focusedLabelColor = primaryBrown,
                         unfocusedLabelColor = textSoft,
                         cursorColor = primaryBrown,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White
+                        focusedContainerColor = cardColor,
+                        unfocusedContainerColor = cardColor
                     ),
                     enabled = !uiState.isLoading
                 )
@@ -222,12 +217,12 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = primaryBrown,
-                        unfocusedBorderColor = softBeige,
+                        unfocusedBorderColor = fieldOutline,
                         focusedLabelColor = primaryBrown,
                         unfocusedLabelColor = textSoft,
                         cursorColor = primaryBrown,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White
+                        focusedContainerColor = cardColor,
+                        unfocusedContainerColor = cardColor
                     ),
                     enabled = !uiState.isLoading
                 )
@@ -255,7 +250,7 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = primaryBrown,
-                        contentColor = Color.White
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
                     Text("Iniciar sesión", fontWeight = FontWeight.Bold)

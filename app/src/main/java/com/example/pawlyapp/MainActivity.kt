@@ -16,6 +16,8 @@ import com.example.pawlyapp.ui.navigation.AppNavigation
 import com.example.pawlyapp.ui.theme.PawlyAppTheme
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
 import android.graphics.Color
+import androidx.compose.foundation.isSystemInDarkTheme
+import com.example.pawlyapp.ui.theme.ThemeMode
 class MainActivity : FragmentActivity() {
 
     private val homeViewModel: HomePersonalinformationViewModel by viewModels()
@@ -25,8 +27,13 @@ class MainActivity : FragmentActivity() {
 
         setContent {
 
-            val darkModeEnabled by
-            homeViewModel.isDarkModeEnabled.collectAsState()
+            val themeMode by homeViewModel.themeMode.collectAsState()
+
+            val darkModeEnabled = when (themeMode) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            }
 
             SideEffect {
                 WindowCompat.getInsetsController(
@@ -45,6 +52,7 @@ class MainActivity : FragmentActivity() {
                     Color.parseColor("#F8FAF9")
                 }
             }
+
 
             PawlyAppTheme(darkTheme = darkModeEnabled) {
 

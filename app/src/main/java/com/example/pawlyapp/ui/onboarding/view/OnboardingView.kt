@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -40,11 +41,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pawlyapp.R
-import com.example.pawlyapp.ui.theme.PawlyBackground
-import com.example.pawlyapp.ui.theme.PawlyDarkGreen
-import com.example.pawlyapp.ui.theme.PawlyPurple
-import com.example.pawlyapp.ui.theme.PawlyMutedText
-import com.example.pawlyapp.ui.theme.PawlyTint
 import kotlinx.coroutines.launch
 
 @Composable
@@ -52,12 +48,11 @@ fun OnboardingView(
     onFinishOnboarding: () -> Unit
 ) {
 
-    val backgroundColor = PawlyBackground
-    val cardColor = Color.White
-    val primaryBrown = PawlyPurple
-    val darkBrown = PawlyDarkGreen
-    val softBeige = PawlyTint
-    val textSoft = PawlyMutedText
+    val backgroundColor = MaterialTheme.colorScheme.background
+    val primaryBrown = MaterialTheme.colorScheme.primary
+    val darkBrown = MaterialTheme.colorScheme.onSurface
+    val softBeige = MaterialTheme.colorScheme.secondaryContainer
+    val textSoft = MaterialTheme.colorScheme.onSurfaceVariant
 
     val pagerState = rememberPagerState(
         initialPage = 0,
@@ -220,7 +215,7 @@ fun OnboardingView(
             shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = primaryBrown,
-                contentColor = cardColor
+                contentColor = MaterialTheme.colorScheme.onPrimary
             )
         ) {
 
@@ -452,7 +447,7 @@ private fun FeatureCard(
             .clip(
                 RoundedCornerShape(18.dp)
             )
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

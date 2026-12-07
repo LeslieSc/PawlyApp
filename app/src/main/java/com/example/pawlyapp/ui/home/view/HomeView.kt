@@ -37,10 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pawlyapp.ui.components.PawLoaderOverlay
 import com.example.pawlyapp.ui.home.viewmodel.PetsHomeViewModel
-import com.example.pawlyapp.ui.theme.PawlyPurple
-import com.example.pawlyapp.ui.theme.PawlyBackground
-import com.example.pawlyapp.ui.theme.PawlyDarkGreen
-import com.example.pawlyapp.ui.theme.PawlyMutedText
 
 /**
  * Vista principal de Home (PetsHomeView).
@@ -75,7 +71,7 @@ fun PetsHomeView(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(PawlyBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
 
         when {
@@ -259,7 +255,7 @@ fun PetsHomeView(
 
                                         colors =
                                             ButtonDefaults.outlinedButtonColors(
-                                                contentColor = PawlyPurple
+                                                contentColor = MaterialTheme.colorScheme.primary
                                             )
                                     ) {
 
@@ -308,7 +304,7 @@ private fun HomeHeader() {
 
             fontWeight = FontWeight.Bold,
 
-            color = PawlyDarkGreen
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(
@@ -325,7 +321,7 @@ private fun HomeHeader() {
                 MaterialTheme.typography
                     .bodyLarge,
 
-            color = PawlyMutedText
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -345,7 +341,7 @@ private fun SectionTitle(
 
         fontWeight = FontWeight.Bold,
 
-        color = PawlyDarkGreen
+        color = MaterialTheme.colorScheme.onSurface
     )
 }
 
@@ -382,7 +378,7 @@ private fun HomeError(
                 FontWeight.Bold,
 
             color =
-                PawlyDarkGreen
+                MaterialTheme.colorScheme.onSurface
         )
 
 
@@ -401,7 +397,7 @@ private fun HomeError(
                     .bodyMedium,
 
             color =
-                PawlyMutedText
+                MaterialTheme.colorScheme.onSurfaceVariant
         )
 
 
@@ -418,7 +414,7 @@ private fun HomeError(
             colors =
                 ButtonDefaults.buttonColors(
                     containerColor =
-                        PawlyPurple
+                        MaterialTheme.colorScheme.primary
                 ),
 
             shape = RoundedCornerShape(

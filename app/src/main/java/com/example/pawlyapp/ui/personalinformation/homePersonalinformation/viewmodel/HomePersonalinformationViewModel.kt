@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import com.example.pawlyapp.common.preferences.AppPreferences
+import com.example.pawlyapp.ui.theme.ThemeMode
 class HomePersonalinformationViewModel(application: Application): AndroidViewModel(application) {
     val homeModel = HomePersonalinformationModel()
     private val session = SessionPreferences(application)
@@ -33,5 +34,18 @@ class HomePersonalinformationViewModel(application: Application): AndroidViewMod
         _isDarkModeEnabled.value = enabled
     }
 
+    private val _themeMode = MutableStateFlow(
+        preferences.getString("theme_mode")?.let {
+            runCatching { ThemeMode.valueOf(it) }.getOrNull()
+        } ?: ThemeMode.SYSTEM
+    )
+
+    val themeMode: StateFlow<ThemeMode> =
+        _themeMode.asStateFlow()
+
+    fun setThemeMode(mode: ThemeMode) {
+        preferences.putString("theme_mode", mode.name)
+        _themeMode.value = mode
+    }
 
 }

@@ -19,23 +19,22 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
-import com.example.pawlyapp.ui.theme.PawlyDarkGreen
-import com.example.pawlyapp.ui.theme.PawlyPurple
 import com.example.pawlyapp.ui.components.ProfileOption
 import com.example.pawlyapp.ui.components.ProfileSwitch
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.LocalActivity
+import com.example.pawlyapp.ui.theme.ThemeMode
 @Composable
 fun HomePersonalinformationView(
     onLogout: () -> Unit,
@@ -58,7 +57,48 @@ fun HomePersonalinformationView(
     val primaryBrown = MaterialTheme.colorScheme.primary
     val darkBrown = MaterialTheme.colorScheme.onSurface
     var notificationsEnabled by remember { mutableStateOf(false) }
-    val darkModeEnabled by homeViewModel.isDarkModeEnabled.collectAsState()
+    val themeMode by homeViewModel.themeMode.collectAsState()
+    var showThemeDialog by remember { mutableStateOf(false) }
+
+    if (showThemeDialog) {
+        AlertDialog(
+            onDismissRequest = { showThemeDialog = false },
+            title = { Text("Apariencia") },
+            text = {
+                Column {
+                    ThemeMode.entries.forEach { mode ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = themeMode == mode,
+                                onClick = {
+                                    homeViewModel.setThemeMode(mode)
+                                    showThemeDialog = false
+                                }
+                            )
+
+                            Text(
+                                text = when (mode) {
+                                    ThemeMode.LIGHT -> "Modo claro"
+                                    ThemeMode.DARK -> "Modo oscuro"
+                                    ThemeMode.SYSTEM -> "Predeterminado del sistema"
+                                }
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showThemeDialog = false }
+                ) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -267,15 +307,18 @@ fun HomePersonalinformationView(
 
                 // MODO OSCURO
 
-                ProfileSwitch(
-                    icon = Icons.Default.DarkMode,
-                    title = "Modo oscuro",
-                    subtitle = "Activa el modo oscuro",
-                    checked = darkModeEnabled,
-                    onCheckedChange = { newValue ->
-                        homeViewModel.toggleDarkMode(newValue)
-                    }
-                )
+               ProfileOption(
+                   icon = Icons.Default.DarkMode,
+                   title = "Apariencia",
+                   subtitle = when (themeMode) {
+                       ThemeMode.LIGHT -> "Modo claro"
+                       ThemeMode.DARK -> "Modo oscuro"
+                       ThemeMode.SYSTEM -> "Predeterminado del sistema"
+                   },
+                   onClick = {
+                       showThemeDialog = true
+                   }
+               )
             }
         }
 
@@ -380,8 +423,8 @@ fun HomePersonalinformationView(
                 .fillMaxWidth()
                 .height(50.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFFE57373),
-                contentColor = Color.White
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError
             )
         ) {
             Text(
