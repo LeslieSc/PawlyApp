@@ -45,6 +45,9 @@ android {
 
     buildTypes {
         debug {
+            if (providers.gradleProperty("pawlyHealthQa").orNull == "true") {
+                applicationIdSuffix = ".healthqa"
+            }
             buildConfigField("String", "PAWLY_GRAPHQL_URL", buildConfigString(
                 pawlyGraphQlUrl.ifBlank { "http://10.0.2.2:4000/" }
             ))

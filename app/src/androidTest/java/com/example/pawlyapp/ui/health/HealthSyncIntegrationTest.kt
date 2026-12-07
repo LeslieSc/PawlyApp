@@ -40,7 +40,15 @@ class HealthSyncIntegrationTest {
         try {
             val original = HealthRepository(context, "health-test-first-" + UUID.randomUUID())
             val first = HealthSyncRepository(context, original)
-            val pet = first.pets(auth).single { it.nombre == "Control Dog ID QA" }
+            val petIdForTest = credentials.get("healthPetId")?.asString
+            val pet = first.pets(auth).single {
+                if (petIdForTest != null) it.id == petIdForTest else it.nombre == "Control Dog ID QA"
+            }
+            val firstCopy = PawlyGraphQl.healthCopy(pet.id, auth.token, "HEAD").use { it.code == 204 }
+            if (firstCopy) {
+                val local = original.load()
+                original.save(local.copy(pet = local.pet.copy(name = "Perfil QA")))
+            }
             val initial = first.sync(auth, pet, original.load())
             val petId = initial.pet.id
             val vaccineId = UUID.randomUUID().toString()

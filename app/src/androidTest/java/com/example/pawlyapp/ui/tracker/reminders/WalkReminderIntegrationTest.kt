@@ -25,7 +25,7 @@ class WalkReminderIntegrationTest {
     fun alarmNotificationSnoozeAndConfirmationShareOneOccurrence() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         // Esta prueba escribe una sesión ficticia únicamente en la APK de QA aislada.
-        assumeTrue(context.packageName.endsWith(".f10qa"))
+        assumeTrue(context.packageName.endsWith(".f10qa") || context.packageName.endsWith(".healthqa"))
         val alarms = WalkReminderAlarms(context)
         assertTrue(alarms.notificationsAllowed())
         assertTrue(alarms.exactAllowed())

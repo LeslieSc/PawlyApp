@@ -1,6 +1,11 @@
 package com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view
 
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
+import androidx.core.app.NotificationManagerCompat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -40,6 +45,8 @@ import com.example.pawlyapp.ui.theme.ThemeMode
 fun HomePersonalinformationView(
     onLogout: () -> Unit,
     onDogId: (() -> Unit)? = null,
+    onMascotas: (() -> Unit)? = null,
+    onAlertas: (() -> Unit)? = null,
     homeViewModel: HomePersonalinformationViewModel = viewModel(
         viewModelStoreOwner = LocalActivity.current as FragmentActivity
     )
@@ -58,7 +65,11 @@ fun HomePersonalinformationView(
 
     val primaryBrown = MaterialTheme.colorScheme.primary
     val darkBrown = MaterialTheme.colorScheme.onSurface
-    var notificationsEnabled by remember { mutableStateOf(false) }
+    val notificationManager = remember(context) { NotificationManagerCompat.from(context) }
+    var notificationsEnabled by remember { mutableStateOf(notificationManager.areNotificationsEnabled()) }
+    val notificationSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        notificationsEnabled = notificationManager.areNotificationsEnabled()
+    }
     val themeMode by homeViewModel.themeMode.collectAsState()
     var showThemeDialog by remember { mutableStateOf(false) }
 
@@ -223,10 +234,8 @@ fun HomePersonalinformationView(
                 ProfileOption(
                     icon = Icons.Default.Pets,
                     title = "Mis mascotas",
-                    subtitle = "Administra tus mascotas",
-                    onClick = {
-                        // TODO: Mis mascotas
-                    }
+                    subtitle = if (onMascotas != null) "Consulta y registra tus mascotas" else "Disponible con Cuenta Pawly",
+                    onClick = { onMascotas?.invoke() }
                 )
 
                 HorizontalDivider(
@@ -299,10 +308,13 @@ fun HomePersonalinformationView(
                 ProfileSwitch(
                     icon = Icons.Default.Notifications,
                     title = "Notificaciones",
-                    subtitle = "Recibe alertas y recordatorios",
+                    subtitle = "Permisos de avisos y recordatorios en Android",
                     checked = notificationsEnabled,
-                    onCheckedChange = { newValue ->
-                        notificationsEnabled = newValue
+                    onCheckedChange = {
+                        notificationSettings.launch(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        )
                     }
                 )
 
@@ -310,6 +322,19 @@ fun HomePersonalinformationView(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     color = MaterialTheme.colorScheme.outlineVariant
                 )
+
+                onAlertas?.let { abrir ->
+                    ProfileOption(
+                        icon = Icons.Default.Notifications,
+                        title = "Alertas de extravío",
+                        subtitle = "Consulta avisos y configura tu suscripción",
+                        onClick = abrir
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                }
 
                 // MODO OSCURO
 
