@@ -23,7 +23,49 @@ internal class HealthRepository(private val context: Context, account: String) {
         .digest(account.toByteArray()).joinToString("") { "%02x".format(it) }
     private val directory = File(context.noBackupFilesDir, "health/$accountKey")
     private val records = AtomicFile(File(directory, "records.json"))
+    private val syncMarker = AtomicFile(File(directory, "sync.json"))
     private val gson = Gson()
+
+    fun hasLocalRecords() = records.baseFile.exists()
+
+    fun syncMarker(): HealthSyncMarker? = try {
+        gson.fromJson(syncMarker.readFully().decodeToString(), HealthSyncMarker::class.java)
+    } catch (error: FileNotFoundException) {
+        if (syncMarker.baseFile.exists()) throw error
+        null
+    }
+
+    fun saveSyncMarker(marker: HealthSyncMarker) {
+        ensureDirectory()
+        val output = syncMarker.startWrite()
+        try {
+            output.write(gson.toJson(marker).encodeToByteArray())
+            syncMarker.finishWrite(output)
+        } catch (error: Exception) {
+            syncMarker.failWrite(output)
+            throw error
+        }
+    }
+
+    fun installAttachment(name: String, source: File) {
+        ensureDirectory()
+        val target = file(name)
+        if (target.exists()) {
+            require(HealthArchive.digest(target) == HealthArchive.digest(source)) {
+                "Un adjunto local difiere de la copia del servidor."
+            }
+            return
+        }
+        val destination = AtomicFile(target)
+        val output = destination.startWrite()
+        try {
+            source.inputStream().use { it.copyTo(output) }
+            destination.finishWrite(output)
+        } catch (error: Exception) {
+            destination.failWrite(output)
+            throw error
+        }
+    }
 
     fun load(): HomeHealthModel {
         val content = try {

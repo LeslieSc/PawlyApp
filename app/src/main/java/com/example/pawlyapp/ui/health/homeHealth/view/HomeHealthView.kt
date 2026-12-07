@@ -17,6 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pawlyapp.R
+import com.example.pawlyapp.ui.auth.network.PawlyPet
 import com.example.pawlyapp.ui.health.homeHealth.model.Deworming
 import com.example.pawlyapp.ui.health.homeHealth.model.HealthPet
 import com.example.pawlyapp.ui.health.homeHealth.model.Vaccine
@@ -67,7 +71,7 @@ fun HomeHealthView(homeViewModel: HomeHealthViewModel = viewModel()) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(homeViewModel::importDocument)
     }
-    val editing = editPet || registerVaccine || registerDeworming
+    val editing = editPet || registerVaccine || registerDeworming || state.syncPets != null
     LaunchedEffect(state.error, editing) {
         if (!editing && state.data != null) {
             state.error?.let {
@@ -75,6 +79,15 @@ fun HomeHealthView(homeViewModel: HomeHealthViewModel = viewModel()) {
                 homeViewModel.clearError()
             }
         }
+    }
+    LaunchedEffect(state.synced) {
+        if (state.synced) {
+            snackbar.showSnackbar("Expediente sincronizado.")
+            homeViewModel.clearSynced()
+        }
+    }
+    state.syncPets?.let { pets ->
+        HealthSyncDialog(pets, state.busy, state.error, homeViewModel::closeSync, homeViewModel::syncHealth)
     }
 
     val data = state.data
@@ -107,6 +120,9 @@ fun HomeHealthView(homeViewModel: HomeHealthViewModel = viewModel()) {
                 }
                 item {
                     PetProfile(data.pet, enabled = !state.busy, onEdit = { editPet = true })
+                    if (homeViewModel.canSync) {
+                        OutlinedButton(onClick = homeViewModel::openSync, enabled = !state.busy) { Text("Sincronizar Salud") }
+                    }
                 }
                 item {
                     HealthCard {
@@ -253,6 +269,37 @@ fun HomeHealthView(homeViewModel: HomeHealthViewModel = viewModel()) {
         )
     }
     preview?.let { DocumentPreview(it.title, it.file, it.isPdf) { preview = null } }
+}
+
+@Composable
+private fun HealthSyncDialog(
+    pets: List<PawlyPet>,
+    busy: Boolean,
+    error: String?,
+    onDismiss: () -> Unit,
+    onSync: (PawlyPet) -> Unit
+) {
+    var selected by remember { mutableStateOf<PawlyPet?>(null) }
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        title = { Text("Sincronizar Salud") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (pets.isEmpty()) Text("Tu cuenta Pawly no tiene una mascota disponible para este expediente.")
+                else Text("Selecciona la mascota de tu cuenta que corresponde al expediente de este teléfono.")
+                pets.forEach { pet ->
+                    OutlinedButton(onClick = { selected = pet }, enabled = !busy) {
+                        Text(if (selected == pet) "✓ ${pet.nombre}" else pet.nombre)
+                    }
+                }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            Button(enabled = selected != null && !busy, onClick = { selected?.let(onSync) }) { Text("Sincronizar") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cerrar") } }
+    )
 }
 
 @Composable

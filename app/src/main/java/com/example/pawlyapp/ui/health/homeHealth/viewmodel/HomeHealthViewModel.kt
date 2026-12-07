@@ -7,6 +7,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pawlyapp.ui.auth.data.SessionPreferences
 import com.example.pawlyapp.ui.health.homeHealth.data.HealthRepository
+import com.example.pawlyapp.ui.auth.network.PawlyPet
+import com.example.pawlyapp.ui.health.homeHealth.data.HealthSyncRepository
 import com.example.pawlyapp.ui.health.homeHealth.model.Deworming
 import com.example.pawlyapp.ui.health.homeHealth.model.HealthPet
 import com.example.pawlyapp.ui.health.homeHealth.model.HomeHealthModel
@@ -26,7 +28,9 @@ import java.util.UUID
 data class HealthUiState(
     val data: HomeHealthModel? = null,
     val busy: Boolean = true,
-    val error: String? = null
+    val error: String? = null,
+    val syncPets: List<PawlyPet>? = null,
+    val synced: Boolean = false
 )
 
 class HomeHealthViewModel internal constructor(
@@ -40,6 +44,10 @@ class HomeHealthViewModel internal constructor(
 
     private val _uiState = MutableStateFlow(HealthUiState(busy = false))
     val uiState = _uiState.asStateFlow()
+    private val session = SessionPreferences(application)
+    private val sessionOwner = session.pawlySession()?.usuario?.id
+    private val sync = HealthSyncRepository(application, repository)
+    val canSync = sessionOwner != null
 
     init {
         reload()
@@ -48,6 +56,31 @@ class HomeHealthViewModel internal constructor(
     fun reload() = runOperation { repository.load() }
 
     fun clearError() = _uiState.update { it.copy(error = null) }
+
+    fun openSync() {
+        val current = _uiState.value.data ?: return
+        runOperation {
+            val pets = sync.pets(requireSyncSession())
+            _uiState.update { it.copy(syncPets = pets) }
+            current
+        }
+    }
+
+    fun closeSync() = _uiState.update { it.copy(syncPets = null, error = null) }
+
+    fun clearSynced() = _uiState.update { it.copy(synced = false) }
+
+    fun syncHealth(pet: PawlyPet) {
+        val current = _uiState.value.data ?: return
+        if (_uiState.value.syncPets?.contains(pet) != true) return
+        runOperation(onSaved = { _uiState.update { it.copy(syncPets = null, synced = true) } }) {
+            sync.sync(requireSyncSession(), pet, current)
+        }
+    }
+
+    private fun requireSyncSession() = requireNotNull(
+        session.pawlySession()?.takeIf { it.usuario.id == sessionOwner }
+    ) { "Vuelve a iniciar sesión en tu cuenta Pawly." }
 
     fun file(name: String) = repository.file(name)
 
@@ -161,13 +194,13 @@ class HomeHealthViewModel internal constructor(
         }
     }
 
-    private fun runOperation(onSaved: () -> Unit = {}, operation: () -> HomeHealthModel) {
+    private fun runOperation(onSaved: () -> Unit = {}, operation: suspend () -> HomeHealthModel) {
         if (_uiState.value.busy) return
         _uiState.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
             try {
                 val data = withContext(Dispatchers.IO) { operation() }
-                _uiState.value = HealthUiState(data = data, busy = false)
+                _uiState.update { it.copy(data = data, busy = false, error = null) }
                 onSaved()
             } catch (error: CancellationException) {
                 throw error

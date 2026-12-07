@@ -6,6 +6,8 @@ import com.google.gson.JsonObject
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -40,19 +42,37 @@ internal object PawlyGraphQl {
 
     private data class GraphQlRequest(val query: String, val variables: Map<String, Any?>)
 
-    private val service by lazy {
-        val url = checkNotNull(endpoint)
-        val client = OkHttpClient.Builder()
+    private val client by lazy {
+        OkHttpClient.Builder()
             .followRedirects(false)
             .followSslRedirects(false)
-            .callTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .build()
+    }
+
+    private val service by lazy {
+        val url = checkNotNull(endpoint)
         Retrofit.Builder()
             .baseUrl(url.newBuilder().encodedPath("/").build())
-            .client(client)
+            .client(client.newBuilder().callTimeout(30, TimeUnit.SECONDS).build())
             .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
             .create(GraphQlService::class.java)
+    }
+
+    fun healthCopy(petId: String, token: String, method: String, body: RequestBody? = null, revision: String? = null): okhttp3.Response {
+        val url = endpoint ?: throw PawlyGraphQlError("CONFIGURATION")
+        val request = Request.Builder()
+            .url(url.newBuilder().encodedPath("/salud/movil/").addPathSegment(petId).build())
+            .header("Authorization", "Bearer $token")
+            .header("Cache-Control", "no-store")
+            .method(method, body)
+        if (body != null) {
+            if (revision == null) request.header("If-None-Match", "*")
+            else request.header("If-Match", revision)
+        }
+        return client.newCall(request.build()).execute()
     }
 
     fun localPublicPreview(id: String): String? {
