@@ -35,6 +35,15 @@ import com.example.pawlyapp.ui.components.ProfileSwitch
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.LocalActivity
 import com.example.pawlyapp.ui.theme.ThemeMode
+import android.Manifest
+import android.os.Build
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationManagerCompat
+import com.example.pawlyapp.common.notifications.NotificationHelper
+
 @Composable
 fun HomePersonalinformationView(
     onLogout: () -> Unit,
@@ -56,7 +65,24 @@ fun HomePersonalinformationView(
 
     val primaryBrown = MaterialTheme.colorScheme.primary
     val darkBrown = MaterialTheme.colorScheme.onSurface
-    var notificationsEnabled by remember { mutableStateOf(false) }
+    val notificationsEnabled by
+    homeViewModel.isNotificationsEnabled.collectAsState()
+
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            homeViewModel.toggleNotifications(isGranted)
+
+            if (isGranted) {
+                NotificationHelper.showNotification(
+                    context,
+                    "¡Notificaciones activadas!",
+                    "Ahora recibirás alertas y recordatorios de tus mascotas."
+                )
+            }
+        }
+
     val themeMode by homeViewModel.themeMode.collectAsState()
     var showThemeDialog by remember { mutableStateOf(false) }
 
@@ -100,7 +126,7 @@ fun HomePersonalinformationView(
         )
     }
 
-    Column(
+       Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
@@ -296,7 +322,34 @@ fun HomePersonalinformationView(
                     subtitle = "Recibe alertas y recordatorios",
                     checked = notificationsEnabled,
                     onCheckedChange = { newValue ->
-                        notificationsEnabled = newValue
+                        if (newValue) {
+                            if (
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.POST_NOTIFICATIONS
+                                ) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                notificationPermissionLauncher.launch(
+                                    Manifest.permission.POST_NOTIFICATIONS
+                                )
+                            } else {
+                                val enabled = NotificationManagerCompat.from(context)
+                                    .areNotificationsEnabled()
+
+                                homeViewModel.toggleNotifications(enabled)
+
+                                if (enabled) {
+                                    NotificationHelper.showNotification(
+                                        context,
+                                        "¡Notificaciones activadas!",
+                                        "Ahora recibirás alertas y recordatorios de tus mascotas."
+                                    )
+                                }
+                            }
+                        } else {
+                            homeViewModel.toggleNotifications(false)
+                        }
                     }
                 )
 
