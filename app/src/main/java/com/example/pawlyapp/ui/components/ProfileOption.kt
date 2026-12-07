@@ -9,14 +9,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.pawlyapp.ui.theme.PawlyPurple
-import com.example.pawlyapp.ui.theme.PawlyDarkGreen
-
+import androidx.compose.material3.MaterialTheme
 @Composable
 fun ProfileOption(
     icon: ImageVector,
@@ -34,7 +31,7 @@ fun ProfileOption(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = PawlyPurple,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp)
         )
 
@@ -47,20 +44,20 @@ fun ProfileOption(
                 text = title,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
-                color = PawlyDarkGreen
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
                 text = subtitle,
                 fontSize = 12.sp,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
         Icon(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = null,
-            tint = PawlyPurple,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(20.dp)
         )
     }

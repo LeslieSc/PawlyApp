@@ -34,11 +34,14 @@ import com.example.pawlyapp.ui.theme.PawlyDarkGreen
 import com.example.pawlyapp.ui.theme.PawlyPurple
 import com.example.pawlyapp.ui.components.ProfileOption
 import com.example.pawlyapp.ui.components.ProfileSwitch
-
+import androidx.fragment.app.FragmentActivity
+import androidx.activity.compose.LocalActivity
 @Composable
 fun HomePersonalinformationView(
     onLogout: () -> Unit,
-    homeViewModel: HomePersonalinformationViewModel = viewModel()
+    homeViewModel: HomePersonalinformationViewModel = viewModel(
+        viewModelStoreOwner = LocalActivity.current as FragmentActivity
+    )
 ) {
     val context = LocalContext.current
 
@@ -52,10 +55,10 @@ fun HomePersonalinformationView(
         ) == BiometricManager.BIOMETRIC_SUCCESS
     }
 
-    val primaryBrown = PawlyPurple
-    val darkBrown = PawlyDarkGreen
+    val primaryBrown = MaterialTheme.colorScheme.primary
+    val darkBrown = MaterialTheme.colorScheme.onSurface
     var notificationsEnabled by remember { mutableStateOf(false) }
-    var darkModeEnabled by remember { mutableStateOf(false) }
+    val darkModeEnabled by homeViewModel.isDarkModeEnabled.collectAsState()
 
     Column(
         modifier = Modifier
@@ -124,7 +127,7 @@ fun HomePersonalinformationView(
                 Text(
                     text = "usuario@correo.com",
                     fontSize = 13.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -163,7 +166,7 @@ fun HomePersonalinformationView(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White
+                containerColor = MaterialTheme.colorScheme.surface
             ),
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 2.dp
@@ -183,7 +186,7 @@ fun HomePersonalinformationView(
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     thickness = 1.dp,
-                    color = Color(0xFFEAEAEA)
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
 
                 ProfileOption(
@@ -217,7 +220,7 @@ fun HomePersonalinformationView(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White
+                containerColor = MaterialTheme.colorScheme.surface
             ),
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 2.dp
@@ -241,7 +244,7 @@ fun HomePersonalinformationView(
 
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        color = Color(0xFFEAEAEA)
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                 }
 
@@ -259,7 +262,7 @@ fun HomePersonalinformationView(
 
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    color = Color(0xFFEAEAEA)
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
 
                 // MODO OSCURO
@@ -270,7 +273,7 @@ fun HomePersonalinformationView(
                     subtitle = "Activa el modo oscuro",
                     checked = darkModeEnabled,
                     onCheckedChange = { newValue ->
-                        darkModeEnabled = newValue
+                        homeViewModel.toggleDarkMode(newValue)
                     }
                 )
             }
@@ -296,7 +299,7 @@ fun HomePersonalinformationView(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White
+                containerColor = MaterialTheme.colorScheme.surface
             ),
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 2.dp
@@ -317,7 +320,7 @@ fun HomePersonalinformationView(
 
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    color = Color(0xFFEAEAEA)
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
 
                 // AVISO DE PRIVACIDAD
@@ -333,7 +336,7 @@ fun HomePersonalinformationView(
 
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    color = Color(0xFFEAEAEA)
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
 
                 // AYUDA Y SOPORTE
@@ -349,7 +352,7 @@ fun HomePersonalinformationView(
 
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    color = Color(0xFFEAEAEA)
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
 
                 // ACERCA DE PAWLYAPP
