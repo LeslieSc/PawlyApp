@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.DarkMode
@@ -34,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.pawlyapp.ui.auth.data.SessionPreferences
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
 import com.example.pawlyapp.ui.components.ProfileOption
 import com.example.pawlyapp.ui.components.ProfileSwitch
@@ -52,6 +52,7 @@ fun HomePersonalinformationView(
     )
 ) {
     val context = LocalContext.current
+    val profile = remember(homeViewModel) { homeViewModel.readProfile() }
 
     val isBiometricEnabled by
     homeViewModel.isBiometricEnabled.collectAsState()
@@ -134,7 +135,7 @@ fun HomePersonalinformationView(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // ==========================
         // PERFIL DEL USUARIO
@@ -142,12 +143,13 @@ fun HomePersonalinformationView(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
             Box(
                 modifier = Modifier
-                    .size(90.dp)
+                    .size(72.dp)
                     .background(
                         color = primaryBrown.copy(alpha = 0.12f),
                         shape = CircleShape
@@ -158,32 +160,30 @@ fun HomePersonalinformationView(
                     imageVector = Icons.Default.Person,
                     contentDescription = "Foto de perfil",
                     tint = primaryBrown,
-                    modifier = Modifier.size(48.dp)
+                    modifier = Modifier.size(40.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(16.dp))
-
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
 
                 Text(
-                    text = "Nombre de usuario",
+                    text = profile.name?.takeIf { it.isNotBlank() }
+                        ?: if (profile.isPawlyAccount) "Cuenta Pawly" else "Acceso anterior",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = darkBrown
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "usuario@correo.com",
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
+                profile.email?.takeIf { it.isNotBlank() }?.let { email ->
+                    Text(
+                        text = email,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
                 OutlinedButton(
                     onClick = {
@@ -197,13 +197,9 @@ fun HomePersonalinformationView(
                     Text("Editar mi perfil")
                 }
             }
-            onDogId?.let {
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) { Text("Placa QR") }
-            }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         // ==========================
         // MI CUENTA
@@ -234,7 +230,7 @@ fun HomePersonalinformationView(
                 ProfileOption(
                     icon = Icons.Default.Pets,
                     title = "Mis mascotas",
-                    subtitle = if (onMascotas != null) "Consulta y registra tus mascotas" else "Disponible con Cuenta Pawly",
+                    subtitle = if (onMascotas != null) "Consulta y registra tus mascotas." else "Disponible con Cuenta Pawly",
                     onClick = { onMascotas?.invoke() }
                 )
 
@@ -244,10 +240,24 @@ fun HomePersonalinformationView(
                     color = MaterialTheme.colorScheme.outlineVariant
                 )
 
+                onDogId?.let { openDogId ->
+                    ProfileOption(
+                        icon = Icons.Default.QrCode,
+                        title = "Placa QR",
+                        subtitle = "Administra la identificación de tus mascotas.",
+                        onClick = openDogId
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                }
+
                 ProfileOption(
                     icon = Icons.Default.Lock,
                     title = "Cambiar contraseña",
-                    subtitle = "Actualiza tu contraseña",
+                    subtitle = "Actualiza tu contraseña.",
                     onClick = {
                         // TODO: Cambiar contraseña
                     }
@@ -285,7 +295,7 @@ fun HomePersonalinformationView(
 
                 // ACCESO BIOMÉTRICO
 
-                if (isBiometricAvailable && SessionPreferences(context).pawlySession() == null) {
+                if (isBiometricAvailable && !profile.isPawlyAccount) {
 
                     ProfileSwitch(
                         icon = Icons.Default.Fingerprint,

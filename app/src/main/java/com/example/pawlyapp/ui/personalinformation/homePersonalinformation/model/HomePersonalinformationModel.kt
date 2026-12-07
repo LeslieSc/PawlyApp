@@ -1,5 +1,7 @@
 package com.example.pawlyapp.ui.personalinformation.homePersonalinformation.model
 
-data class HomePersonalinformationModel(
-    val title: String = ""
+internal data class HomePersonalinformationModel(
+    val name: String? = null,
+    val email: String? = null,
+    val isPawlyAccount: Boolean = false
 )

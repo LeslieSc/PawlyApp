@@ -11,6 +11,7 @@ import com.google.gson.JsonParser
 private const val KEY_ACCESS = "auth_access"
 private const val KEY_REFRESH = "auth_refresh"
 private const val KEY_USERNAME = "auth_username"
+private const val KEY_EMAIL = "auth_email"
 private const val KEY_PASSWORD = "auth_password"
 private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
 private const val KEY_BIOMETRIC_ASKED = "biometric_asked"
@@ -32,6 +33,7 @@ class SessionPreferences(context: Context) {
         appPreferences.putString(KEY_ACCESS, access)
         appPreferences.putString(KEY_REFRESH, refresh)
         appPreferences.putString(KEY_USERNAME, user.username)
+        appPreferences.putString(KEY_EMAIL, user.email)
         if (!password.isNullOrBlank()) {
             appPreferences.putString(KEY_PASSWORD, password)
         }
@@ -45,6 +47,9 @@ class SessionPreferences(context: Context) {
 
     fun username(): String? =
         appPreferences.getString(KEY_USERNAME)
+
+    internal fun legacyEmail(): String? =
+        appPreferences.getString(KEY_EMAIL)
 
     fun savedPassword(): String? =
         appPreferences.getString(KEY_PASSWORD)
@@ -82,7 +87,8 @@ class SessionPreferences(context: Context) {
         runCatching { pawlyPreferences.remove(KEY_PAWLY_SESSION) }
         appPreferences.remove(
             KEY_ACCESS,
-            KEY_REFRESH
+            KEY_REFRESH,
+            KEY_EMAIL
         )
     }
 
