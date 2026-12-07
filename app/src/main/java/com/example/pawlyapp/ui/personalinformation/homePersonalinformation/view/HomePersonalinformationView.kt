@@ -33,6 +33,7 @@ import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewm
 import com.example.pawlyapp.ui.theme.PawlyDarkGreen
 import com.example.pawlyapp.ui.theme.PawlyPurple
 import com.example.pawlyapp.ui.components.ProfileOption
+import com.example.pawlyapp.ui.components.ProfileSwitch
 
 @Composable
 fun HomePersonalinformationView(
@@ -53,6 +54,8 @@ fun HomePersonalinformationView(
 
     val primaryBrown = PawlyPurple
     val darkBrown = PawlyDarkGreen
+    var notificationsEnabled by remember { mutableStateOf(false) }
+    var darkModeEnabled by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -226,51 +229,15 @@ fun HomePersonalinformationView(
 
                 if (isBiometricAvailable) {
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-
-                        Icon(
-                            imageVector = Icons.Default.Fingerprint,
-                            contentDescription = "Biometría",
-                            tint = primaryBrown,
-                            modifier = Modifier.size(24.dp)
-                        )
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column(
-                            modifier = Modifier.weight(1f)
-                        ) {
-
-                            Text(
-                                text = "Acceso biométrico",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = darkBrown
-                            )
-
-                            Text(
-                                text = "Usar huella para ingresar",
-                                fontSize = 12.sp,
-                                color = Color.Gray
-                            )
+                    ProfileSwitch(
+                        icon = Icons.Default.Fingerprint,
+                        title = "Acceso biométrico",
+                        subtitle = "Usa tus biométricos para iniciar sesión",
+                        checked = isBiometricEnabled,
+                        onCheckedChange = {newValue->
+                            homeViewModel.toggleBiometric(newValue)
                         }
-
-                        Switch(
-                            checked = isBiometricEnabled,
-                            onCheckedChange = { newValue ->
-                                homeViewModel.toggleBiometric(newValue)
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = primaryBrown
-                            )
-                        )
-                    }
+                    )
 
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -280,12 +247,13 @@ fun HomePersonalinformationView(
 
                 // NOTIFICACIONES
 
-                ProfileOption(
+                ProfileSwitch(
                     icon = Icons.Default.Notifications,
                     title = "Notificaciones",
-                    subtitle = "Administra tus notificaciones",
-                    onClick = {
-                        // TODO: Notificaciones
+                    subtitle = "Recibe alertas y recordatorios",
+                    checked = notificationsEnabled,
+                    onCheckedChange = { newValue ->
+                        notificationsEnabled = newValue
                     }
                 )
 
@@ -296,12 +264,13 @@ fun HomePersonalinformationView(
 
                 // MODO OSCURO
 
-                ProfileOption(
+                ProfileSwitch(
                     icon = Icons.Default.DarkMode,
                     title = "Modo oscuro",
-                    subtitle = "Personaliza la apariencia",
-                    onClick = {
-                        // TODO: Modo oscuro
+                    subtitle = "Activa el modo oscuro",
+                    checked = darkModeEnabled,
+                    onCheckedChange = { newValue ->
+                        darkModeEnabled = newValue
                     }
                 )
             }
