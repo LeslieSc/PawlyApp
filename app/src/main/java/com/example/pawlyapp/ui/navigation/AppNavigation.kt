@@ -51,6 +51,7 @@ import com.example.pawlyapp.ui.onboarding.view.OnboardingView
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.HomePersonalinformationView
 
 import com.example.pawlyapp.ui.tracker.homeTracker.view.HomeTrackerView
+import com.example.pawlyapp.ui.tracker.reminders.WalkRemindersView
 
 // ========================================
 // RUTA DE API
@@ -382,7 +383,11 @@ private fun TabsScaffold(
                 AppRoute.Tracker.route
             ) {
 
-                HomeTrackerView()
+                HomeTrackerView(onOpenReminders = { navController.navigate("walk_reminders") })
+            }
+
+            composable("walk_reminders") {
+                WalkRemindersView(onBack = { navController.popBackStack() })
             }
 
             // ====================================

@@ -25,6 +25,8 @@
     <!-- Notificaciones del paseo -->
     <uses-permission
         android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- Sensor de pasos opcional -->
     <uses-feature
         android:name="android.hardware.sensor.stepcounter"
@@ -68,6 +70,17 @@
 
         </activity>
         <!-- Servicio para registrar paseos en segundo plano -->
+        <receiver
+            android:name=".ui.tracker.reminders.WalkReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <service
             android:name=".ui.tracker.service.WalkTrackingService"
             android:enabled="true"

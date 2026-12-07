@@ -12,18 +12,26 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.pawlyapp.ui.navigation.AppNavigation
+import com.example.pawlyapp.ui.tracker.reminders.WalkReminderRepository
 import com.example.pawlyapp.ui.theme.PawlyAppTheme
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
 import android.graphics.Color
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.example.pawlyapp.ui.theme.ThemeMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
 class MainActivity : FragmentActivity() {
 
     private val homeViewModel: HomePersonalinformationViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) lifecycleScope.launch(Dispatchers.IO) {
+            runCatching { WalkReminderRepository(applicationContext).restore() }
+        }
 
         setContent {
 

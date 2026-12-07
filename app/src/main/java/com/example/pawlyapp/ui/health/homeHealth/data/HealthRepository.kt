@@ -67,6 +67,8 @@ internal class HealthRepository(private val context: Context, account: String) {
         }
     }
 
+    fun savedPet() = load().pet.takeIf { records.baseFile.exists() }
+
     fun load(): HomeHealthModel {
         val content = try {
             records.readFully().decodeToString()
