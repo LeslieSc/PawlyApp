@@ -91,5 +91,8 @@ data class Deworming(
     val product: String,
     val appliedOn: String,
     val nextDoseOn: String?,
-    val notes: String
+    val notes: String,
+    val veterinarian: String? = null,
+    val license: String? = null,
+    val signatureFile: String? = null
 )

@@ -131,7 +131,6 @@ internal fun VaccineForm(
     var license by remember { mutableStateOf(planned?.license.orEmpty()) }
     var notes by remember { mutableStateOf(planned?.takeIf { it.appliedOn == null }?.notes.orEmpty()) }
     var strokes by remember { mutableStateOf<List<List<Offset>>>(emptyList()) }
-    var showSignature by remember { mutableStateOf(false) }
     HealthForm(
         title = "Registrar vacuna",
         busy = busy,
@@ -178,20 +177,8 @@ internal fun VaccineForm(
         }
         HealthField("Observaciones", notes, singleLine = false) { notes = it }
         if (applied) {
-            OutlinedButton(onClick = { showSignature = true }, enabled = !busy) {
-                Text(if (strokes.isEmpty()) "Firma del veterinario" else "Editar firma manuscrita")
-            }
+            VeterinarySignatureField(strokes, busy) { strokes = it }
         }
-    }
-    if (showSignature) {
-        SignatureDialog(
-            initialStrokes = strokes,
-            onDismiss = { showSignature = false },
-            onSave = {
-                strokes = it
-                showSignature = false
-            }
-        )
     }
 }
 
@@ -200,14 +187,25 @@ internal fun DewormingForm(
     busy: Boolean,
     error: String?,
     onDismiss: () -> Unit,
-    onSave: (Deworming) -> Unit
+    onSave: (Deworming, List<List<Offset>>) -> Unit
 ) {
     var product by remember { mutableStateOf("") }
     var appliedOn by remember { mutableStateOf(LocalDate.now().toString()) }
     var nextDose by remember { mutableStateOf<String?>(null) }
     var notes by remember { mutableStateOf("") }
+    var signed by remember { mutableStateOf(false) }
+    var veterinarian by remember { mutableStateOf("") }
+    var license by remember { mutableStateOf("") }
+    var strokes by remember { mutableStateOf<List<List<Offset>>>(emptyList()) }
     HealthForm("Registrar desparasitación", busy, error, onDismiss, onSave = {
-        onSave(Deworming("", "", product.trim(), appliedOn, nextDose, notes.trim()))
+        onSave(
+            Deworming(
+                "", "", product.trim(), appliedOn, nextDose, notes.trim(),
+                veterinarian = veterinarian.trim().takeIf { signed },
+                license = license.trim().takeIf { signed }
+            ),
+            if (signed) strokes else emptyList()
+        )
     }) {
         HealthField("Producto", product) { product = it }
         HealthDateField("Fecha de aplicación", appliedOn) { appliedOn = it }
@@ -215,6 +213,37 @@ internal fun DewormingForm(
             nextDose = it
         }
         HealthField("Observaciones", notes, singleLine = false) { notes = it }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text("Agregar firma veterinaria", Modifier.weight(1f))
+            Switch(checked = signed, onCheckedChange = { signed = it }, enabled = !busy)
+        }
+        if (signed) {
+            HealthField("Nombre del veterinario", veterinarian) { veterinarian = it }
+            HealthField("Cédula profesional", license) { license = it }
+            VeterinarySignatureField(strokes, busy) { strokes = it }
+        }
+    }
+}
+
+@Composable
+private fun VeterinarySignatureField(
+    strokes: List<List<Offset>>,
+    busy: Boolean,
+    onSave: (List<List<Offset>>) -> Unit
+) {
+    var open by remember { mutableStateOf(false) }
+    OutlinedButton(onClick = { open = true }, enabled = !busy) {
+        Text(if (strokes.isEmpty()) "Firma del veterinario" else "Editar firma manuscrita")
+    }
+    if (open) {
+        SignatureDialog(
+            initialStrokes = strokes,
+            onDismiss = { open = false },
+            onSave = {
+                onSave(it)
+                open = false
+            }
+        )
     }
 }
 

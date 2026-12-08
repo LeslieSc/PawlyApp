@@ -53,7 +53,11 @@ class HealthSyncIntegrationTest {
             val petId = initial.pet.id
             val vaccineId = UUID.randomUUID().toString()
             val documentId = UUID.randomUUID().toString()
+            val dewormingId = UUID.randomUUID().toString()
             val signature = original.saveSignature(vaccineId, listOf(listOf(Offset(0.2f, 0.2f), Offset(0.7f, 0.65f))))
+            val dewormingSignature = original.saveSignature(
+                dewormingId, listOf(listOf(Offset(0.15f, 0.6f), Offset(0.9f, 0.1f)))
+            )
             val fileName = "$documentId.document"
             val sample = File.createTempFile("health-qa", ".pdf", context.cacheDir)
             try {
@@ -69,7 +73,10 @@ class HealthSyncIntegrationTest {
                     "Ángela QA", "QA", "Observación de verificación", signature
                 ),
                 documents = initial.documents + HealthDocument(documentId, petId, "Cartilla QA", "application/pdf", fileName),
-                dewormings = initial.dewormings + Deworming(UUID.randomUUID().toString(), petId, "Producto QA", "2026-01-02", null, "Prueba")
+                dewormings = initial.dewormings + Deworming(
+                    dewormingId, petId, "Producto QA", "2026-01-02", null, "Prueba",
+                    veterinarian = "Veterinaria QA", license = "QA-123", signatureFile = dewormingSignature
+                )
             )
             original.save(changed)
             assertEquals(changed, first.sync(auth, pet, changed))
@@ -80,6 +87,8 @@ class HealthSyncIntegrationTest {
             assertTrue(fresh.file(fileName).readBytes().contentEquals(original.file(fileName).readBytes()))
             assertTrue(fresh.file(signature).readBytes().contentEquals(original.file(signature).readBytes()))
             assertNotNull(restored.vaccines.last().signatureFile)
+            assertEquals(dewormingSignature, restored.dewormings.last().signatureFile)
+            assertTrue(fresh.file(dewormingSignature).readBytes().contentEquals(original.file(dewormingSignature).readBytes()))
             val unsigned = changed.copy(pet = changed.pet.copy(name = "Otra edición QA"))
             original.save(unsigned)
             assertEquals(unsigned, first.sync(auth, pet, unsigned))

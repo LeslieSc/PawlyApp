@@ -253,7 +253,9 @@ fun HomeHealthView(homeViewModel: HomeHealthViewModel = viewModel()) {
                 registerDeworming = false
                 closeForm()
             },
-            onSave = { record -> homeViewModel.saveDeworming(record) { registerDeworming = false } }
+            onSave = { record, strokes ->
+                homeViewModel.saveDeworming(record, strokes) { registerDeworming = false }
+            }
         )
     }
     if (data != null && showHistory) {
@@ -261,10 +263,8 @@ fun HomeHealthView(homeViewModel: HomeHealthViewModel = viewModel()) {
             vaccines = data.vaccines.filter { it.appliedOn != null },
             dewormings = data.dewormings,
             onDismiss = { showHistory = false },
-            onSignature = { vaccine ->
-                vaccine.signatureFile?.let {
-                    preview = HealthPreview("Firma manuscrita · ${vaccine.name}", homeViewModel.file(it))
-                }
+            onSignature = { title, fileName ->
+                preview = HealthPreview("Firma manuscrita · $title", homeViewModel.file(fileName))
             }
         )
     }
@@ -331,7 +331,7 @@ private fun MedicalHistory(
     vaccines: List<Vaccine>,
     dewormings: List<Deworming>,
     onDismiss: () -> Unit,
-    onSignature: (Vaccine) -> Unit
+    onSignature: (String, String) -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
         HealthCard {
@@ -351,14 +351,25 @@ private fun MedicalHistory(
                         Text("Veterinario: ${vaccine.veterinarian}")
                         Text("Cédula profesional: ${vaccine.license}")
                         if (vaccine.notes.isNotBlank()) Text("Observaciones: ${vaccine.notes}")
-                        if (vaccine.signatureFile != null) {
-                            OutlinedButton(onClick = { onSignature(vaccine) }) { Text("Ver firma manuscrita") }
+                        vaccine.signatureFile?.let { fileName ->
+                            OutlinedButton(onClick = { onSignature(vaccine.name, fileName) }) {
+                                Text("Ver firma manuscrita")
+                            }
                         }
                     }
                 }
                 if (dewormings.isNotEmpty()) item { SectionTitle("Desparasitaciones") }
-                items(dewormings.sortedByDescending { it.appliedOn }, key = { it.id }) {
-                    DewormingSummary(it)
+                items(dewormings.sortedByDescending { it.appliedOn }, key = { it.id }) { record ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        DewormingSummary(record)
+                        record.veterinarian?.let { Text("Veterinario: $it") }
+                        record.license?.let { Text("Cédula profesional: $it") }
+                        record.signatureFile?.let { fileName ->
+                            OutlinedButton(onClick = { onSignature(record.product, fileName) }) {
+                                Text("Ver firma manuscrita")
+                            }
+                        }
+                    }
                 }
             }
             TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Cerrar") }

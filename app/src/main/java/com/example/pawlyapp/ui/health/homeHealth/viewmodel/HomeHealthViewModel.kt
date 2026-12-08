@@ -153,18 +153,30 @@ class HomeHealthViewModel internal constructor(
         }
     }
 
-    fun saveDeworming(record: Deworming, onSaved: () -> Unit) = change(onSaved) { current ->
+    fun saveDeworming(record: Deworming, strokes: List<List<Offset>>, onSaved: () -> Unit) = change(
+        onSaved, persist = false
+    ) { current ->
         require(record.product.isNotBlank()) { "Escribe el nombre del producto." }
         val appliedOn = parseDate(record.appliedOn, "aplicación")
         require(!appliedOn.isAfter(LocalDate.now())) { "La fecha de aplicación no puede ser futura." }
         val next = record.nextDoseOn?.let { parseDate(it, "próxima aplicación") }
         require(next == null || next.isAfter(appliedOn)) { "La próxima aplicación debe ser posterior." }
-        current.copy(dewormings = current.dewormings + record.copy(
-            id = UUID.randomUUID().toString(),
+        val signed = record.veterinarian != null || record.license != null || strokes.isNotEmpty()
+        val id = UUID.randomUUID().toString()
+        val signature = if (signed) {
+            require(!record.veterinarian.isNullOrBlank() && !record.license.isNullOrBlank()) {
+                "Completa el nombre y la cédula del veterinario."
+            }
+            repository.saveSignature(id, strokes)
+        } else null
+        val saved = record.copy(
+            id = id,
             petId = current.pet.id,
             appliedOn = appliedOn.toString(),
-            nextDoseOn = next?.toString()
-        ))
+            nextDoseOn = next?.toString(),
+            signatureFile = signature
+        )
+        saveWithAttachment(current.copy(dewormings = current.dewormings + saved), signature)
     }
 
     private fun parseDate(input: String, label: String): LocalDate = try {

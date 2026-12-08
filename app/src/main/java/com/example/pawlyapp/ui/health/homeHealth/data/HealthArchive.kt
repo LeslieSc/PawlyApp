@@ -68,7 +68,8 @@ internal object HealthArchive {
         require(data.documents.all { it.petId == data.pet.id } &&
             data.vaccines.all { it.petId == data.pet.id } &&
             data.dewormings.all { it.petId == data.pet.id }) { "El historial contiene datos de otra mascota." }
-        return (data.documents.map { it.fileName } + data.vaccines.mapNotNull { it.signatureFile })
+        return (data.documents.map { it.fileName } + data.vaccines.mapNotNull { it.signatureFile } +
+            data.dewormings.mapNotNull { it.signatureFile })
             .toSet().also { require(it.all(AttachmentName::matches)) }
     }
 
