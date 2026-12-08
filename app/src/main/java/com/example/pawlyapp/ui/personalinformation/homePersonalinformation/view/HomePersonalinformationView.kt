@@ -1,11 +1,15 @@
 package com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -41,6 +45,8 @@ import com.example.pawlyapp.ui.components.ProfileSwitch
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.LocalActivity
 import com.example.pawlyapp.ui.theme.ThemeMode
+import com.example.pawlyapp.common.notifications.NotificationHelper
+
 @Composable
 fun HomePersonalinformationView(
     onLogout: () -> Unit,
@@ -67,10 +73,28 @@ fun HomePersonalinformationView(
     val primaryBrown = MaterialTheme.colorScheme.primary
     val darkBrown = MaterialTheme.colorScheme.onSurface
     val notificationManager = remember(context) { NotificationManagerCompat.from(context) }
-    var notificationsEnabled by remember { mutableStateOf(notificationManager.areNotificationsEnabled()) }
+    var systemNotificationsEnabled by remember { mutableStateOf(notificationManager.areNotificationsEnabled()) }
+    val notificationsEnabled by homeViewModel.isNotificationsEnabled.collectAsState()
     val notificationSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        notificationsEnabled = notificationManager.areNotificationsEnabled()
+        systemNotificationsEnabled = notificationManager.areNotificationsEnabled()
     }
+
+    val setGeneralNotifications: (Boolean) -> Unit = { enabled ->
+        systemNotificationsEnabled = notificationManager.areNotificationsEnabled()
+        val active = enabled && systemNotificationsEnabled
+        homeViewModel.toggleNotifications(active)
+        if (active) {
+            NotificationHelper.showNotification(
+                context,
+                "¡Notificaciones activadas!",
+                "Ahora recibirás avisos generales de PawlyApp."
+            )
+        }
+    }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+        setGeneralNotifications
+    )
     val themeMode by homeViewModel.themeMode.collectAsState()
     var showThemeDialog by remember { mutableStateOf(false) }
 
@@ -318,9 +342,30 @@ fun HomePersonalinformationView(
                 ProfileSwitch(
                     icon = Icons.Default.Notifications,
                     title = "Notificaciones",
-                    subtitle = "Permisos de avisos y recordatorios en Android",
-                    checked = notificationsEnabled,
-                    onCheckedChange = {
+                    subtitle = "Recibe avisos generales de PawlyApp",
+                    checked = notificationsEnabled && systemNotificationsEnabled,
+                    onCheckedChange = { enabled ->
+                        if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                                != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            setGeneralNotifications(enabled)
+                        }
+                    }
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+
+                ProfileOption(
+                    icon = Icons.Default.Notifications,
+                    title = "Ajustes de notificaciones",
+                    subtitle = "Gestiona los permisos y canales en Android",
+                    onClick = {
                         notificationSettings.launch(
                             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)

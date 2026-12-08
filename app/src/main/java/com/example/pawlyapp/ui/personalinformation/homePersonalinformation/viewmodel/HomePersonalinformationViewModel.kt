@@ -58,4 +58,15 @@ class HomePersonalinformationViewModel(application: Application): AndroidViewMod
         _themeMode.value = mode
     }
 
+    private val _isNotificationsEnabled = MutableStateFlow(
+        preferences.getBoolean("notifications_enabled", false)
+    )
+    val isNotificationsEnabled: StateFlow<Boolean> =
+        _isNotificationsEnabled.asStateFlow()
+
+    fun toggleNotifications(enabled: Boolean) {
+        preferences.putBoolean("notifications_enabled", enabled)
+        _isNotificationsEnabled.value = enabled
+    }
+
 }
