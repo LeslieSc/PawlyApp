@@ -24,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -40,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -72,10 +70,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.ColorFilter
 
-
 @Composable
-fun LoginScreenView(onLoginSuccess: () -> Unit,
-                    viewModel: LoginViewModel = viewModel()) {
+fun LoginScreenView(
+    onLoginSuccess: () -> Unit,
+    viewModel: LoginViewModel = viewModel()
+) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -83,7 +82,8 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
     val isBiometricAvailable = remember(context) {
         val manager = BiometricManager.from(context)
         val result = manager.canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK
+            BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                    BiometricManager.Authenticators.BIOMETRIC_WEAK
         )
         result == BiometricManager.BIOMETRIC_SUCCESS
     }
@@ -92,8 +92,8 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
         SessionPreferences(context).isBiometricEnabled()
     }
 
-    var usePawly by rememberSaveable { mutableStateOf(viewModel.pawlyLoginAvailable) }
-    val showBiometricButton = !usePawly && isBiometricAvailable && isBiometricEnabledInApp
+    // Pendiente: adaptar biometría a las sesiones de GraphQL.
+    val showBiometricButton = false
 
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -113,311 +113,378 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
     val textSoft = MaterialTheme.colorScheme.onSurfaceVariant
 
     Box(modifier = Modifier.fillMaxSize()) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(backgroundColor)
-            .pointerInput(Unit){
-                detectTapGestures (onTap = {
-                    focusManager.clearFocus() // cuando tapeamos afuer del teclado se limpia nuestro enfoque osea se baja el teclado
 
-                })
-            }
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = cardColor),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(backgroundColor)
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = {
+                        focusManager.clearFocus()
+                    })
+                }
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 32.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = cardColor
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 8.dp
+                )
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.logo),
-                    contentDescription = "PawlyApp Logo",
-                    modifier = Modifier.size(150.dp),
-                    colorFilter = ColorFilter.tint(
-                        MaterialTheme.colorScheme.primary
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                Text(
-                    text = "Bienvenido",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = darkBrown,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = "Ingresa para poder cuidar a tu mascota",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = textSoft,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(28.dp))
-
-                if (viewModel.pawlyLoginAvailable) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = usePawly,
-                            onClick = {
-                                if (!usePawly) {
-                                    usePawly = true
-                                    username = ""
-                                    password = ""
-                                    viewModel.clearError()
-                                }
-                            },
-                            enabled = !uiState.isLoading,
-                            label = { Text("Cuenta Pawly") }
-                        )
-                        FilterChip(
-                            selected = !usePawly,
-                            onClick = {
-                                if (usePawly) {
-                                    usePawly = false
-                                    username = ""
-                                    password = ""
-                                    viewModel.clearError()
-                                }
-                            },
-                            enabled = !uiState.isLoading,
-                            label = { Text("Acceso anterior") }
-                        )
-                    }
-                }
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it.replace(" ", "").lowercase() },
-                    label = { Text(if (usePawly) "Correo electrónico" else "Usuario") },
-                    placeholder = {
-                        Text(if (usePawly) "Correo de tu cuenta Pawly" else "Nombre de usuario")
-                    },      
-                      modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    shape = RoundedCornerShape(18.dp),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = if (usePawly) KeyboardType.Email else KeyboardType.Text
-                    ),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = primaryBrown,
-                        unfocusedBorderColor = fieldOutline,
-                        focusedLabelColor = primaryBrown,
-                        unfocusedLabelColor = textSoft,
-                        cursorColor = primaryBrown,
-                        focusedContainerColor = cardColor,
-                        unfocusedContainerColor = cardColor
-                    ),
-                    enabled = !uiState.isLoading
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = if (usePawly) it else it.replace(" ", "")
-                                    viewModel.clearError()},
-                    label = { Text("Contraseña") },
-                    placeholder = { Text("Ingresa tu contraseña") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    shape = RoundedCornerShape(18.dp),
-                    visualTransformation = if (passwordVisible) {
-                        VisualTransformation.None
-                        } else {
-                        PasswordVisualTransformation()
-
-                    },
-
-                    trailingIcon = {
-                        IconButton(
-                            onClick = {
-                                passwordVisible = !passwordVisible
-                            }
-                        ) {
-                            Icon(imageVector = if (passwordVisible) { Icons.Filled.VisibilityOff }
-                            else {
-                                Icons.Filled.Visibility
-                                },
-
-                                contentDescription =
-                                    if (passwordVisible) { "Ocultar contraseña" }
-                                else {
-                                    "Mostrar contraseña"
-                                }
-                            )
-                        }
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = primaryBrown,
-                        unfocusedBorderColor = fieldOutline,
-                        focusedLabelColor = primaryBrown,
-                        unfocusedLabelColor = textSoft,
-                        cursorColor = primaryBrown,
-                        focusedContainerColor = cardColor,
-                        unfocusedContainerColor = cardColor
-                    ),
-                    enabled = !uiState.isLoading
-                )
-
-                TextButton(
-                    onClick = {
-                      // TODO: RECUPERAR CONTRASEÑA
-                    },
-                    modifier = Modifier.align(Alignment.End),
-                    enabled = !uiState.isLoading
-
-                ){
-                    Text(
-                        text ="¿Olvidaste tu contraseña?",
-                        color = primaryBrown,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-
-                if (uiState.error != null) {
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = uiState.error!!,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(26.dp))
-
-                Button(
-                    onClick = {
-                        if (usePawly) viewModel.loginToPawly(username, password)
-                        else viewModel.login(username, password)
-                    },
-                    enabled = !uiState.isLoading,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = primaryBrown,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                        .verticalScroll(rememberScrollState())
+                        .padding(
+                            horizontal = 24.dp,
+                            vertical = 32.dp
+                        ),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("Iniciar sesión", fontWeight = FontWeight.Bold)
-                }
 
-                if (showBiometricButton) {
-                    Spacer(modifier = Modifier.height(14.dp))
+                    // ==========================
+                    // LOGO
+                    // ==========================
 
-                    OutlinedButton(
-                        onClick = {
-                            val activity = context.findFragmentActivity()
-                            if (activity != null) {
-                                authenticateWithBiometrics(
-                                    activity = activity,
-                                    onSuccess = {
-                                        viewModel.loginWithBiometric()
+                    Image(
+                        painter = painterResource(id = R.drawable.logo),
+                        contentDescription = "PawlyApp Logo",
+                        modifier = Modifier.size(150.dp),
+                        colorFilter = ColorFilter.tint(
+                            MaterialTheme.colorScheme.primary
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    Text(
+                        text = "Bienvenido",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = darkBrown,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = "Ingresa para poder cuidar a tu mascota",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = textSoft,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(28.dp))
+
+                    // ==========================
+                    // CORREO ELECTRÓNICO
+                    // ==========================
+
+                    OutlinedTextField(
+                        value = username,
+                        onValueChange = {
+                            username = it.replace(" ", "").lowercase()
+                        },
+                        label = {
+                            Text("Correo electrónico")
+                        },
+                        placeholder = {
+                            Text("Ingresa tu correo electrónico")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(18.dp),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email
+                        ),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = primaryBrown,
+                            unfocusedBorderColor = fieldOutline,
+                            focusedLabelColor = primaryBrown,
+                            unfocusedLabelColor = textSoft,
+                            cursorColor = primaryBrown,
+                            focusedContainerColor = cardColor,
+                            unfocusedContainerColor = cardColor
+                        ),
+                        enabled = !uiState.isLoading
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // ==========================
+                    // CONTRASEÑA
+                    // ==========================
+
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = {
+                            password = it
+                            viewModel.clearError()
+                        },
+                        label = {
+                            Text("Contraseña")
+                        },
+                        placeholder = {
+                            Text("Ingresa tu contraseña")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(18.dp),
+                        visualTransformation = if (passwordVisible) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        trailingIcon = {
+                            IconButton(
+                                onClick = {
+                                    passwordVisible = !passwordVisible
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = if (passwordVisible) {
+                                        Icons.Filled.VisibilityOff
+                                    } else {
+                                        Icons.Filled.Visibility
                                     },
-                                    onError = { errorMessage ->
-                                        viewModel.setCustomError(errorMessage)
+                                    contentDescription = if (passwordVisible) {
+                                        "Ocultar contraseña"
+                                    } else {
+                                        "Mostrar contraseña"
                                     }
                                 )
-                            } else {
-                                viewModel.setCustomError("No se pudo obtener la actividad para la biometría")
                             }
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password
+                        ),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = primaryBrown,
+                            unfocusedBorderColor = fieldOutline,
+                            focusedLabelColor = primaryBrown,
+                            unfocusedLabelColor = textSoft,
+                            cursorColor = primaryBrown,
+                            focusedContainerColor = cardColor,
+                            unfocusedContainerColor = cardColor
+                        ),
+                        enabled = !uiState.isLoading
+                    )
+
+                    // ==========================
+                    // RECUPERAR CONTRASEÑA
+                    // ==========================
+
+                    TextButton(
+                        onClick = {
+                            // TODO: Recuperar contraseña
+                        },
+                        modifier = Modifier.align(Alignment.End),
+                        enabled = !uiState.isLoading
+                    ) {
+                        Text(
+                            text = "¿Olvidaste tu contraseña?",
+                            color = primaryBrown,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    // ==========================
+                    // MENSAJES DE ERROR
+                    // ==========================
+
+                    if (uiState.error != null) {
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            text = uiState.error!!,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(26.dp))
+
+                    // ==========================
+                    // INICIAR SESIÓN CON GRAPHQL
+                    // ==========================
+
+                    Button(
+                        onClick = {
+                            viewModel.loginToPawly(username, password)
                         },
                         enabled = !uiState.isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(54.dp),
                         shape = RoundedCornerShape(18.dp),
-                        border = BorderStroke(1.5.dp, primaryBrown),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = primaryBrown,
-                            containerColor = Color.Transparent
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = primaryBrown,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Fingerprint,
-                            contentDescription = "Huella dactilar",
-                            modifier = Modifier.size(22.dp)
+                        Text(
+                            text = "Iniciar sesión",
+                            fontWeight = FontWeight.Bold
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                    }
 
-                        Icon(
-                            imageVector = Icons.Default.Face,
-                            contentDescription = "Reconocimiento facial",
-                            modifier = Modifier.size(22.dp)
+                    // ==========================
+                    // ACCESO BIOMÉTRICO
+                    // Pendiente de adaptar a GraphQL
+                    // ==========================
+
+                    if (showBiometricButton) {
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        OutlinedButton(
+                            onClick = {
+                                val activity = context.findFragmentActivity()
+
+                                if (activity != null) {
+                                    authenticateWithBiometrics(
+                                        activity = activity,
+                                        onSuccess = {
+                                            viewModel.loginWithBiometric()
+                                        },
+                                        onError = { errorMessage ->
+                                            viewModel.setCustomError(errorMessage)
+                                        }
+                                    )
+                                } else {
+                                    viewModel.setCustomError(
+                                        "No se pudo obtener la actividad para la biometría"
+                                    )
+                                }
+                            },
+                            enabled = !uiState.isLoading,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.5.dp, primaryBrown),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = primaryBrown,
+                                containerColor = Color.Transparent
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Fingerprint,
+                                contentDescription = "Huella dactilar",
+                                modifier = Modifier.size(22.dp)
+                            )
+
+                            Spacer(modifier = Modifier.width(4.dp))
+
+                            Icon(
+                                imageVector = Icons.Default.Face,
+                                contentDescription = "Reconocimiento facial",
+                                modifier = Modifier.size(22.dp)
+                            )
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            Text(
+                                text = "Acceso biométrico",
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // ==========================
+                    // REGISTRO
+                    // ==========================
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "¿No tienes una cuenta?",
+                            color = textSoft,
+                            style = MaterialTheme.typography.bodySmall
                         )
-                        Spacer(modifier= Modifier.width(8.dp))
 
-                        Text("Acceso biométrico", fontWeight =
-                            FontWeight.SemiBold)
+                        Spacer(modifier = Modifier.width(6.dp))
+
+                        Text(
+                            text = "Regístrate",
+                            color = primaryBrown,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable {
+                                // TODO: Navegar al registro
+                            }
+                        )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ){
-                    Text(
-                        text = "¿No tienes una cuenta?",
-                        color = textSoft,
-                        style=MaterialTheme.typography.bodySmall
-                    )
-
-                    Spacer(modifier = Modifier.width(6.dp))
-
-                    Text(
-                        text = "Regístrate",
-                        color = primaryBrown,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable{
-                            // navegar al registro
-                        }
-                    )
-                }
-
-
             }
         }
-    }
+
+        // ==========================
+        // PANTALLA DE CARGA
+        // ==========================
 
         if (uiState.isLoading) {
             PawLoaderOverlay()
         }
 
-        if (uiState.showBiometricPromptDialog) {
+        // ==========================
+        // DIÁLOGO DE BIOMETRÍA
+        // ==========================
+
+        if (showBiometricButton && uiState.showBiometricPromptDialog) {
+
             AlertDialog(
-                onDismissRequest = { viewModel.disableBiometricAndProceed() },
-                title = { Text("¿Activar acceso biométrico?", color = darkBrown, fontWeight = FontWeight.Bold) },
-                text = { Text("¿Deseas usar tu huella dactilar o reconocimiento facial para iniciar sesión en tus próximos accesos?", color = textSoft) },
+                onDismissRequest = {
+                    viewModel.disableBiometricAndProceed()
+                },
+                title = {
+                    Text(
+                        text = "¿Activar acceso biométrico?",
+                        color = darkBrown,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                text = {
+                    Text(
+                        text = "¿Deseas usar tu huella dactilar o reconocimiento facial para iniciar sesión en tus próximos accesos?",
+                        color = textSoft
+                    )
+                },
                 confirmButton = {
-                    TextButton(onClick = { viewModel.enableBiometricAndProceed() }) {
-                        Text("Sí, activar", color = primaryBrown, fontWeight = FontWeight.Bold)
+                    TextButton(
+                        onClick = {
+                            viewModel.enableBiometricAndProceed()
+                        }
+                    ) {
+                        Text(
+                            text = "Sí, activar",
+                            color = primaryBrown,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { viewModel.disableBiometricAndProceed() }) {
-                        Text("No, gracias", color = textSoft)
+                    TextButton(
+                        onClick = {
+                            viewModel.disableBiometricAndProceed()
+                        }
+                    ) {
+                        Text(
+                            text = "No, gracias",
+                            color = textSoft
+                        )
                     }
                 }
             )
@@ -425,22 +492,36 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
     }
 }
 
+// ==========================
+// AUTENTICACIÓN BIOMÉTRICA
+// Pendiente de integrar con GraphQL
+// ==========================
+
 private fun authenticateWithBiometrics(
     activity: FragmentActivity,
     onSuccess: () -> Unit,
     onError: (String) -> Unit
 ) {
     val biometricManager = BiometricManager.from(activity)
-    when (biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL)) {
+
+    when (
+        biometricManager.canAuthenticate(
+            BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        )
+    ) {
         BiometricManager.BIOMETRIC_SUCCESS -> {}
+
         BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> {
             onError("Este dispositivo no cuenta con sensor biométrico.")
             return
         }
+
         BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> {
             onError("El sensor biométrico no está disponible.")
             return
         }
+
         BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> {
             onError("No hay huellas o rostros configurados en el dispositivo.")
             return
@@ -448,16 +529,23 @@ private fun authenticateWithBiometrics(
     }
 
     val executor = ContextCompat.getMainExecutor(activity)
+
     val biometricPrompt = BiometricPrompt(
         activity,
         executor,
         object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+
+            override fun onAuthenticationSucceeded(
+                result: BiometricPrompt.AuthenticationResult
+            ) {
                 super.onAuthenticationSucceeded(result)
                 onSuccess()
             }
 
-            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+            override fun onAuthenticationError(
+                errorCode: Int,
+                errString: CharSequence
+            ) {
                 super.onAuthenticationError(errorCode, errString)
                 onError(errString.toString())
             }
@@ -474,10 +562,19 @@ private fun authenticateWithBiometrics(
 }
 
 private fun android.content.Context.findFragmentActivity(): FragmentActivity? {
+
     var current: android.content.Context? = this
+
     while (current != null) {
+
         if (current is FragmentActivity) return current
-        current = if (current is ContextWrapper) current.baseContext else null
+
+        current = if (current is ContextWrapper) {
+            current.baseContext
+        } else {
+            null
+        }
     }
+
     return null
 }
