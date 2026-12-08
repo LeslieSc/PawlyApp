@@ -46,6 +46,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.LocalActivity
 import com.example.pawlyapp.ui.theme.ThemeMode
 import com.example.pawlyapp.common.notifications.NotificationHelper
+import androidx.compose.material.icons.filled.Face
 
 @Composable
 fun HomePersonalinformationView(
@@ -323,6 +324,7 @@ fun HomePersonalinformationView(
 
                     ProfileSwitch(
                         icon = Icons.Default.Fingerprint,
+                        secondaryIcon = Icons.Default.Face,
                         title = "Acceso biométrico",
                         subtitle = "Usa tus biométricos para iniciar sesión",
                         checked = isBiometricEnabled,
