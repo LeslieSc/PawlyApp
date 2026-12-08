@@ -5,6 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import com.example.pawlyapp.ui.auth.data.SessionPreferences
 import com.example.pawlyapp.ui.auth.model.LogoutRequest
 import com.example.pawlyapp.ui.auth.network.AuthRetrofitClient
+import com.example.pawlyapp.ui.auth.network.PawlyGraphQl
+import com.example.pawlyapp.ui.tracker.reminders.WalkReminderRepository
+import com.example.pawlyapp.ui.dogids.alertas.AlertasExtraviosJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,12 +27,22 @@ class LogoutViewModel(
         onLoggedOut: () -> Unit
     ) {
 
+        val pawly = session.pawlySession()
         val access = session.accessToken()
         val refresh = session.refreshToken()
 
         session.clearSession()
+        AlertasExtraviosJob.cancelar(getApplication())
+        logoutScope.launch {
+            runCatching { WalkReminderRepository(getApplication()).dismissNotifications() }
+        }
 
         onLoggedOut()
+
+        if (pawly != null) {
+            logoutScope.launch { runCatching { PawlyGraphQl.logout(pawly.token) } }
+            return
+        }
 
         if (
             !access.isNullOrBlank() &&

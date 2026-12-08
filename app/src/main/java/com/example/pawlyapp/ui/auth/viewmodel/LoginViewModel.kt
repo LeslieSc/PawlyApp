@@ -8,7 +8,10 @@ import com.example.pawlyapp.ui.auth.model.LoginRequest
 import com.example.pawlyapp.ui.auth.model.LoginResponse
 import com.example.pawlyapp.ui.auth.model.LoginUiState
 import com.example.pawlyapp.ui.auth.network.AuthRetrofitClient
+import com.example.pawlyapp.ui.auth.network.PawlyGraphQl
+import com.example.pawlyapp.ui.auth.network.PawlyGraphQlError
 import androidx.biometric.BiometricManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +29,40 @@ class LoginViewModel(
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+    val pawlyLoginAvailable = PawlyGraphQl.isConfigured
+
+    fun loginToPawly(email: String, password: String) {
+        if (_uiState.value.isLoading) return
+        if (email.isBlank() || password.isBlank()) {
+            setCustomError("Ingresa el correo y la contraseña de tu cuenta Pawly.")
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            try {
+                val verifiedSession = PawlyGraphQl.login(email.trim(), password)
+                try {
+                    session.savePawlySession(verifiedSession)
+                } catch (_: Exception) {
+                    runCatching { PawlyGraphQl.logout(verifiedSession.token) }
+                    _uiState.update { it.copy(isLoading = false, error = "No se pudo guardar la sesión de forma segura.") }
+                    return@launch
+                }
+                _uiState.update { it.copy(isLoading = false, isLoggedIn = true) }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: PawlyGraphQlError) {
+                val message = if (error.code == "CONFIGURATION") {
+                    "La conexión con BDpawlyapp no está configurada."
+                } else {
+                    "BDpawlyapp rechazó el inicio de sesión. Revisa tu cuenta Pawly."
+                }
+                _uiState.update { it.copy(isLoading = false, error = message) }
+            } catch (_: Exception) {
+                _uiState.update { it.copy(isLoading = false, error = "No se pudo conectar con BDpawlyapp.") }
+            }
+        }
+    }
 
     fun login(
         username: String,

@@ -10,9 +10,19 @@ import kotlinx.coroutines.flow.StateFlow
 import com.example.pawlyapp.common.preferences.AppPreferences
 import com.example.pawlyapp.ui.theme.ThemeMode
 class HomePersonalinformationViewModel(application: Application): AndroidViewModel(application) {
-    val homeModel = HomePersonalinformationModel()
     private val session = SessionPreferences(application)
     private val preferences = AppPreferences(application)
+
+    internal fun readProfile(): HomePersonalinformationModel {
+        val account = session.pawlySession()?.usuario
+        if (account != null) {
+            return HomePersonalinformationModel(account.nombre, account.correo, isPawlyAccount = true)
+        }
+        if (!session.refreshToken().isNullOrBlank()) {
+            return HomePersonalinformationModel(session.username(), session.legacyEmail())
+        }
+        return HomePersonalinformationModel()
+    }
 
     private val _isBiometricEnabled = MutableStateFlow(session.isBiometricEnabled())
     val isBiometricEnabled: StateFlow<Boolean> = _isBiometricEnabled.asStateFlow()
@@ -54,7 +64,7 @@ class HomePersonalinformationViewModel(application: Application): AndroidViewMod
     val isNotificationsEnabled: StateFlow<Boolean> =
         _isNotificationsEnabled.asStateFlow()
 
-    fun toggleNotifications(enabled: Boolean){
+    fun toggleNotifications(enabled: Boolean) {
         preferences.putBoolean("notifications_enabled", enabled)
         _isNotificationsEnabled.value = enabled
     }

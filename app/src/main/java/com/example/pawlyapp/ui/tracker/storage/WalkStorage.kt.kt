@@ -5,6 +5,8 @@ import android.content.Context
 
 import com.example.pawlyapp.ui.home.model.Walk
 import com.example.pawlyapp.ui.tracker.homeTracker.model.WalkPoint
+import com.example.pawlyapp.ui.tracker.reminders.ReminderPet
+import com.example.pawlyapp.ui.tracker.reminders.WalkReminderRepository
 import com.example.pawlyapp.ui.tracker.service.WalkSessionState
 
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,16 +64,35 @@ object WalkStorage {
     // GUARDAR PASEO FINALIZADO
     // ====================================
 
+    @Synchronized
     fun saveWalk(
         context: Context,
         session: WalkSessionState
     ) {
+        persistWalk(context, session)
+    }
+
+    @Synchronized
+    internal fun recordReminderWalk(context: Context, pet: ReminderPet, occurrence: String, account: String): Boolean =
+        persistWalk(context, WalkSessionState(isFinished = true), pet, occurrence, account)
+
+    private fun persistWalk(
+        context: Context,
+        session: WalkSessionState,
+        pet: ReminderPet? = null,
+        occurrence: String? = null,
+        account: String? = null
+    ): Boolean {
 
         // Solo guardar paseos terminados
-        if (!session.isFinished) return
+        if (!session.isFinished) return false
+        val previousWalks = readJsonArray(context)
+        if (occurrence != null && (0 until previousWalks.length()).any {
+                previousWalks.optJSONObject(it)?.optString("reminderOccurrence") == occurrence
+            }) return true
 
         // Calcular duracion en minutos
-        val durationMinutes = maxOf(
+        val durationMinutes = if (occurrence != null) 0 else maxOf(
             1,
             ((session.elapsedSeconds + 59L) / 60L).toInt()
         )
@@ -120,7 +141,12 @@ object WalkStorage {
             )
 
             // Nombre temporal de la mascota
-            put("petName", "Mi mascota")
+            put("petName", pet?.name ?: "Mi mascota")
+            if (occurrence != null) {
+                put("petId", pet?.id)
+                put("reminderOccurrence", occurrence)
+                put("reminderAccount", account)
+            }
 
             // Fecha
             put("date", dateText)
@@ -131,10 +157,7 @@ object WalkStorage {
             // Duracion
             put("durationMin", durationMinutes)
 
-            put(
-                "durationText",
-                "$durationMinutes min"
-            )
+            put("durationText", if (occurrence == null) "$durationMinutes min" else "Paseo confirmado")
 
             // Distancia recorrida
             put("distanceKm", session.distanceKm)
@@ -149,8 +172,6 @@ object WalkStorage {
         // ====================================
         // CONSERVAR PASEOS ANTERIORES
         // ====================================
-
-        val previousWalks = readJsonArray(context)
 
         val updatedWalks = JSONArray()
 
@@ -169,16 +190,17 @@ object WalkStorage {
         // GUARDAR EN EL TELEFONO
         // ====================================
 
-        getPreferences(context)
+        val editor = getPreferences(context)
             .edit()
             .putString(
                 WALKS_KEY,
                 updatedWalks.toString()
             )
-            .apply()
+        if (occurrence == null) editor.apply() else if (!editor.commit()) return false
 
         // Avisar a Home que hay cambios
         _updates.value = _updates.value + 1
+        return true
     }
 
     // ====================================
@@ -192,12 +214,14 @@ object WalkStorage {
         val result = mutableListOf<Walk>()
 
         val savedWalks = readJsonArray(context)
+        val account = WalkReminderRepository.account(context)
 
         for (i in 0 until savedWalks.length()) {
 
             val json = savedWalks.optJSONObject(i)
                 ?: continue
 
+            if (json.has("reminderAccount") && json.optString("reminderAccount") != account) continue
             val walk = Walk(
 
                 id = json.optInt("id"),
