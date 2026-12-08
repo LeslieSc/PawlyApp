@@ -5,10 +5,13 @@ import android.content.ContentValues
 import android.graphics.pdf.PdfDocument
 import android.os.Build
 import android.provider.MediaStore
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -16,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -23,6 +27,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.pawlyapp.ui.health.homeHealth.data.HealthRepository
 import com.example.pawlyapp.ui.health.homeHealth.model.AgeUnit
+import com.example.pawlyapp.ui.health.homeHealth.model.Deworming
 import com.example.pawlyapp.ui.health.homeHealth.model.Vaccine
 import com.example.pawlyapp.ui.health.homeHealth.model.WeightUnit
 import com.example.pawlyapp.ui.health.homeHealth.view.DocumentPreview
@@ -116,6 +121,7 @@ class HealthFlowTest {
         assertEquals(stored.id, record.id)
         assertEquals(reopened.pet.id, record.petId)
         assertEquals(applied.veterinarian, record.veterinarian)
+        assertEquals(applied.license, record.license)
         assertEquals(applied.notes, record.notes)
         assertNotNull(record.signatureFile)
         assertTrue(repository.file(checkNotNull(record.signatureFile)).length() > 0)
@@ -123,16 +129,59 @@ class HealthFlowTest {
     }
 
     @Test
+    fun signedDewormingStoresItsOwnImageAndOpensItFromHistory() {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
+        val repository = HealthRepository(app, "health-test-${UUID.randomUUID()}")
+        val model = compose.runOnIdle { HomeHealthViewModel(app, repository) }
+        compose.setContent { PawlyAppTheme { HomeHealthView(model) } }
+        compose.waitUntil(timeoutMillis = 10_000) { model.uiState.value.data != null }
+
+        val record = Deworming(
+            "", "", "Producto QA", LocalDate.now().toString(), null, "",
+            veterinarian = "Iñaki Muñoz", license = "1234"
+        )
+        compose.runOnIdle { model.saveDeworming(record, emptyList()) {} }
+        compose.waitUntil(timeoutMillis = 10_000) { !model.uiState.value.busy }
+        assertTrue(repository.load().dewormings.isEmpty())
+
+        val strokes = listOf(listOf(Offset(.2f, .3f), Offset(.8f, .7f)))
+        compose.runOnIdle { model.saveDeworming(record, strokes) {} }
+        compose.waitUntil(timeoutMillis = 10_000) { model.uiState.value.data?.dewormings?.size == 1 }
+        val data = repository.load()
+        val saved = data.dewormings.single()
+        assertEquals(data.pet.id, saved.petId)
+        assertEquals(record.veterinarian, saved.veterinarian)
+        assertEquals(record.license, saved.license)
+        assertEquals("${saved.id}.png", saved.signatureFile)
+        assertTrue(repository.file(checkNotNull(saved.signatureFile)).length() > 0)
+
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Ver historial médico"))
+        compose.onNodeWithText("Ver historial médico").performClick()
+        compose.onNodeWithText("Ver firma manuscrita").performClick()
+        compose.onNodeWithText("Firma manuscrita · Producto QA").assertIsDisplayed()
+    }
+
+    @Test
     fun signatureCanvasRejectsEmptyAfterClearAndSavesDrawnStroke() {
         val saved = mutableStateOf<List<List<Offset>>>(emptyList())
+        val open = mutableStateOf(true)
         compose.setContent {
             PawlyAppTheme {
-                SignatureDialog(emptyList(), onDismiss = {}, onSave = { saved.value = it })
+                if (open.value) {
+                    SignatureDialog(emptyList(), onDismiss = { open.value = false }, onSave = { saved.value = it })
+                } else {
+                    TextButton(onClick = { open.value = true }) { Text("Reabrir firma") }
+                }
             }
         }
         val canvas = compose.onNodeWithContentDescription("Área de firma manuscrita")
         compose.onNodeWithText("Guardar firma").performClick()
         compose.onNodeWithText("Dibuja la firma antes de guardarla.").assertIsDisplayed()
+        canvas.performTouchInput { swipe(topLeft + Offset(20f, 30f), center) }
+        compose.onNodeWithText("Cancelar").performClick()
+        canvas.assertDoesNotExist()
+        assertTrue(saved.value.isEmpty())
+        compose.onNodeWithText("Reabrir firma").performClick()
         canvas.performTouchInput { swipe(topLeft + Offset(20f, 30f), center) }
         compose.onNodeWithText("Limpiar").performClick()
         compose.onNodeWithText("Guardar firma").performClick()

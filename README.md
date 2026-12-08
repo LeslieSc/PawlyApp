@@ -38,6 +38,16 @@ git clone https://github.com/LeslieSc/PawlyApp
 
 5. Log in and navigate through the application using the bottom navigation menu.
 
+### Backend local de Cuenta Pawly
+
+Con BDpawlyapp en el puerto 4000, el mismo APK Debug usa `http://10.0.2.2:4000/` en el emulador de Android Studio y `http://127.0.0.1:4000/` en un celular conectado por ADB. Para el celular, configura el reenvío al conectar el dispositivo. Usa el identificador que muestra `adb devices -l`.
+
+```sh
+adb -s SERIAL_DEL_CELULAR reverse tcp:4000 tcp:4000
+```
+
+Deja `PAWLY_GRAPHQL_URL` sin definir en `local.properties` para usar la selección automática. Si defines esa propiedad, se usa la URL indicada. Release requiere una URL HTTPS explícita.
+
 ## Team Members
 
 - Argel Gonzalez

@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,8 +20,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -36,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -84,7 +89,8 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
         SessionPreferences(context).isBiometricEnabled()
     }
 
-    val showBiometricButton = isBiometricAvailable && isBiometricEnabledInApp
+    var usePawly by rememberSaveable { mutableStateOf(viewModel.pawlyLoginAvailable) }
+    val showBiometricButton = !usePawly && isBiometricAvailable && isBiometricEnabledInApp
 
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -126,6 +132,7 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 32.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -156,15 +163,47 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
 
                 Spacer(modifier = Modifier.height(28.dp))
 
+                if (viewModel.pawlyLoginAvailable) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = usePawly,
+                            onClick = {
+                                if (!usePawly) {
+                                    usePawly = true
+                                    username = ""
+                                    password = ""
+                                    viewModel.clearError()
+                                }
+                            },
+                            enabled = !uiState.isLoading,
+                            label = { Text("Cuenta Pawly") }
+                        )
+                        FilterChip(
+                            selected = !usePawly,
+                            onClick = {
+                                if (usePawly) {
+                                    usePawly = false
+                                    username = ""
+                                    password = ""
+                                    viewModel.clearError()
+                                }
+                            },
+                            enabled = !uiState.isLoading,
+                            label = { Text("Acceso anterior") }
+                        )
+                    }
+                }
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it.replace(" ", "") },
-                    label = { Text("Username") },
-                    placeholder = { Text("Ingresa tu nombre de usuario") },
+                    label = { Text(if (usePawly) "Correo" else "Usuario") },
+                    placeholder = { Text(if (usePawly) "Correo de tu cuenta Pawly" else "Nombre de usuario") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(18.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = if (usePawly) KeyboardType.Email else KeyboardType.Text
+                    ),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = primaryBrown,
                         unfocusedBorderColor = fieldOutline,
@@ -181,10 +220,9 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
 
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { password = it.replace(" ", "")
+                    onValueChange = { password = if (usePawly) it else it.replace(" ", "")
                                     viewModel.clearError()},
-                    label = { Text("Password") },
-                    placeholder = { Text("Enter your password") },
+                    label = { Text("Contraseña") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(18.dp),
@@ -240,9 +278,10 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
                 Spacer(modifier = Modifier.height(26.dp))
 
                 Button(
-                    onClick = { onLoginSuccess()//viewModel.login(username,
-                        //password)
-                        },
+                    onClick = {
+                        if (usePawly) viewModel.loginToPawly(username, password)
+                        else viewModel.login(username, password)
+                    },
                     enabled = !uiState.isLoading,
                     modifier = Modifier
                         .fillMaxWidth()

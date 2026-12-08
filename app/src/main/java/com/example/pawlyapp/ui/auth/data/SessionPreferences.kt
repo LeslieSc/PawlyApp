@@ -1,19 +1,27 @@
 package com.example.pawlyapp.ui.auth.data
 
 import android.content.Context
+import android.util.Base64
 import com.example.pawlyapp.common.preferences.AppPreferences
 import com.example.pawlyapp.ui.auth.model.UserDto
+import com.example.pawlyapp.ui.auth.network.PawlySession
+import com.google.gson.Gson
+import com.google.gson.JsonParser
 
 private const val KEY_ACCESS = "auth_access"
 private const val KEY_REFRESH = "auth_refresh"
 private const val KEY_USERNAME = "auth_username"
+private const val KEY_EMAIL = "auth_email"
 private const val KEY_PASSWORD = "auth_password"
 private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
 private const val KEY_BIOMETRIC_ASKED = "biometric_asked"
+private const val KEY_PAWLY_SESSION = "session"
 
 class SessionPreferences(context: Context) {
 
     private val appPreferences = AppPreferences(context)
+    private val pawlyPreferences by lazy { AppPreferences(context, "pawly_graphql_credentials") }
+    private val gson = Gson()
 
     fun saveSession(
         access: String,
@@ -21,9 +29,11 @@ class SessionPreferences(context: Context) {
         user: UserDto,
         password: String? = null
     ) {
+        runCatching { pawlyPreferences.remove(KEY_PAWLY_SESSION) }
         appPreferences.putString(KEY_ACCESS, access)
         appPreferences.putString(KEY_REFRESH, refresh)
         appPreferences.putString(KEY_USERNAME, user.username)
+        appPreferences.putString(KEY_EMAIL, user.email)
         if (!password.isNullOrBlank()) {
             appPreferences.putString(KEY_PASSWORD, password)
         }
@@ -38,11 +48,29 @@ class SessionPreferences(context: Context) {
     fun username(): String? =
         appPreferences.getString(KEY_USERNAME)
 
+    internal fun legacyEmail(): String? =
+        appPreferences.getString(KEY_EMAIL)
+
     fun savedPassword(): String? =
         appPreferences.getString(KEY_PASSWORD)
 
-    fun isLoggedIn(): Boolean =
-        !refreshToken().isNullOrBlank()
+    internal fun savePawlySession(session: PawlySession) {
+        check(!isExpired(session.token))
+        pawlyPreferences.putString(KEY_PAWLY_SESSION, gson.toJson(session))
+        appPreferences.remove(KEY_ACCESS, KEY_REFRESH)
+    }
+
+    private fun storedPawlySession(): PawlySession? = runCatching {
+        pawlyPreferences.getString(KEY_PAWLY_SESSION)?.let { gson.fromJson(it, PawlySession::class.java) }
+    }.getOrNull()
+
+    internal fun pawlySession(): PawlySession? = storedPawlySession()?.takeUnless { isExpired(it.token) }
+
+    fun healthAccountKey(): String = storedPawlySession()?.let { "pawly:${it.usuario.id}" }
+        ?: if (!refreshToken().isNullOrBlank()) username().orEmpty() else ""
+
+    fun isLoggedIn(): Boolean = storedPawlySession()?.let { !isExpired(it.token) }
+        ?: !refreshToken().isNullOrBlank()
 
     fun isBiometricEnabled(): Boolean =
         appPreferences.getString(KEY_BIOMETRIC_ENABLED) == "true"
@@ -56,9 +84,18 @@ class SessionPreferences(context: Context) {
     }
 
     fun clearSession() {
+        runCatching { pawlyPreferences.remove(KEY_PAWLY_SESSION) }
         appPreferences.remove(
             KEY_ACCESS,
-            KEY_REFRESH
+            KEY_REFRESH,
+            KEY_EMAIL
         )
     }
+
+    // Expiry is a local sign-in hint. The API validates the JWT signature and Redis session.
+    private fun isExpired(jwt: String): Boolean = runCatching {
+        val payload = Base64.decode(jwt.split('.')[1], Base64.URL_SAFE or Base64.NO_WRAP)
+        val expiry = JsonParser.parseString(payload.decodeToString()).asJsonObject.get("exp").asLong
+        expiry <= System.currentTimeMillis() / 1000
+    }.getOrDefault(true)
 }

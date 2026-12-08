@@ -19,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 
@@ -35,6 +36,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
 import com.example.pawlyapp.ui.auth.data.SessionPreferences
+import com.example.pawlyapp.ui.dogids.homeDogids.view.HomeDogidsView
+import com.example.pawlyapp.ui.dogids.alertas.AlertasExtraviosView
+import com.example.pawlyapp.ui.dogids.alertas.AlertasExtravios
+import com.example.pawlyapp.ui.dogids.alertas.AlertasExtraviosJob
+import com.example.pawlyapp.ui.mascotas.MascotasView
 import com.example.pawlyapp.ui.auth.view.LoginScreenView
 import com.example.pawlyapp.ui.auth.viewmodel.LogoutViewModel
 
@@ -50,6 +56,7 @@ import com.example.pawlyapp.ui.onboarding.view.OnboardingView
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.HomePersonalinformationView
 
 import com.example.pawlyapp.ui.tracker.homeTracker.view.HomeTrackerView
+import com.example.pawlyapp.ui.tracker.reminders.WalkRemindersView
 
 // ========================================
 // RUTA DE API
@@ -117,7 +124,7 @@ private val TABS = listOf(
 // ========================================
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}) {
 
     val rootNavController = rememberNavController()
 
@@ -201,6 +208,8 @@ fun AppNavigation() {
                 viewModel()
 
             TabsScaffold(
+                abrirAlertas = abrirAlertas,
+                alAbrirAlertas = alAbrirAlertas,
                 onLogout = {
 
                     logoutViewModel.logout {
@@ -224,10 +233,29 @@ fun AppNavigation() {
 
 @Composable
 private fun TabsScaffold(
+    abrirAlertas: Boolean,
+    alAbrirAlertas: () -> Unit,
     onLogout: () -> Unit
 ) {
 
     val navController = rememberNavController()
+
+    val context = LocalContext.current
+    val cuentaPawly = remember { SessionPreferences(context).pawlySession() != null }
+    LaunchedEffect(cuentaPawly) {
+        val preferences = SessionPreferences(context)
+        val session = preferences.pawlySession() ?: return@LaunchedEffect
+        val habilitadas = runCatching { AlertasExtravios.cargar(session).habilitadas }.getOrDefault(false)
+        if (habilitadas && preferences.pawlySession()?.token == session.token) {
+            AlertasExtraviosJob.programar(context)
+        }
+    }
+    LaunchedEffect(abrirAlertas) {
+        if (abrirAlertas) {
+            if (cuentaPawly) navController.navigate("alertas-extravios") { launchSingleTop = true }
+            alAbrirAlertas()
+        }
+    }
 
     val navBackStackEntry by
     navController.currentBackStackEntryAsState()
@@ -381,7 +409,11 @@ private fun TabsScaffold(
                 AppRoute.Tracker.route
             ) {
 
-                HomeTrackerView()
+                HomeTrackerView(onOpenReminders = { navController.navigate("walk_reminders") })
+            }
+
+            composable("walk_reminders") {
+                WalkRemindersView(onBack = { navController.popBackStack() })
             }
 
             // ====================================
@@ -393,8 +425,20 @@ private fun TabsScaffold(
             ) {
 
                 HomePersonalinformationView(
-                    onLogout = onLogout
+                    onLogout = onLogout,
+                    onDogId = { navController.navigate("dog-id") { launchSingleTop = true } },
+                    onMascotas = if (cuentaPawly) ({ navController.navigate("mis-mascotas") { launchSingleTop = true } }) else null,
+                    onAlertas = if (cuentaPawly) ({ navController.navigate("alertas-extravios") { launchSingleTop = true } }) else null
                 )
+            }
+            composable("mis-mascotas") {
+                MascotasView(onBack = { navController.popBackStack() })
+            }
+            composable("alertas-extravios") {
+                AlertasExtraviosView(onBack = { navController.popBackStack() })
+            }
+            composable("dog-id") {
+                HomeDogidsView(onBack = { navController.popBackStack() })
             }
         }
     }

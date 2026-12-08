@@ -1,6 +1,15 @@
 package com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -12,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.DarkMode
@@ -35,23 +45,20 @@ import com.example.pawlyapp.ui.components.ProfileSwitch
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.LocalActivity
 import com.example.pawlyapp.ui.theme.ThemeMode
-import android.Manifest
-import android.os.Build
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import androidx.core.app.NotificationManagerCompat
 import com.example.pawlyapp.common.notifications.NotificationHelper
 
 @Composable
 fun HomePersonalinformationView(
     onLogout: () -> Unit,
+    onDogId: (() -> Unit)? = null,
+    onMascotas: (() -> Unit)? = null,
+    onAlertas: (() -> Unit)? = null,
     homeViewModel: HomePersonalinformationViewModel = viewModel(
         viewModelStoreOwner = LocalActivity.current as FragmentActivity
     )
 ) {
     val context = LocalContext.current
+    val profile = remember(homeViewModel) { homeViewModel.readProfile() }
 
     val isBiometricEnabled by
     homeViewModel.isBiometricEnabled.collectAsState()
@@ -65,24 +72,29 @@ fun HomePersonalinformationView(
 
     val primaryBrown = MaterialTheme.colorScheme.primary
     val darkBrown = MaterialTheme.colorScheme.onSurface
-    val notificationsEnabled by
-    homeViewModel.isNotificationsEnabled.collectAsState()
+    val notificationManager = remember(context) { NotificationManagerCompat.from(context) }
+    var systemNotificationsEnabled by remember { mutableStateOf(notificationManager.areNotificationsEnabled()) }
+    val notificationsEnabled by homeViewModel.isNotificationsEnabled.collectAsState()
+    val notificationSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        systemNotificationsEnabled = notificationManager.areNotificationsEnabled()
+    }
 
-    val notificationPermissionLauncher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.RequestPermission()
-        ) { isGranted ->
-            homeViewModel.toggleNotifications(isGranted)
-
-            if (isGranted) {
-                NotificationHelper.showNotification(
-                    context,
-                    "¡Notificaciones activadas!",
-                    "Ahora recibirás alertas y recordatorios de tus mascotas."
-                )
-            }
+    val setGeneralNotifications: (Boolean) -> Unit = { enabled ->
+        systemNotificationsEnabled = notificationManager.areNotificationsEnabled()
+        val active = enabled && systemNotificationsEnabled
+        homeViewModel.toggleNotifications(active)
+        if (active) {
+            NotificationHelper.showNotification(
+                context,
+                "¡Notificaciones activadas!",
+                "Ahora recibirás avisos generales de PawlyApp."
+            )
         }
-
+    }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+        setGeneralNotifications
+    )
     val themeMode by homeViewModel.themeMode.collectAsState()
     var showThemeDialog by remember { mutableStateOf(false) }
 
@@ -126,7 +138,7 @@ fun HomePersonalinformationView(
         )
     }
 
-       Column(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
@@ -147,7 +159,7 @@ fun HomePersonalinformationView(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // ==========================
         // PERFIL DEL USUARIO
@@ -155,12 +167,13 @@ fun HomePersonalinformationView(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
             Box(
                 modifier = Modifier
-                    .size(90.dp)
+                    .size(72.dp)
                     .background(
                         color = primaryBrown.copy(alpha = 0.12f),
                         shape = CircleShape
@@ -171,32 +184,30 @@ fun HomePersonalinformationView(
                     imageVector = Icons.Default.Person,
                     contentDescription = "Foto de perfil",
                     tint = primaryBrown,
-                    modifier = Modifier.size(48.dp)
+                    modifier = Modifier.size(40.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(16.dp))
-
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
 
                 Text(
-                    text = "Nombre de usuario",
+                    text = profile.name?.takeIf { it.isNotBlank() }
+                        ?: if (profile.isPawlyAccount) "Cuenta Pawly" else "Acceso anterior",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = darkBrown
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "usuario@correo.com",
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
+                profile.email?.takeIf { it.isNotBlank() }?.let { email ->
+                    Text(
+                        text = email,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
                 OutlinedButton(
                     onClick = {
@@ -212,7 +223,7 @@ fun HomePersonalinformationView(
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         // ==========================
         // MI CUENTA
@@ -243,10 +254,8 @@ fun HomePersonalinformationView(
                 ProfileOption(
                     icon = Icons.Default.Pets,
                     title = "Mis mascotas",
-                    subtitle = "Administra tus mascotas",
-                    onClick = {
-                        // TODO: Mis mascotas
-                    }
+                    subtitle = if (onMascotas != null) "Consulta y registra tus mascotas." else "Disponible con Cuenta Pawly",
+                    onClick = { onMascotas?.invoke() }
                 )
 
                 HorizontalDivider(
@@ -255,10 +264,24 @@ fun HomePersonalinformationView(
                     color = MaterialTheme.colorScheme.outlineVariant
                 )
 
+                onDogId?.let { openDogId ->
+                    ProfileOption(
+                        icon = Icons.Default.QrCode,
+                        title = "Placa QR",
+                        subtitle = "Administra la identificación de tus mascotas.",
+                        onClick = openDogId
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                }
+
                 ProfileOption(
                     icon = Icons.Default.Lock,
                     title = "Cambiar contraseña",
-                    subtitle = "Actualiza tu contraseña",
+                    subtitle = "Actualiza tu contraseña.",
                     onClick = {
                         // TODO: Cambiar contraseña
                     }
@@ -296,7 +319,7 @@ fun HomePersonalinformationView(
 
                 // ACCESO BIOMÉTRICO
 
-                if (isBiometricAvailable) {
+                if (isBiometricAvailable && !profile.isPawlyAccount) {
 
                     ProfileSwitch(
                         icon = Icons.Default.Fingerprint,
@@ -319,36 +342,16 @@ fun HomePersonalinformationView(
                 ProfileSwitch(
                     icon = Icons.Default.Notifications,
                     title = "Notificaciones",
-                    subtitle = "Recibe alertas y recordatorios",
-                    checked = notificationsEnabled,
-                    onCheckedChange = { newValue ->
-                        if (newValue) {
-                            if (
-                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                                ContextCompat.checkSelfPermission(
-                                    context,
-                                    Manifest.permission.POST_NOTIFICATIONS
-                                ) != PackageManager.PERMISSION_GRANTED
-                            ) {
-                                notificationPermissionLauncher.launch(
-                                    Manifest.permission.POST_NOTIFICATIONS
-                                )
-                            } else {
-                                val enabled = NotificationManagerCompat.from(context)
-                                    .areNotificationsEnabled()
-
-                                homeViewModel.toggleNotifications(enabled)
-
-                                if (enabled) {
-                                    NotificationHelper.showNotification(
-                                        context,
-                                        "¡Notificaciones activadas!",
-                                        "Ahora recibirás alertas y recordatorios de tus mascotas."
-                                    )
-                                }
-                            }
+                    subtitle = "Recibe avisos generales de PawlyApp",
+                    checked = notificationsEnabled && systemNotificationsEnabled,
+                    onCheckedChange = { enabled ->
+                        if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                                != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         } else {
-                            homeViewModel.toggleNotifications(false)
+                            setGeneralNotifications(enabled)
                         }
                     }
                 )
@@ -357,6 +360,36 @@ fun HomePersonalinformationView(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     color = MaterialTheme.colorScheme.outlineVariant
                 )
+
+                ProfileOption(
+                    icon = Icons.Default.Notifications,
+                    title = "Ajustes de notificaciones",
+                    subtitle = "Gestiona los permisos y canales en Android",
+                    onClick = {
+                        notificationSettings.launch(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        )
+                    }
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+
+                onAlertas?.let { abrir ->
+                    ProfileOption(
+                        icon = Icons.Default.Notifications,
+                        title = "Alertas de extravío",
+                        subtitle = "Consulta avisos y configura tu suscripción",
+                        onClick = abrir
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                }
 
                 // MODO OSCURO
 
