@@ -1,5 +1,6 @@
 package com.example.pawlyapp.ui.auth.network
 
+import android.os.Build
 import com.example.pawlyapp.BuildConfig
 import com.google.gson.Gson
 import com.google.gson.JsonObject
@@ -23,13 +24,22 @@ internal data class PawlySession(val token: String, val usuario: PawlyAccount)
 internal class PawlyGraphQlError(val code: String?) : IOException()
 
 internal object PawlyGraphQl {
-    private val endpoint = BuildConfig.PAWLY_GRAPHQL_URL.toHttpUrlOrNull()?.takeIf { url ->
-        val allowEmulator = BuildConfig.DEBUG && url.host in setOf("10.0.2.2", "localhost", "127.0.0.1")
-        (url.isHttps || allowEmulator) && url.username.isEmpty() && url.password.isEmpty() &&
+    private val localHosts = setOf("10.0.2.2", "localhost", "127.0.0.1")
+    private val endpoint = BuildConfig.PAWLY_GRAPHQL_URL.ifBlank {
+        if (BuildConfig.DEBUG) localDebugUrl() else ""
+    }.toHttpUrlOrNull()?.takeIf { url ->
+        val allowLocalHttp = BuildConfig.DEBUG && url.host in localHosts
+        (url.isHttps || allowLocalHttp) && url.username.isEmpty() && url.password.isEmpty() &&
             url.query == null && url.fragment == null
     }
     val isConfigured: Boolean get() = endpoint != null
     private val gson = Gson()
+
+    private fun localDebugUrl(): String = when (Build.HARDWARE) {
+        // Android Studio uses ranchu for current AVDs and goldfish for older AVDs.
+        "ranchu", "goldfish" -> "http://10.0.2.2:4000/"
+        else -> "http://127.0.0.1:4000/"
+    }
 
     private interface GraphQlService {
         @POST
@@ -77,7 +87,7 @@ internal object PawlyGraphQl {
 
     fun localPublicPreview(id: String): String? {
         val actual = endpoint ?: return null
-        if (!BuildConfig.DEBUG || actual.host !in setOf("10.0.2.2", "localhost", "127.0.0.1")) return null
+        if (!BuildConfig.DEBUG || actual.host !in localHosts) return null
         return actual.newBuilder().encodedPath("/p/").addPathSegment(id).build().toString()
     }
 
