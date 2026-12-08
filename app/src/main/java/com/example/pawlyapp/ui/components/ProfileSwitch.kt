@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 @Composable
 fun ProfileSwitch(
     icon: ImageVector,
+    secondaryIcon: ImageVector? = null,
     title: String,
     subtitle: String,
     checked: Boolean,
@@ -34,6 +35,19 @@ fun ProfileSwitch(
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp)
         )
+
+        if (secondaryIcon!=null){
+            Spacer(modifier = Modifier.width(4.dp))
+
+            Icon(
+                imageVector = secondaryIcon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
+
+        }
+
 
         Spacer(modifier = Modifier.width(12.dp))
 

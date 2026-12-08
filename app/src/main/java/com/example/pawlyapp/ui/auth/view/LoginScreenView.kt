@@ -61,8 +61,12 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.ColorFilter
 
 
 @Composable
@@ -133,7 +137,10 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
                 Image(
                     painter = painterResource(id = R.drawable.logo),
                     contentDescription = "PawlyApp Logo",
-                    modifier = Modifier.size(105.dp)
+                    modifier = Modifier.size(150.dp),
+                    colorFilter = ColorFilter.tint(
+                        MaterialTheme.colorScheme.primary
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -148,7 +155,7 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "ingresa para poder cuidar a tu mascota",
+                    text = "Ingresa para poder cuidar a tu mascota",
                     style = MaterialTheme.typography.bodyMedium,
                     color = textSoft,
                     textAlign = TextAlign.Center
@@ -158,9 +165,9 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
 
                 OutlinedTextField(
                     value = username,
-                    onValueChange = { username = it.replace(" ", "") },
-                    label = { Text("Username") },
-                    placeholder = { Text("Ingresa tu nombre de usuario") },
+                    onValueChange = { username = it.replace(" ", "").lowercase() },
+                    label = { Text("Usuario o correo electrónico") },
+                    placeholder = { Text("Ingresa tu usuario o correo") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(18.dp),
@@ -183,8 +190,8 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
                     value = password,
                     onValueChange = { password = it.replace(" ", "")
                                     viewModel.clearError()},
-                    label = { Text("Password") },
-                    placeholder = { Text("Enter your password") },
+                    label = { Text("Contraseña") },
+                    placeholder = { Text("Ingresa tu contraseña") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = RoundedCornerShape(18.dp),
@@ -226,6 +233,22 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
                     ),
                     enabled = !uiState.isLoading
                 )
+
+                TextButton(
+                    onClick = {
+                      // TODO: RECUPERAR CONTRASEÑA
+                    },
+                    modifier = Modifier.align(Alignment.End),
+                    enabled = !uiState.isLoading
+
+                ){
+                    Text(
+                        text ="¿Olvidaste tu contraseña?",
+                        color = primaryBrown,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+
                 if (uiState.error != null) {
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -289,13 +312,49 @@ fun LoginScreenView(onLoginSuccess: () -> Unit,
                     ) {
                         Icon(
                             imageVector = Icons.Default.Fingerprint,
-                            contentDescription = "Huella",
-                            modifier = Modifier.size(24.dp)
+                            contentDescription = "Huella dactilar",
+                            modifier = Modifier.size(22.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Entrar con huella", fontWeight = FontWeight.SemiBold)
+                        Spacer(modifier = Modifier.width(4.dp))
+
+                        Icon(
+                            imageVector = Icons.Default.Face,
+                            contentDescription = "Reconocimiento facial",
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier= Modifier.width(8.dp))
+
+                        Text("Acceso biométrico", fontWeight =
+                            FontWeight.SemiBold)
                     }
                 }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ){
+                    Text(
+                        text = "¿No tienes una cuenta?",
+                        color = textSoft,
+                        style=MaterialTheme.typography.bodySmall
+                    )
+
+                    Spacer(modifier = Modifier.width(6.dp))
+
+                    Text(
+                        text = "Regístrate",
+                        color = primaryBrown,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable{
+                            // navegar al registro
+                        }
+                    )
+                }
+
 
             }
         }
