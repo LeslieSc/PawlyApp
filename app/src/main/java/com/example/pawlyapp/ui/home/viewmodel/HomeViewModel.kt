@@ -5,8 +5,8 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pawlyapp.ui.auth.data.SessionPreferences
-import com.example.pawlyapp.ui.dogids.homeDogids.data.DogIdRepository
-import com.example.pawlyapp.ui.dogids.homeDogids.model.DogIdPet
+import com.example.pawlyapp.ui.auth.network.PawlyPet
+import com.example.pawlyapp.ui.auth.network.ownedPawlyPets
 import com.example.pawlyapp.ui.health.homeHealth.data.HealthRepository
 import com.example.pawlyapp.ui.home.model.DailyCareTip
 import com.example.pawlyapp.ui.home.model.PetsHomeUiState
@@ -44,7 +44,6 @@ internal class PetsHomeViewModel(application: Application) : AndroidViewModel(ap
     // Contexto para leer paseos locales
     private val appContext = application.applicationContext
     private val preferences = SessionPreferences(appContext)
-    private val petsRepository = DogIdRepository()
 
     // ====================================
     // ESTADO DE HOME
@@ -171,7 +170,8 @@ internal class PetsHomeViewModel(application: Application) : AndroidViewModel(ap
             if (session == null) return@launch
 
             try {
-                val pets = petsRepository.list(session.token)
+                // Inicio consulta los perfiles propios aunque todavía no tengan placa QR.
+                val pets = ownedPawlyPets(session)
                 // El vínculo de Salud es una selección del usuario y solo aplica a esta cuenta.
                 preferredPetId = withContext(Dispatchers.IO) {
                     runCatching {
@@ -205,8 +205,8 @@ internal class PetsHomeViewModel(application: Application) : AndroidViewModel(ap
     }
 
     /** Prefiere la mascota vinculada en Salud y después una del historial que pertenezca a la cuenta. */
-    private fun headerPet(pets: List<DogIdPet>, walkedIds: List<String>): DogIdPet? {
-        val byId = pets.associateBy(DogIdPet::id)
+    private fun headerPet(pets: List<PawlyPet>, walkedIds: List<String>): PawlyPet? {
+        val byId = pets.associateBy(PawlyPet::id)
         return preferredPetId?.let(byId::get)
             ?: walkedIds.firstNotNullOfOrNull { byId[it] }
             ?: pets.minByOrNull { it.nombre.lowercase() }

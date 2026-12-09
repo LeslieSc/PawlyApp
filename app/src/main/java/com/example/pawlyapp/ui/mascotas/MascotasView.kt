@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +18,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +32,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun MascotasView(onBack: () -> Unit, viewModel: MascotasViewModel = viewModel()) {
     val state by viewModel.state.collectAsState()
+    LaunchedEffect(viewModel) {
+        viewModel.cargar()
+        viewModel.cargarRazas()
+    }
     var nombre by rememberSaveable(state.registrado) { mutableStateOf("") }
     var raza by rememberSaveable(state.registrado) { mutableStateOf("") }
     var sexo by rememberSaveable(state.registrado) { mutableStateOf("") }
@@ -47,13 +53,25 @@ fun MascotasView(onBack: () -> Unit, viewModel: MascotasViewModel = viewModel())
             Text("Actualizar lista")
         }
         if (state.loading) {
-            Text("Cargando mascotas y razas…")
-        } else {
-            if (state.mascotas.isEmpty()) Text("Todavía no hay mascotas registradas en la lista.")
-            state.mascotas.forEach { Text(it.nombre) }
+            CircularProgressIndicator()
+            Text("Cargando mascotas…")
         }
+        // Una lista vacía se confirma únicamente después de una respuesta exitosa.
+        state.listError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (!state.loading && state.listError == null && state.mascotas.isEmpty()) {
+            Text("Todavía no hay mascotas registradas en la lista.")
+        }
+        state.mascotas.forEach { Text(it.nombre) }
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (state.registrado > 0 && state.error == null) Text("Mascota registrada.")
+        if (state.breedsLoading) Text("Cargando razas…")
+        state.breedsError?.let {
+            Text(it, color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = viewModel::cargarRazas) { Text("Reintentar catálogo") }
+        }
+        if (state.razas.isEmpty() && !state.breedsLoading && state.breedsError == null) {
+            Text("El catálogo aún no tiene razas para registrar una mascota.")
+        }
         if (state.razas.isEmpty()) return@Column
 
         Text("Registrar mascota", style = MaterialTheme.typography.titleLarge)

@@ -59,17 +59,21 @@ fun HomeDogidsView(
     ) {
         TextButton(onClick = onBack) { Text("Volver al perfil") }
         Text("Placa QR", style = MaterialTheme.typography.headlineLarge)
+        if (state.signedIn) {
+            TextButton(onClick = homeViewModel::load, enabled = !state.busy) { Text("Actualizar mascotas") }
+        }
         state.feedback?.let { Text(it) }
         when {
             !state.signedIn -> Text("Para administrar tus mascotas, cierra sesión e ingresa con tu cuenta Pawly.")
             state.busy && pet == null -> CircularProgressIndicator()
             pet == null -> {
-                Text(if (state.feedback == null) "Aún no tienes mascotas en tu cuenta Pawly." else "No se pudieron cargar tus mascotas.")
-                OutlinedButton(onClick = homeViewModel::load) { Text("Volver a cargar") }
+                Text(if (state.listLoaded && state.feedback == null) "Aún no tienes mascotas en tu cuenta Pawly." else "No se pudieron cargar tus mascotas.")
             }
             else -> {
                 PetSelector(state.pets, pet, !state.busy, homeViewModel::select)
-                key(pet.id) {
+                if (state.settingsUnavailable) {
+                    Text("No se pudo consultar la configuración de las placas. Tus mascotas siguen disponibles.")
+                } else key(pet.id) {
                     DogIdSettings(pet, state.busy, homeViewModel::save)
                     PublishedPlate(pet)
                 }
@@ -109,6 +113,9 @@ private fun DogIdSettings(pet: DogIdPet, busy: Boolean, save: (DogIdDraft) -> Un
                     contentScale = ContentScale.Crop)
             }
             Text("Privacidad de la ficha", style = MaterialTheme.typography.titleLarge)
+            if (pet.publicId == null) {
+                Text("Esta mascota aún no tiene placa. Publica su ficha para obtener un código QR que se pueda compartir.")
+            }
             Text("Publicar la ficha permite que quien escanee la placa vea el nombre de tu mascota.")
             DogIdSwitch("Publicar ficha", draft.published, !busy) { draft = draft.copy(published = it) }
             DogIdSwitch("Mostrar fotografía", draft.showPhoto, !busy) { draft = draft.copy(showPhoto = it) }
@@ -125,8 +132,13 @@ private fun DogIdSettings(pet: DogIdPet, busy: Boolean, save: (DogIdDraft) -> Un
                 enabled = !busy, singleLine = true, modifier = Modifier.fillMaxWidth()
             )
             DogIdSwitch("Modo extraviado", draft.lost, !busy) { draft = draft.copy(lost = it) }
-            Button(onClick = { save(draft) }, enabled = !busy && draft != initial) {
-                Text(if (busy) "Guardando…" else "Guardar cambios")
+            Button(onClick = { save(draft) }, enabled = !busy && (draft != initial || pet.publicId == null)) {
+                Text(when {
+                    busy -> "Guardando…"
+                    pet.publicId != null -> "Guardar cambios"
+                    draft.published -> "Publicar y generar QR"
+                    else -> "Preparar placa privada"
+                })
             }
         }
     }
