@@ -1,3 +1,4 @@
+
 package com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view
 
 import android.Manifest
@@ -59,31 +60,51 @@ fun HomePersonalinformationView(
     )
 ) {
     val context = LocalContext.current
-    val profile = remember(homeViewModel) { homeViewModel.readProfile() }
+    val profile = homeViewModel.readProfile()
 
     val isBiometricEnabled by
     homeViewModel.isBiometricEnabled.collectAsState()
 
+    LaunchedEffect(Unit) {
+        homeViewModel.refreshBiometricState()
+    }
+
     val isBiometricAvailable = remember(context) {
         BiometricManager.from(context).canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                    BiometricManager.Authenticators.BIOMETRIC_WEAK
+            BiometricManager.Authenticators.BIOMETRIC_STRONG
         ) == BiometricManager.BIOMETRIC_SUCCESS
     }
 
     val primaryBrown = MaterialTheme.colorScheme.primary
     val darkBrown = MaterialTheme.colorScheme.onSurface
-    val notificationManager = remember(context) { NotificationManagerCompat.from(context) }
-    var systemNotificationsEnabled by remember { mutableStateOf(notificationManager.areNotificationsEnabled()) }
-    val notificationsEnabled by homeViewModel.isNotificationsEnabled.collectAsState()
-    val notificationSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        systemNotificationsEnabled = notificationManager.areNotificationsEnabled()
+
+    val notificationManager = remember(context) {
+        NotificationManagerCompat.from(context)
+    }
+
+    var systemNotificationsEnabled by remember {
+        mutableStateOf(notificationManager.areNotificationsEnabled())
+    }
+
+    val notificationsEnabled by
+    homeViewModel.isNotificationsEnabled.collectAsState()
+
+    val notificationSettings = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        systemNotificationsEnabled =
+            notificationManager.areNotificationsEnabled()
     }
 
     val setGeneralNotifications: (Boolean) -> Unit = { enabled ->
-        systemNotificationsEnabled = notificationManager.areNotificationsEnabled()
+
+        systemNotificationsEnabled =
+            notificationManager.areNotificationsEnabled()
+
         val active = enabled && systemNotificationsEnabled
+
         homeViewModel.toggleNotifications(active)
+
         if (active) {
             NotificationHelper.showNotification(
                 context,
@@ -92,17 +113,31 @@ fun HomePersonalinformationView(
             )
         }
     }
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-        setGeneralNotifications
-    )
+
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+            setGeneralNotifications
+        )
+
     val themeMode by homeViewModel.themeMode.collectAsState()
-    var showThemeDialog by remember { mutableStateOf(false) }
+
+    var showThemeDialog by remember {
+        mutableStateOf(false)
+    }
+
+    // ==========================
+    // DIÁLOGO DE APARIENCIA
+    // ==========================
 
     if (showThemeDialog) {
         AlertDialog(
-            onDismissRequest = { showThemeDialog = false },
-            title = { Text("Apariencia") },
+            onDismissRequest = {
+                showThemeDialog = false
+            },
+            title = {
+                Text("Apariencia")
+            },
             text = {
                 Column {
                     ThemeMode.entries.forEach { mode ->
@@ -131,7 +166,9 @@ fun HomePersonalinformationView(
             },
             confirmButton = {
                 TextButton(
-                    onClick = { showThemeDialog = false }
+                    onClick = {
+                        showThemeDialog = false
+                    }
                 ) {
                     Text("Cancelar")
                 }
@@ -195,14 +232,22 @@ fun HomePersonalinformationView(
             ) {
 
                 Text(
-                    text = profile.name?.takeIf { it.isNotBlank() }
-                        ?: if (profile.isPawlyAccount) "Cuenta Pawly" else "Acceso anterior",
+                    text = profile.name?.takeIf {
+                        it.isNotBlank()
+                    } ?: if (profile.isPawlyAccount) {
+                        "Cuenta Pawly"
+                    } else {
+                        "Acceso anterior"
+                    },
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = darkBrown
                 )
 
-                profile.email?.takeIf { it.isNotBlank() }?.let { email ->
+                profile.email?.takeIf {
+                    it.isNotBlank()
+                }?.let { email ->
+
                     Text(
                         text = email,
                         fontSize = 13.sp,
@@ -214,7 +259,10 @@ fun HomePersonalinformationView(
                     onClick = {
                         // TODO: Editar perfil
                     },
-                    border = BorderStroke(1.dp, primaryBrown),
+                    border = BorderStroke(
+                        1.dp,
+                        primaryBrown
+                    ),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = primaryBrown
                     )
@@ -255,8 +303,14 @@ fun HomePersonalinformationView(
                 ProfileOption(
                     icon = Icons.Default.Pets,
                     title = "Mis mascotas",
-                    subtitle = if (onMascotas != null) "Consulta y registra tus mascotas." else "Disponible con Cuenta Pawly",
-                    onClick = { onMascotas?.invoke() }
+                    subtitle = if (onMascotas != null) {
+                        "Consulta y registra tus mascotas."
+                    } else {
+                        "Disponible con Cuenta Pawly"
+                    },
+                    onClick = {
+                        onMascotas?.invoke()
+                    }
                 )
 
                 HorizontalDivider(
@@ -266,12 +320,14 @@ fun HomePersonalinformationView(
                 )
 
                 onDogId?.let { openDogId ->
+
                     ProfileOption(
                         icon = Icons.Default.QrCode,
                         title = "Placa QR",
                         subtitle = "Administra la identificación de tus mascotas.",
                         onClick = openDogId
                     )
+
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         thickness = 1.dp,
@@ -318,18 +374,34 @@ fun HomePersonalinformationView(
         ) {
             Column {
 
+                // ==========================
                 // ACCESO BIOMÉTRICO
+                // ==========================
 
-                if (isBiometricAvailable && !profile.isPawlyAccount) {
+                if (
+                    profile.isPawlyAccount &&
+                    (isBiometricAvailable || isBiometricEnabled)
+                ) {
 
                     ProfileSwitch(
                         icon = Icons.Default.Fingerprint,
                         secondaryIcon = Icons.Default.Face,
                         title = "Acceso biométrico",
-                        subtitle = "Usa tus biométricos para iniciar sesión",
+                        subtitle = when {
+
+                            isBiometricEnabled &&
+                                    !homeViewModel.isBiometricConfigured() ->
+                                "Completa la activación en tu próximo inicio de sesión"
+
+                            else ->
+                                "Usa tus biométricos para iniciar sesión"
+                        },
                         checked = isBiometricEnabled,
-                        onCheckedChange = {newValue->
-                            homeViewModel.toggleBiometric(newValue)
+                        onCheckedChange = { newValue ->
+
+                            if (!newValue || isBiometricAvailable) {
+                                homeViewModel.toggleBiometric(newValue)
+                            }
                         }
                     )
 
@@ -339,20 +411,33 @@ fun HomePersonalinformationView(
                     )
                 }
 
+                // ==========================
                 // NOTIFICACIONES
+                // ==========================
 
                 ProfileSwitch(
                     icon = Icons.Default.Notifications,
                     title = "Notificaciones",
                     subtitle = "Recibe avisos generales de PawlyApp",
-                    checked = notificationsEnabled && systemNotificationsEnabled,
+                    checked = notificationsEnabled &&
+                            systemNotificationsEnabled,
                     onCheckedChange = { enabled ->
-                        if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
-                                != PackageManager.PERMISSION_GRANTED
+
+                        if (
+                            enabled &&
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            ) != PackageManager.PERMISSION_GRANTED
                         ) {
-                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+
+                            notificationPermissionLauncher.launch(
+                                Manifest.permission.POST_NOTIFICATIONS
+                            )
+
                         } else {
+
                             setGeneralNotifications(enabled)
                         }
                     }
@@ -368,9 +453,14 @@ fun HomePersonalinformationView(
                     title = "Ajustes de notificaciones",
                     subtitle = "Gestiona los permisos y canales en Android",
                     onClick = {
+
                         notificationSettings.launch(
-                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            Intent(
+                                Settings.ACTION_APP_NOTIFICATION_SETTINGS
+                            ).putExtra(
+                                Settings.EXTRA_APP_PACKAGE,
+                                context.packageName
+                            )
                         )
                     }
                 )
@@ -381,32 +471,36 @@ fun HomePersonalinformationView(
                 )
 
                 onAlertas?.let { abrir ->
+
                     ProfileOption(
                         icon = Icons.Default.Notifications,
                         title = "Alertas de extravío",
                         subtitle = "Consulta avisos y configura tu suscripción",
                         onClick = abrir
                     )
+
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         color = MaterialTheme.colorScheme.outlineVariant
                     )
                 }
 
-                // MODO OSCURO
+                // ==========================
+                // APARIENCIA
+                // ==========================
 
-               ProfileOption(
-                   icon = Icons.Default.DarkMode,
-                   title = "Apariencia",
-                   subtitle = when (themeMode) {
-                       ThemeMode.LIGHT -> "Modo claro"
-                       ThemeMode.DARK -> "Modo oscuro"
-                       ThemeMode.SYSTEM -> "Predeterminado del sistema"
-                   },
-                   onClick = {
-                       showThemeDialog = true
-                   }
-               )
+                ProfileOption(
+                    icon = Icons.Default.DarkMode,
+                    title = "Apariencia",
+                    subtitle = when (themeMode) {
+                        ThemeMode.LIGHT -> "Modo claro"
+                        ThemeMode.DARK -> "Modo oscuro"
+                        ThemeMode.SYSTEM -> "Predeterminado del sistema"
+                    },
+                    onClick = {
+                        showThemeDialog = true
+                    }
+                )
             }
         }
 

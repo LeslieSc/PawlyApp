@@ -69,7 +69,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.ColorFilter
-
+import javax.crypto.Cipher
 @Composable
 fun LoginScreenView(
     onLoginSuccess: () -> Unit,
@@ -82,8 +82,7 @@ fun LoginScreenView(
     val isBiometricAvailable = remember(context) {
         val manager = BiometricManager.from(context)
         val result = manager.canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                    BiometricManager.Authenticators.BIOMETRIC_WEAK
+            BiometricManager.Authenticators.BIOMETRIC_STRONG
         )
         result == BiometricManager.BIOMETRIC_SUCCESS
     }
@@ -92,8 +91,10 @@ fun LoginScreenView(
         SessionPreferences(context).isBiometricEnabled()
     }
 
-    // Pendiente: adaptar biometría a las sesiones de GraphQL.
-    val showBiometricButton = false
+    val showBiometricButton =
+        isBiometricAvailable &&
+                isBiometricEnabledInApp &&
+                viewModel.hasBiometricCredentials()
 
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -349,18 +350,25 @@ fun LoginScreenView(
                                 val activity = context.findFragmentActivity()
 
                                 if (activity != null) {
-                                    authenticateWithBiometrics(
-                                        activity = activity,
-                                        onSuccess = {
-                                            viewModel.loginWithBiometric()
-                                        },
-                                        onError = { errorMessage ->
-                                            viewModel.setCustomError(errorMessage)
-                                        }
-                                    )
+                                    try {
+                                        authenticateWithBiometrics(
+                                            activity = activity,
+                                            cipher = viewModel.prepareBiometricLogin(),
+                                            onSuccess = { cipher ->
+                                                viewModel.loginWithBiometric(cipher)
+                                            },
+                                            onError = { errorMessage ->
+                                                viewModel.setCustomError(errorMessage)
+                                            }
+                                        )
+                                    } catch (_: Exception) {
+                                        viewModel.setCustomError(
+                                            "No se pudo iniciar el acceso biométrico."
+                                        )
+                                    }
                                 } else {
                                     viewModel.setCustomError(
-                                        "No se pudo obtener la actividad para la biometría"
+                                        "No se pudo obtener la actividad para la biometría."
                                     )
                                 }
                             },
@@ -443,7 +451,7 @@ fun LoginScreenView(
         // DIÁLOGO DE BIOMETRÍA
         // ==========================
 
-        if (showBiometricButton && uiState.showBiometricPromptDialog) {
+        if (uiState.showBiometricPromptDialog) {
 
             AlertDialog(
                 onDismissRequest = {
@@ -457,15 +465,50 @@ fun LoginScreenView(
                     )
                 },
                 text = {
-                    Text(
-                        text = "¿Deseas usar tu huella dactilar o reconocimiento facial para iniciar sesión en tus próximos accesos?",
-                        color = textSoft
-                    )
+                    Column {
+                        Text(
+                            text = "¿Deseas usar tu huella dactilar o reconocimiento facial para iniciar sesión en tus próximos accesos?",
+                            color = textSoft
+                        )
+
+                        uiState.error?.let { error ->
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
+                                text = error,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
                 },
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            viewModel.enableBiometricAndProceed()
+                            val activity = context.findFragmentActivity()
+
+                            if (activity != null) {
+                                try {
+                                    authenticateWithBiometrics(
+                                        activity = activity,
+                                        cipher = viewModel.prepareBiometricEnrollment(),
+                                        onSuccess = { cipher ->
+                                            viewModel.completeBiometricEnrollment(cipher)
+                                        },
+                                        onError = { errorMessage ->
+                                            viewModel.setCustomError(errorMessage)
+                                        }
+                                    )
+                                } catch (_: Exception) {
+                                    viewModel.setCustomError(
+                                        "No se pudo configurar la biometría."
+                                    )
+                                }
+                            } else {
+                                viewModel.setCustomError(
+                                    "No se pudo obtener la actividad."
+                                )
+                            }
                         }
                     ) {
                         Text(
@@ -499,33 +542,18 @@ fun LoginScreenView(
 
 private fun authenticateWithBiometrics(
     activity: FragmentActivity,
-    onSuccess: () -> Unit,
+    cipher: Cipher,
+    onSuccess: (Cipher) -> Unit,
     onError: (String) -> Unit
 ) {
     val biometricManager = BiometricManager.from(activity)
 
-    when (
-        biometricManager.canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        )
+    if (biometricManager.canAuthenticate(
+            BiometricManager.Authenticators.BIOMETRIC_STRONG
+        ) != BiometricManager.BIOMETRIC_SUCCESS
     ) {
-        BiometricManager.BIOMETRIC_SUCCESS -> {}
-
-        BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> {
-            onError("Este dispositivo no cuenta con sensor biométrico.")
-            return
-        }
-
-        BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> {
-            onError("El sensor biométrico no está disponible.")
-            return
-        }
-
-        BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> {
-            onError("No hay huellas o rostros configurados en el dispositivo.")
-            return
-        }
+        onError("No hay biométricos compatibles configurados.")
+        return
     }
 
     val executor = ContextCompat.getMainExecutor(activity)
@@ -539,7 +567,14 @@ private fun authenticateWithBiometrics(
                 result: BiometricPrompt.AuthenticationResult
             ) {
                 super.onAuthenticationSucceeded(result)
-                onSuccess()
+
+                val authenticatedCipher = result.cryptoObject?.cipher
+
+                if (authenticatedCipher != null) {
+                    onSuccess(authenticatedCipher)
+                } else {
+                    onError("No se pudo validar la credencial biométrica.")
+                }
             }
 
             override fun onAuthenticationError(
@@ -555,12 +590,17 @@ private fun authenticateWithBiometrics(
     val promptInfo = BiometricPrompt.PromptInfo.Builder()
         .setTitle("Iniciar sesión con Biometría")
         .setSubtitle("Usa tu huella o reconocimiento facial")
+        .setAllowedAuthenticators(
+            BiometricManager.Authenticators.BIOMETRIC_STRONG
+        )
         .setNegativeButtonText("Cancelar")
         .build()
 
-    biometricPrompt.authenticate(promptInfo)
+    biometricPrompt.authenticate(
+        promptInfo,
+        BiometricPrompt.CryptoObject(cipher)
+    )
 }
-
 private fun android.content.Context.findFragmentActivity(): FragmentActivity? {
 
     var current: android.content.Context? = this
