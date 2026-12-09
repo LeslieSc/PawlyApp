@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.Normalizer
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * ViewModel encargado de la gestión de datos y lógica de presentación para la lista de razas de perros.
@@ -21,14 +22,16 @@ import java.text.Normalizer
  * desde GitHub Gist, soportando búsquedas insensibles a mayúsculas y acentos, además de
  * mantener la lista original intacta para restaurar resultados.
  *
- * @property gistService Servicio Retrofit para obtener las razas desde GitHub Gist.
+ * @property loadCatalog Fuente del catálogo empaquetado o remoto.
  */
 class BreedsViewModel(
-    private val gistService: GistService = RetrofitClient.gistService
+    private val loadCatalog: suspend () -> List<RazaPerro>
 ) : ViewModel() {
+    constructor(gistService: GistService = RetrofitClient.gistService) : this(gistService::getBreeds)
 
     // Lista completa original de razas obtenida desde la API.
     private val _allBreeds = MutableStateFlow<List<RazaPerro>>(emptyList())
+    val catalog: StateFlow<List<RazaPerro>> = _allBreeds.asStateFlow()
 
     // StateFlow que contiene la consulta de búsqueda actual ingresada por el usuario.
     private val _searchQuery = MutableStateFlow("")
@@ -43,7 +46,7 @@ class BreedsViewModel(
     val selectedCareLevel: StateFlow<String?> = _selectedCareLevel.asStateFlow()
 
     // Estado de carga de la petición HTTP.
-    private val _isLoading = MutableStateFlow(false)
+    private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     // Estado de error en caso de fallo en la petición HTTP.
@@ -61,14 +64,16 @@ class BreedsViewModel(
     ) { allBreedsList, query, sizeFilter, careFilter ->
         var filteredList = allBreedsList
 
-        // Búsqueda por texto (insensible a mayúsculas y acentos)
         if (query.isNotBlank()) {
-            val normalizedQuery = normalizeText(query)
+            val words = normalizeText(query).split(Regex("\\s+")).filter(String::isNotBlank)
             filteredList = filteredList.filter { breed ->
-                normalizeText(breed.nombre).contains(normalizedQuery) ||
-                normalizeText(breed.origen).contains(normalizedQuery) ||
-                normalizeText(breed.temperamento).contains(normalizedQuery) ||
-                normalizeText(breed.descripcion).contains(normalizedQuery)
+                val searchableText = normalizeText(
+                    listOfNotNull(
+                        breed.nombre, breed.origen, breed.temperamento, breed.descripcion,
+                        breed.personalidad
+                    ).joinToString(" ")
+                )
+                words.all { searchableText.contains(it) }
             }
         }
 
@@ -98,16 +103,18 @@ class BreedsViewModel(
     }
 
     /**
-     * Recupera la lista de razas de perros desde el servicio GitHub Gist utilizando Retrofit.
+     * Recupera la lista de razas desde la fuente configurada.
      */
     fun fetchBreeds() {
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
             try {
-                _allBreeds.value = gistService.getBreeds()
+                _allBreeds.value = loadCatalog()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _error.value = e.message ?: "Error al obtener las razas"
+                _error.value = "No pudimos cargar el catálogo."
             } finally {
                 _isLoading.value = false
             }

@@ -1,487 +1,334 @@
-
 package com.example.pawlyapp.ui.breeds.view
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
-import com.example.pawlyapp.ui.breeds.model.RazaPerro
-import com.example.pawlyapp.ui.breeds.viewmodel.BreedsViewModel
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.pointerInput
-/**
- * Pantalla principal del apartado de Razas.
- *
- * Muestra las razas obtenidas por el ViewModel y permite
- * buscarlas y filtrarlas.
- *
- * Los cambios de diseño se aplican solamente a esta pantalla.
- */
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.pawlyapp.ui.breeds.model.FotoRaza
+import com.example.pawlyapp.ui.breeds.model.RazaPerro
+import com.example.pawlyapp.ui.breeds.network.BreedPhotos
+import com.example.pawlyapp.ui.breeds.network.BreedsCatalog
+import com.example.pawlyapp.ui.breeds.viewmodel.BreedsViewModel
+import com.example.pawlyapp.ui.theme.PawlyDarkBackground
+import com.example.pawlyapp.ui.theme.PawlyWhite
+import java.time.LocalDate
+
+private const val All = "Todos"
+private val sizeOrder = listOf("Pequeño", "Mediano", "Grande", "Variable")
+private val careOrder = listOf("Bajo", "Medio", "Alto")
+
 @Composable
 fun BreedsView(
     onBack: (() -> Unit)? = null,
-    viewModel: BreedsViewModel = viewModel()
+    viewModel: BreedsViewModel = catalogViewModel()
 ) {
-    // Observa los estados del ViewModel.
-    // Compose actualiza la pantalla cuando cambian.
+    val catalog by viewModel.catalog.collectAsState()
     val breeds by viewModel.breeds.collectAsState()
-    val searchQuery by viewModel.searchQuery.collectAsState()
+    val query by viewModel.searchQuery.collectAsState()
     val selectedSize by viewModel.selectedSize.collectAsState()
-    val selectedCareLevel by viewModel.selectedCareLevel.collectAsState()
+    val selectedCare by viewModel.selectedCareLevel.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
-    val context = LocalContext.current
     val focusManager = LocalFocusManager.current
-
-
-    // Determina si hay una búsqueda o filtro activo.
-    val isSearching = searchQuery.isNotBlank() ||
-            (selectedSize != null && selectedSize != "Todos") ||
-            (selectedCareLevel != null && selectedCareLevel != "Todos")
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .pointerInput(Unit) {
-                    detectTapGestures(onTap = {
-                        focusManager.clearFocus()
-                    })
-                }
-        ) {
-        // Encabezado reducido para aprovechar mejor el espacio.
-        CompactBreedsHeader(onBack = onBack)
-
-        // Buscador conectado al ViewModel.
-        CompactSearchTextField(
-            query = searchQuery,
-            onQueryChange = {
-                viewModel.onSearchQueryChanged(it)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 12.dp,
-                    bottom = 8.dp
-                )
-        )
-
-        // Filtros de tamaño y nivel de cuidado.
-        CompactFilterControlsRow(
-            selectedSize = selectedSize ?: "Todos",
-            onSizeSelected = {
-                viewModel.onSizeFilterChanged(it)
-            },
-            selectedCareLevel = selectedCareLevel ?: "Todos",
-            onCareLevelSelected = {
-                viewModel.onCareLevelFilterChanged(it)
+    val context = LocalContext.current
+    val gridState = rememberLazyGridState()
+    var openBreedId by rememberSaveable { mutableStateOf<Int?>(null) }
+    val openBreed = catalog.firstOrNull { it.id == openBreedId }
+    val today = LocalDate.now().toEpochDay()
+    val featured by produceState<Pair<RazaPerro, FotoRaza>?>(null, catalog, today) {
+        value = null
+        val rotation = catalog.sortedBy { it.id }
+        if (rotation.isNotEmpty()) {
+            val start = Math.floorMod(today, rotation.size.toLong()).toInt()
+            for (offset in rotation.indices) {
+                val breed = rotation[(start + offset) % rotation.size]
+                val photo = BreedPhotos.load(context, breed) ?: continue
+                value = breed to photo
+                break
             }
-        )
+        }
+    }
 
-        // Muestra la cantidad de razas disponibles.
-        if (!isLoading && error == null && breeds.isNotEmpty()) {
-            SubtleResultsCounter(
-                count = breeds.size,
-                isSearching = isSearching
+    BackHandler(enabled = openBreed != null) { openBreedId = null }
+
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        if (openBreed != null) {
+            BreedDetail(openBreed, onBack = { openBreedId = null })
+        } else {
+            val size = selectedSize ?: All
+            val care = selectedCare ?: All
+            val filtering = query.isNotBlank() || size != All || care != All
+            val sizes = remember(catalog) { filterOptions(sizeOrder, catalog.map { it.tamano }) }
+            val careLevels = remember(catalog) {
+                filterOptions(careOrder, catalog.map { it.nivelCuidado })
+            }
+            val daily = featured
+            val open: (RazaPerro) -> Unit = { breed ->
+                focusManager.clearFocus()
+                openBreedId = breed.id
+            }
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                state = gridState,
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        ExploreHeading(onBack)
+                        BreedSearch(
+                            query = query,
+                            onQueryChange = viewModel::onSearchQueryChanged,
+                            onSearch = { focusManager.clearFocus() }
+                        )
+                        if (catalog.isNotEmpty()) {
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth().selectableGroup(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(listOf(All) + sizes, key = { it }) { option ->
+                                    FilterChip(
+                                        selected = option == size,
+                                        onClick = {
+                                            focusManager.clearFocus()
+                                            viewModel.onSizeFilterChanged(option)
+                                        },
+                                        label = { Text(option) },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                        ),
+                                        shape = RoundedCornerShape(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                when {
+                    isLoading -> item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 44.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+
+                    error != null -> item(span = { GridItemSpan(maxLineSpan) }) {
+                        CatalogMessage(
+                            message = error.orEmpty(),
+                            actionLabel = "Reintentar",
+                            onAction = viewModel::fetchBreeds
+                        )
+                    }
+
+                    else -> {
+                        if (!filtering && daily != null) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                FeaturedBreedCard(daily.first, daily.second, onClick = { open(daily.first) })
+                            }
+                        }
+                        if (catalog.isNotEmpty()) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            if (filtering) "Resultados" else "Catálogo",
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.semantics { heading() }
+                                        )
+                                        Text(
+                                            if (breeds.size == 1) "1 raza" else "${breeds.size} razas",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    CareFilter(care, careLevels) { option ->
+                                        focusManager.clearFocus()
+                                        viewModel.onCareLevelFilterChanged(option)
+                                    }
+                                }
+                            }
+                        }
+                        if (breeds.isEmpty()) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                if (filtering) {
+                                    CatalogMessage(
+                                        "No encontramos razas con esa búsqueda o filtros.",
+                                        "Limpiar filtros",
+                                        viewModel::clearSearch
+                                    )
+                                } else {
+                                    CatalogMessage("El catálogo está vacío.", "Actualizar", viewModel::fetchBreeds)
+                                }
+                            }
+                        }
+                        items(breeds, key = { it.id }) { breed ->
+                            BreedCard(breed, onClick = { open(breed) })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun catalogViewModel(): BreedsViewModel {
+    val context = LocalContext.current.applicationContext
+    val factory = remember(context) {
+        viewModelFactory {
+            initializer { BreedsViewModel(BreedsCatalog(context.assets)::load) }
+        }
+    }
+    return viewModel(factory = factory)
+}
+
+private fun filterOptions(order: List<String>, values: List<String>): List<String> {
+    val available = values.filter(String::isNotBlank).distinct()
+    return order.filter { it in available } + (available - order.toSet()).sorted()
+}
+
+@Composable
+private fun ExploreHeading(onBack: (() -> Unit)?) {
+    // Sigue el tema activo de Pawly, aunque sea distinto al modo del dispositivo.
+    val titleColor = if (MaterialTheme.colorScheme.background == PawlyDarkBackground) PawlyWhite else Color.Black
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (onBack != null) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Regresar")
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                "Explora razas",
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold,
+                color = titleColor,
+                modifier = Modifier.semantics { heading() }
+            )
+            Text(
+                "Descubre algo nuevo de cada huellita",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-
-        // Espacio restante para la lista y sus estados.
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            when {
-                isLoading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                error != null -> {
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "Ocurrió un error al cargar las razas:\n$error",
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyLarge,
-                            textAlign = TextAlign.Center
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Button(
-                            onClick = { viewModel.fetchBreeds() },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary
-                            ),
-                            shape = RoundedCornerShape(20.dp)
-                        ) {
-                            Text(
-                                text = "Reintentar",
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
-                    }
-                }
-
-                // Estado vacío cuando no hay coincidencias.
-                breeds.isEmpty() -> {
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.SearchOff,
-                            contentDescription = null,
-                            modifier = Modifier.size(48.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Text(
-                            text = if (isSearching) {
-                                "No se encontraron razas que coincidan con tu búsqueda."
-                            } else {
-                                "No hay razas disponibles en este momento."
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Medium,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-
-                // LazyColumn renderiza los elementos necesarios
-                // conforme el usuario se desplaza por la lista.
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 4.dp,
-                            bottom = 16.dp
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(
-                            items = breeds,
-                            key = { breed -> breed.id }
-                        ) { breed ->
-                            CompactBreedCard(breed = breed)
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
-
-/**
- * Encabezado exclusivo de la pantalla de Razas.
- *
- * Utiliza una altura de 48 dp para ocupar menos espacio.
- * statusBarsPadding evita que el contenido quede debajo
- * de la barra de estado del dispositivo.
- */
 @Composable
-private fun CompactBreedsHeader(
-    onBack: (() -> Unit)?
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.primary)
-            .statusBarsPadding()
-            .height(48.dp)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        if (onBack != null) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Regresar",
-                    tint = MaterialTheme.colorScheme.onPrimary
-                )
-            }
-        }
-
-        Text(
-            text = "Razas",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onPrimary
-        )
-    }
-}
-
-/**
- * Buscador de razas.
- *
- * El texto se envía al ViewModel mediante onQueryChange.
- * El botón de cierre permite limpiar la búsqueda.
- */
-@Composable
-private fun CompactSearchTextField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun BreedSearch(query: String, onQueryChange: (String) -> Unit, onSearch: () -> Unit) {
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = modifier,
-        placeholder = {
-            Text(
-                text = "Buscar razas...",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = "Buscar",
-                tint = MaterialTheme.colorScheme.primary
-            )
-        },
-        trailingIcon = {
-            AnimatedVisibility(
-                visible = query.isNotEmpty(),
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                IconButton(
-                    onClick = { onQueryChange("") }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Limpiar búsqueda",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text("Buscar razas") },
+        placeholder = { Text("Nombre, origen o personalidad") },
+        leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary) },
+        trailingIcon = if (query.isNotEmpty()) {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Default.Close, contentDescription = "Limpiar búsqueda")
                 }
             }
-        },
+        } else null,
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
         shape = RoundedCornerShape(18.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surface,
             unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-            disabledContainerColor = MaterialTheme.colorScheme.surface,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
-            unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+            focusedContainerColor = MaterialTheme.colorScheme.surface
         )
     )
 }
 
-/**
- * Organiza los dos filtros en una sola fila horizontal.
- *
- * Cada filtro utiliza la mitad del ancho disponible.
- */
 @Composable
-private fun CompactFilterControlsRow(
-    selectedSize: String,
-    onSizeSelected: (String?) -> Unit,
-    selectedCareLevel: String,
-    onCareLevelSelected: (String?) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        CompactFilterDropdownChip(
-            label = "Tamaño",
-            selectedValue = selectedSize,
-            options = listOf(
-                "Todos",
-                "Pequeño",
-                "Mediano",
-                "Grande"
-            ),
-            onOptionSelected = onSizeSelected,
-            modifier = Modifier.weight(1f)
-        )
-
-        CompactFilterDropdownChip(
-            label = "Cuidado",
-            selectedValue = selectedCareLevel,
-            options = listOf(
-                "Todos",
-                "Bajo",
-                "Medio",
-                "Alto"
-            ),
-            onOptionSelected = onCareLevelSelected,
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-/**
- * Filtro desplegable reutilizable dentro del tab Razas.
- *
- * expanded controla la visibilidad del menú.
- * Cuando el usuario selecciona una opción, se comunica
- * el nuevo valor al ViewModel mediante el callback.
- */
-@Composable
-private fun CompactFilterDropdownChip(
-    label: String,
-    selectedValue: String,
-    options: List<String>,
-    onOptionSelected: (String?) -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun CareFilter(selected: String, levels: List<String>, onSelect: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-
-    // Los filtros activos utilizan el color marrón.
-    val isActive = selectedValue != "Todos"
-
-    Box(modifier = modifier) {
-        Surface(
-            onClick = { expanded = true },
-            shape = RoundedCornerShape(20.dp),
-            color = if (isActive) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.secondaryContainer
-            },
-            border = BorderStroke(
-                width = 1.dp,
-                color = if (isActive) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.secondaryContainer
-                }
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .defaultMinSize(minHeight = 40.dp)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = if (isActive) {
-                        "$label: $selectedValue"
-                    } else {
-                        "$label: Todos"
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (isActive) {
-                        FontWeight.Bold
-                    } else {
-                        FontWeight.Medium
-                    },
-                    color = if (isActive) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-
-                Icon(
-                    imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = null,
-                    tint = if (isActive) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    },
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+    Box {
+        OutlinedButton(onClick = { expanded = true }) {
+            Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+            Text(if (selected == All) "Cuidados" else "Cuidado ${selected.lowercase()}")
         }
-
-        // Muestra las opciones disponibles para este filtro.
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.background(MaterialTheme.colorScheme.surface)
-        ) {
-            options.forEach { option ->
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            (listOf(All) + levels).forEach { option ->
                 DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = option,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (option == selectedValue) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                            fontWeight = if (option == selectedValue) {
-                                FontWeight.Bold
-                            } else {
-                                FontWeight.Normal
-                            }
-                        )
-                    },
+                    text = { Text(if (option == All) "Todos los cuidados" else option) },
                     onClick = {
                         expanded = false
-                        onOptionSelected(option)
+                        onSelect(option)
                     }
                 )
             }
@@ -489,165 +336,92 @@ private fun CompactFilterDropdownChip(
     }
 }
 
-/**
- * Contador de resultados de búsqueda.
- *
- * Cambia el mensaje dependiendo de si el usuario
- * está buscando o visualizando todas las razas.
- */
 @Composable
-private fun SubtleResultsCounter(
-    count: Int,
-    isSearching: Boolean
-) {
-    Text(
-        text = if (isSearching) {
-            if (count == 1) {
-                "1 raza encontrada"
-            } else {
-                "$count razas encontradas"
-            }
-        } else {
-            "$count razas disponibles"
-        },
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(
-            horizontal = 20.dp,
-            vertical = 4.dp
+private fun BreedCard(breed: RazaPerro, onClick: () -> Unit) {
+    val image by rememberBreedPhoto(breed)
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        BreedPhoto(
+            name = breed.nombre,
+            photo = image.photo,
+            loading = image.loading,
+            modifier = Modifier.fillMaxWidth().aspectRatio(1.2f),
+            decorative = true
         )
-    )
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                breed.nombre,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                breed.origen,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            BreedTag(breed.tamano)
+        }
+    }
 }
 
-/**
- * Tarjeta individual de una raza.
- *
- * Muestra la fotografía a la izquierda y la información
- * principal a la derecha.
- *
- * Se utilizan dimensiones compactas para visualizar
- * más elementos en pantalla.
- */
 @Composable
-private fun CompactBreedCard(
-    breed: RazaPerro
-) {
-    ElevatedCard(
+private fun FeaturedBreedCard(breed: RazaPerro, photo: FotoRaza, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = 1.dp
-        ),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         )
     ) {
+        BreedPhoto(
+            name = breed.nombre,
+            photo = photo,
+            modifier = Modifier.fillMaxWidth().aspectRatio(2.15f),
+            decorative = true
+        )
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Coil carga la imagen desde la URL de la raza.
-            AsyncImage(
-                model = breed.imagenUrl,
-                contentDescription = breed.nombre,
-                modifier = Modifier
-                    .size(82.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
-                contentScale = ContentScale.Crop
-            )
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            // Información principal de la raza.
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Raza del día", style = MaterialTheme.typography.labelLarge)
+                Text(breed.nombre, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            }
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Text(
-                    text = breed.nombre,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Text(
-                    text = "Origen: ${breed.origen}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Text(
-                    text = breed.temperamento,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 12.sp,
-                    lineHeight = 15.sp
-                )
-
-                // Etiquetas de tamaño y nivel de cuidado.
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(top = 2.dp)
-                ) {
-                    CompactAttributeBadge(
-                        label = breed.tamano,
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        textColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-
-                    CompactAttributeBadge(
-                        label = "Cuidado ${breed.nivelCuidado}",
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        textColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.padding(9.dp))
             }
         }
     }
 }
 
-/**
- * Etiqueta reutilizable que muestra atributos de la raza.
- *
- * Recibe el texto y los colores para adaptarse
- * tanto al tamaño como al nivel de cuidado.
- */
 @Composable
-private fun CompactAttributeBadge(
-    label: String,
-    containerColor: Color,
-    textColor: Color
-) {
-    Box(
-        modifier = Modifier
-            .background(
-                color = containerColor,
-                shape = RoundedCornerShape(50.dp)
-            )
-            .padding(
-                horizontal = 8.dp,
-                vertical = 3.dp
-            )
+private fun CatalogMessage(message: String, actionLabel: String, onAction: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = textColor,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 11.sp,
-            maxLines = 1
+            message,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Button(onClick = onAction) { Text(actionLabel) }
     }
 }

@@ -1,0 +1,2093 @@
+[
+  {
+    "id": 1,
+    "nombre": "Labrador Retriever",
+    "origen": "Canadá y Reino Unido",
+    "tamano": "Grande",
+    "temperamento": "Sociable, cooperativo y dado a cobrar objetos.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Sociable, cooperativo y dado a cobrar objetos.",
+    "recomendaciones": "Alterna paseos, juegos de cobro y trabajo de olfato. Ajusta las raciones a su actividad.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Labrador_on_Quantock_%282175262184%29.jpg/960px-Labrador_on_Quantock_%282175262184%29.jpg",
+    "pesoKg": "24,9–36,3",
+    "alturaCm": "55–62",
+    "esperanzaVidaAnos": "11–13",
+    "personalidad": "Sociable, cooperativo y dado a cobrar objetos.",
+    "historia": "Parte de sus antepasados trabajaban con pescadores de Terranova. Criadores británicos desarrollaron después el retriever moderno.",
+    "datosCuriosos": [
+      "Tiene una cola ancha en la base conocida como cola de nutria.",
+      "El estándar reconoce negro, amarillo y chocolate.",
+      "Su pelaje corto tiene una capa interna que ayuda a aislarlo del agua."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/labrador-retriever/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Labrador_Retriever"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Labrador on Quantock (2175262184).jpg",
+      "autor": "IDS.photos from Tiverton, UK",
+      "licencia": "CC BY-SA 2.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/2.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Labrador_on_Quantock_(2175262184).jpg"
+    },
+    "imagenLocal": "breeds/1.webp"
+  },
+  {
+    "id": 2,
+    "nombre": "Golden Retriever",
+    "origen": "Escocia, Reino Unido",
+    "tamano": "Grande",
+    "temperamento": "Afable, receptivo al entrenamiento y activo.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Afable, receptivo al entrenamiento y activo.",
+    "recomendaciones": "Organiza sesiones de cobro y paseos. Cepilla el pelo con regularidad, sobre todo durante la muda.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Golden_Retriever_Dukedestiny01_drvd.jpg",
+    "pesoKg": "24,9–34",
+    "alturaCm": "55–61",
+    "esperanzaVidaAnos": "10–12",
+    "personalidad": "Afable, receptivo al entrenamiento y activo.",
+    "historia": "Dudley Marjoribanks desarrolló la raza en las Tierras Altas escocesas durante el siglo XIX.",
+    "datosCuriosos": [
+      "Sus orígenes están documentados en los registros de cría de Guisachan.",
+      "Uno de sus antepasados fue el hoy extinto Tweed Water Spaniel.",
+      "El pelo más largo forma flecos en patas y cola."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/golden-retriever/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Golden_Retriever"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Golden Retriever Dukedestiny01 drvd.jpg",
+      "autor": "Dukedestiny01.jpg : \"Janneke Vreugdenhil\" derivative work: Anka Friedrich ([[User talk:Ankaaswe Trix Friedrich| talk ]])",
+      "licencia": "Dominio público",
+      "urlLicencia": "https://commons.wikimedia.org/wiki/File:Golden_Retriever_Dukedestiny01_drvd.jpg",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Golden_Retriever_Dukedestiny01_drvd.jpg"
+    },
+    "imagenLocal": "breeds/2.webp"
+  },
+  {
+    "id": 3,
+    "nombre": "Pastor Alemán",
+    "origen": "Alemania",
+    "tamano": "Grande",
+    "temperamento": "Atento, seguro y con disposición para trabajar con su guía.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Atento, seguro y con disposición para trabajar con su guía.",
+    "recomendaciones": "Combina ejercicio con obediencia y juegos de olfato. Favorece la socialización gradual con refuerzo positivo.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d0/German_Shepherd_-_DSC_0346_%2810096362833%29.jpg",
+    "pesoKg": "22,7–40,8",
+    "alturaCm": "56–66",
+    "esperanzaVidaAnos": "12–14",
+    "personalidad": "Atento, seguro y con disposición para trabajar con su guía.",
+    "historia": "Max von Stephanitz impulsó la selección del pastor alemán a partir de perros de pastoreo a fines del siglo XIX.",
+    "datosCuriosos": [
+      "Horand von Grafrath fue el primer ejemplar registrado por el club alemán.",
+      "La raza comenzó como perro de pastoreo.",
+      "La doble capa de pelo requiere más cepillado durante la muda."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/german-shepherd-dog/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/German_Shepherd"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "German Shepherd - DSC 0346 (10096362833).jpg",
+      "autor": "gomagoti",
+      "licencia": "CC BY-SA 2.5",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/2.5",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:German_Shepherd_-_DSC_0346_(10096362833).jpg"
+    },
+    "imagenLocal": "breeds/3.webp"
+  },
+  {
+    "id": 4,
+    "nombre": "Bulldog Francés",
+    "origen": "Francia y Reino Unido",
+    "tamano": "Pequeño",
+    "temperamento": "Juguetón, afectuoso y con interés por la compañía humana.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Juguetón, afectuoso y con interés por la compañía humana.",
+    "recomendaciones": "Prefiere paseos breves en horas frescas. Consulta al veterinario si respira con esfuerzo o tolera mal el ejercicio.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/2008-07-28_Dog_at_Frolick_Field.jpg/960px-2008-07-28_Dog_at_Frolick_Field.jpg",
+    "pesoKg": "Hasta 12,7",
+    "alturaCm": "28–33",
+    "esperanzaVidaAnos": "10–12",
+    "personalidad": "Juguetón, afectuoso y con interés por la compañía humana.",
+    "historia": "Los bulldogs pequeños que llegaron desde Inglaterra a Francia dieron origen a un perro de compañía con rasgos propios.",
+    "datosCuriosos": [
+      "Sus orejas anchas y erguidas se conocen como orejas de murciélago.",
+      "El hocico corto forma parte de su conformación braquicéfala.",
+      "La raza se desarrolló como perro de compañía."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/french-bulldog/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/French_Bulldog"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "2008-07-28 Dog at Frolick Field.jpg",
+      "autor": "Ildar Sagdejev ( Specious )",
+      "licencia": "CC BY-SA 4.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/4.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:2008-07-28_Dog_at_Frolick_Field.jpg"
+    },
+    "imagenLocal": "breeds/4.webp"
+  },
+  {
+    "id": 5,
+    "nombre": "Chihuahua",
+    "origen": "México",
+    "tamano": "Pequeño",
+    "temperamento": "Vivaz, alerta y cercano a sus cuidadores.",
+    "nivelCuidado": "Bajo",
+    "descripcion": "Vivaz, alerta y cercano a sus cuidadores.",
+    "recomendaciones": "Usa un arnés adecuado, cuida su salud dental y evita saltos desde alturas considerables.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Chihuahua_female_two_months_20250907.jpg/960px-Chihuahua_female_two_months_20250907.jpg",
+    "pesoKg": "Hasta 2,7",
+    "alturaCm": "13–20",
+    "esperanzaVidaAnos": "14–16",
+    "personalidad": "Vivaz, alerta y cercano a sus cuidadores.",
+    "historia": "La raza lleva el nombre del estado mexicano de Chihuahua. Su ascendencia exacta sigue siendo objeto de debate.",
+    "datosCuriosos": [
+      "Se reconocen variedades de pelo corto y de pelo largo.",
+      "Su cabeza redondeada suele describirse como de manzana.",
+      "El estándar AKC fija un máximo de 6 libras, alrededor de 2,7 kg."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/chihuahua/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Chihuahua_(dog_breed)"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Chihuahua female two months 20250907.jpg",
+      "autor": "Cvmontuy",
+      "licencia": "CC BY 4.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by/4.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Chihuahua_female_two_months_20250907.jpg"
+    },
+    "imagenLocal": "breeds/5.webp"
+  },
+  {
+    "id": 6,
+    "nombre": "Pug",
+    "origen": "China",
+    "tamano": "Pequeño",
+    "temperamento": "Sociable, afectuoso y orientado a la compañía.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Sociable, afectuoso y orientado a la compañía.",
+    "recomendaciones": "Adapta el esfuerzo al clima, vigila la respiración y revisa los pliegues de la cara.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Mops_oct09_cropped2.jpg/960px-Mops_oct09_cropped2.jpg",
+    "pesoKg": "6,4–8,2",
+    "alturaCm": "25–33",
+    "esperanzaVidaAnos": "13–15",
+    "personalidad": "Sociable, afectuoso y orientado a la compañía.",
+    "historia": "El pug procede de China y se difundió en Europa a través del comercio marítimo con Asia.",
+    "datosCuriosos": [
+      "Su cola se enrosca sobre la cadera.",
+      "Los colores reconocidos por el AKC son leonado y negro.",
+      "La máscara oscura destaca en la variedad leonada."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/pug/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Pug"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Mops oct09 cropped2.jpg",
+      "autor": "Mops_oct09.jpg : Dagur Brynjólfsson from Hafnarfjordur, Iceland; derivative work: Anka Friedrich",
+      "licencia": "CC BY-SA 2.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/2.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Mops_oct09_cropped2.jpg"
+    },
+    "imagenLocal": "breeds/6.webp"
+  },
+  {
+    "id": 7,
+    "nombre": "Beagle",
+    "origen": "Inglaterra, Reino Unido",
+    "tamano": "Mediano",
+    "temperamento": "Curioso, sociable y muy motivado por los olores.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Curioso, sociable y muy motivado por los olores.",
+    "recomendaciones": "Pasea con correa en espacios abiertos y usa juegos de rastreo. Ofrece ejercicio regular.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/5/55/Beagle_600.jpg",
+    "pesoKg": "Hasta 13,6",
+    "alturaCm": "Hasta 38",
+    "esperanzaVidaAnos": "10–15",
+    "personalidad": "Curioso, sociable y muy motivado por los olores.",
+    "historia": "Fue seleccionado en Gran Bretaña para rastrear liebres y conejos, a menudo en jauría.",
+    "datosCuriosos": [
+      "El AKC reconoce dos categorías de altura.",
+      "Se clasifica como sabueso de olfato.",
+      "Suele emitir un aullido de rastreo conocido como baying."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "El estándar AKC distingue dos tallas. Se muestra el límite de la más grande.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/beagle/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Beagle"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Beagle 600.jpg",
+      "autor": "Autor no identificado",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Beagle_600.jpg"
+    },
+    "imagenLocal": "breeds/7.webp"
+  },
+  {
+    "id": 8,
+    "nombre": "Poodle",
+    "origen": "Alemania y Francia",
+    "tamano": "Variable",
+    "temperamento": "Atento, activo y dispuesto a aprender.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Atento, activo y dispuesto a aprender.",
+    "recomendaciones": "Cepilla y recorta su manto rizado de forma periódica. Alterna ejercicio, cobro y entrenamiento breve.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Full_attention_%288067543690%29.jpg/960px-Full_attention_%288067543690%29.jpg",
+    "pesoKg": "18,1–31,8",
+    "alturaCm": "Más de 38",
+    "esperanzaVidaAnos": "10–18",
+    "personalidad": "Atento, activo y dispuesto a aprender.",
+    "historia": "El caniche se vincula con el cobro en agua en Alemania. Francia desempeñó un papel central en su desarrollo posterior.",
+    "datosCuriosos": [
+      "El AKC distingue tamaños estándar, miniatura y toy.",
+      "El nombre alemán Pudel alude al acto de chapotear.",
+      "El corte tradicional deja pelo sobre algunas articulaciones y el pecho."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "La foto, el peso y la altura corresponden a la variedad estándar. También existen caniches de tallas menores.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/poodle-standard/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Poodle"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Full attention (8067543690).jpg",
+      "autor": "Tim Wilson from Blaine, MN, USA",
+      "licencia": "CC BY 2.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by/2.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Full_attention_(8067543690).jpg"
+    },
+    "imagenLocal": "breeds/8.webp"
+  },
+  {
+    "id": 9,
+    "nombre": "Rottweiler",
+    "origen": "Alemania",
+    "tamano": "Grande",
+    "temperamento": "Seguro, reservado con desconocidos y receptivo a un manejo constante.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Seguro, reservado con desconocidos y receptivo a un manejo constante.",
+    "recomendaciones": "Trabaja la socialización y la obediencia con refuerzo positivo. Mantén ejercicio regular y control del peso.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Rottweiler_standing_facing_left.jpg/960px-Rottweiler_standing_facing_left.jpg",
+    "pesoKg": "36,3–61,2",
+    "alturaCm": "56–69",
+    "esperanzaVidaAnos": "9–10",
+    "personalidad": "Seguro, reservado con desconocidos y receptivo a un manejo constante.",
+    "historia": "En la ciudad de Rottweil se usó para conducir ganado y colaborar con los comerciantes de carne.",
+    "datosCuriosos": [
+      "Su nombre remite a la ciudad alemana de Rottweil.",
+      "El patrón de pelaje típico combina negro y marcas fuego.",
+      "Además de conducir ganado, históricamente tiró de carros."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/rottweiler/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Rottweiler"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Rottweiler standing facing left.jpg",
+      "autor": "Dr. Manfred Herrmann Allgemeiner Deutscher Rottweiler-Klub (ADRK) e.V. http://www.ADRK.de",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Rottweiler_standing_facing_left.jpg"
+    },
+    "imagenLocal": "breeds/9.webp"
+  },
+  {
+    "id": 10,
+    "nombre": "Schnauzer",
+    "origen": "Alemania",
+    "tamano": "Mediano",
+    "temperamento": "Vigilante, despierto y con iniciativa.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Vigilante, despierto y con iniciativa.",
+    "recomendaciones": "Peina la barba y mantén el pelo duro con arreglo periódico. Proponle juegos y trabajo de olfato.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Standard_Grey_Schnauzer_%28cropped%29.JPG/960px-Standard_Grey_Schnauzer_%28cropped%29.JPG",
+    "pesoKg": "13,6–22,7",
+    "alturaCm": "44–50",
+    "esperanzaVidaAnos": "13–16",
+    "personalidad": "Vigilante, despierto y con iniciativa.",
+    "historia": "El schnauzer estándar se desarrolló como perro de granja versátil en Alemania.",
+    "datosCuriosos": [
+      "La barba y las cejas pobladas son rasgos de su silueta.",
+      "Es la variedad de tamaño intermedio entre el miniatura y el gigante.",
+      "En las granjas ayudaba a controlar roedores."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/standard-schnauzer/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Standard_Schnauzer"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Standard Grey Schnauzer (cropped).JPG",
+      "autor": "Tamorlan",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Standard_Grey_Schnauzer_(cropped).JPG"
+    },
+    "imagenLocal": "breeds/10.webp"
+  },
+  {
+    "id": 11,
+    "nombre": "Border Collie",
+    "origen": "Frontera de Escocia e Inglaterra",
+    "tamano": "Mediano",
+    "temperamento": "Muy atento a las señales y motivado por tareas sostenidas.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Muy atento a las señales y motivado por tareas sostenidas.",
+    "recomendaciones": "Combina actividad física con tareas mentales y descansos. Evita depender únicamente de lanzar pelotas.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Border_Collie_600.jpg",
+    "pesoKg": "13,6–24,9",
+    "alturaCm": "46–56",
+    "esperanzaVidaAnos": "12–15",
+    "personalidad": "Muy atento a las señales y motivado por tareas sostenidas.",
+    "historia": "Se desarrolló para reunir y mover rebaños en la región fronteriza entre Escocia e Inglaterra.",
+    "datosCuriosos": [
+      "Su mirada fija al ganado se conoce como eye.",
+      "Hay variedades de pelo liso y de pelo áspero.",
+      "El nombre alude a la región fronteriza de donde procede."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/border-collie/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Border_Collie"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Border Collie 600.jpg",
+      "autor": "Autor no identificado",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Border_Collie_600.jpg"
+    },
+    "imagenLocal": "breeds/11.webp"
+  },
+  {
+    "id": 12,
+    "nombre": "Dachshund",
+    "origen": "Alemania",
+    "tamano": "Pequeño",
+    "temperamento": "Curioso, decidido y dispuesto a rastrear.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Curioso, decidido y dispuesto a rastrear.",
+    "recomendaciones": "Mantén un peso saludable y reduce los saltos repetidos desde altura. Ofrece paseos y juegos de olfato.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/%EB%8B%A5%EC%8A%A4%ED%9B%88%ED%8A%B8%28%EB%8B%A8%EB%AA%A8%EC%A2%85%29_%28Dachshund_%28Short%29%29.jpg/960px-%EB%8B%A5%EC%8A%A4%ED%9B%88%ED%8A%B8%28%EB%8B%A8%EB%AA%A8%EC%A2%85%29_%28Dachshund_%28Short%29%29.jpg",
+    "pesoKg": "Hasta 14,5",
+    "alturaCm": "13–23",
+    "esperanzaVidaAnos": "12–16",
+    "personalidad": "Curioso, decidido y dispuesto a rastrear.",
+    "historia": "Fue criado en Alemania para seguir presas y entrar en madrigueras de tejones.",
+    "datosCuriosos": [
+      "Dachshund significa perro del tejón en alemán.",
+      "Existen mantos liso, largo y duro.",
+      "El AKC distingue el tamaño estándar y el miniatura."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "El estándar mide entre 20 y 23 cm. Los 13 a 15 cm corresponden a la variedad miniatura.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/dachshund/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Dachshund"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "닥스훈트(단모종) (Dachshund (Short)).jpg",
+      "autor": "Katemil94",
+      "licencia": "CC BY-SA 4.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/4.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:%EB%8B%A5%EC%8A%A4%ED%9B%88%ED%8A%B8(%EB%8B%A8%EB%AA%A8%EC%A2%85)_(Dachshund_(Short)).jpg"
+    },
+    "imagenLocal": "breeds/12.webp"
+  },
+  {
+    "id": 13,
+    "nombre": "Husky Siberiano",
+    "origen": "Siberia, Rusia",
+    "tamano": "Grande",
+    "temperamento": "Sociable, activo y con inclinación a desplazarse largas distancias.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Sociable, activo y con inclinación a desplazarse largas distancias.",
+    "recomendaciones": "Ofrécele ejercicio en clima fresco, espacios seguros y cepillado durante la muda.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Husky_L.jpg",
+    "pesoKg": "15,9–27,2",
+    "alturaCm": "51–60",
+    "esperanzaVidaAnos": "12–14",
+    "personalidad": "Sociable, activo y con inclinación a desplazarse largas distancias.",
+    "historia": "Los chukchis de Siberia lo emplearon como perro de trineo. Más tarde llegó a Alaska.",
+    "datosCuriosos": [
+      "Perros de trineo participaron en la carrera del suero de Nome de 1925.",
+      "Puede tener ojos de distinto color.",
+      "La doble capa le permite soportar temperaturas bajas."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/siberian-husky/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Siberian_Husky"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Husky L.jpg",
+      "autor": "xJaM ( talk · contribs )",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Husky_L.jpg"
+    },
+    "imagenLocal": "breeds/13.webp"
+  },
+  {
+    "id": 14,
+    "nombre": "Cocker Spaniel",
+    "origen": "Estados Unidos",
+    "tamano": "Mediano",
+    "temperamento": "Afectuoso, vivaz y normalmente receptivo a las señales de su guía.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Afectuoso, vivaz y normalmente receptivo a las señales de su guía.",
+    "recomendaciones": "Cepilla los flecos, revisa orejas y ojos y proporciona paseos con oportunidades de olfatear.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/American_Cocker_Spaniel_portrait..jpg/960px-American_Cocker_Spaniel_portrait..jpg",
+    "pesoKg": "9,1–13,6",
+    "alturaCm": "34–39",
+    "esperanzaVidaAnos": "10–14",
+    "personalidad": "Afectuoso, vivaz y normalmente receptivo a las señales de su guía.",
+    "historia": "El cocker americano se desarrolló a partir de spaniels de procedencia británica y acabó diferenciándose del cocker inglés.",
+    "datosCuriosos": [
+      "En Estados Unidos se le llama simplemente Cocker Spaniel.",
+      "Es una de las razas más pequeñas del grupo deportivo del AKC.",
+      "Cocker se asocia con la becada, woodcock en inglés."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/cocker-spaniel/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/American_Cocker_Spaniel"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "American Cocker Spaniel portrait..jpg",
+      "autor": "Paul Keleher",
+      "licencia": "CC BY 2.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by/2.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:American_Cocker_Spaniel_portrait..jpg"
+    },
+    "imagenLocal": "breeds/14.webp"
+  },
+  {
+    "id": 15,
+    "nombre": "Basset Hound",
+    "origen": "Francia y Reino Unido",
+    "tamano": "Mediano",
+    "temperamento": "Tranquilo en casa, persistente al seguir un rastro y sociable.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Tranquilo en casa, persistente al seguir un rastro y sociable.",
+    "recomendaciones": "Controla el peso, seca y revisa las orejas y realiza paseos que le permitan olfatear.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cf/BassetHound_profil.jpg",
+    "pesoKg": "18,1–29,5",
+    "alturaCm": "Hasta 38",
+    "esperanzaVidaAnos": "12–13",
+    "personalidad": "Tranquilo en casa, persistente al seguir un rastro y sociable.",
+    "historia": "Tiene raíces francesas como sabueso de patas cortas. La raza moderna también se desarrolló en Gran Bretaña.",
+    "datosCuriosos": [
+      "Su nombre deriva del francés bas, que significa bajo.",
+      "Sus orejas son largas y de inserción baja.",
+      "Tiene patas cortas, pero es un sabueso de huesos pesados."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/basset-hound/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Basset_Hound"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "BassetHound profil.jpg",
+      "autor": "Cali1008",
+      "licencia": "Dominio público",
+      "urlLicencia": "https://commons.wikimedia.org/wiki/File:BassetHound_profil.jpg",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:BassetHound_profil.jpg"
+    },
+    "imagenLocal": "breeds/15.webp"
+  },
+  {
+    "id": 16,
+    "nombre": "Bóxer",
+    "origen": "Alemania",
+    "tamano": "Grande",
+    "temperamento": "Juguetón, vigilante y muy apegado a su familia.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Juguetón, vigilante y muy apegado a su familia.",
+    "recomendaciones": "Haz ejercicio en horas frescas, evita el sobreesfuerzo con calor y practica entrenamiento amable.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Male_fawn_Boxer_undocked.jpg/960px-Male_fawn_Boxer_undocked.jpg",
+    "pesoKg": "22,7–36,3",
+    "alturaCm": "55–64",
+    "esperanzaVidaAnos": "10–12",
+    "personalidad": "Juguetón, vigilante y muy apegado a su familia.",
+    "historia": "Se desarrolló en Alemania a partir de perros de presa como el Bullenbeisser, con cruces posteriores.",
+    "datosCuriosos": [
+      "El estándar admite capas leonadas y atigradas.",
+      "Su mandíbula inferior sobresaliente forma parte de su perfil típico.",
+      "El Deutscher Boxer-Klub se estableció en Múnich a fines del siglo XIX."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "El intervalo de peso incluye la diferencia aproximada entre hembras y machos indicada por el AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/boxer/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Boxer_(dog_breed)"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Male fawn Boxer undocked.jpg",
+      "autor": "Mood210",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Male_fawn_Boxer_undocked.jpg"
+    },
+    "imagenLocal": "breeds/16.webp",
+    "imagenRespaldo": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Boxer_dog.jpg/960px-Boxer_dog.jpg",
+      "credito": {
+        "titulo": "Boxer dog.jpg",
+        "autor": "Vicki Mitchell from Austin, US",
+        "licencia": "CC BY 2.0",
+        "urlLicencia": "https://creativecommons.org/licenses/by/2.0",
+        "urlArchivo": "https://commons.wikimedia.org/wiki/File:Boxer_dog.jpg"
+      }
+    }
+  },
+  {
+    "id": 17,
+    "nombre": "Akita Inu",
+    "origen": "Japón",
+    "tamano": "Grande",
+    "temperamento": "Alerta, digno y habitualmente reservado con personas nuevas.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Alerta, digno y habitualmente reservado con personas nuevas.",
+    "recomendaciones": "Socializa de forma gradual y con supervisión. Cepilla la doble capa, especialmente en época de muda.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Akita_Inu.jpg/960px-Akita_Inu.jpg",
+    "pesoKg": "24,9–34",
+    "alturaCm": "57–70",
+    "esperanzaVidaAnos": "10–12",
+    "personalidad": "Alerta, digno y habitualmente reservado con personas nuevas.",
+    "historia": "Desciende de perros japoneses de caza de la región montañosa de Tōhoku, incluidos los matagi de Akita.",
+    "datosCuriosos": [
+      "Hachikō era un akita recordado por esperar a su cuidador en Shibuya.",
+      "El urajiro es el pelo claro de ciertas zonas, como mejillas y parte inferior del cuerpo.",
+      "Su cola gruesa se curva sobre el lomo."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/japanese-akitainu/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Akita_(dog_breed)"
+      },
+      {
+        "nombre": "Japanese Akitainu Club of America · estándar",
+        "url": "https://akita-inu.com/japanese-akita-standards/"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Akita Inu.jpg",
+      "autor": "Ivanfurlanis",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Akita_Inu.jpg"
+    },
+    "imagenLocal": "breeds/17.webp",
+    "imagenRespaldo": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Akita_Inu_dog.jpg/960px-Akita_Inu_dog.jpg",
+      "credito": {
+        "titulo": "Akita Inu dog.jpg",
+        "autor": "Biser Yanev",
+        "licencia": "CC BY-SA 4.0",
+        "urlLicencia": "https://creativecommons.org/licenses/by-sa/4.0",
+        "urlArchivo": "https://commons.wikimedia.org/wiki/File:Akita_Inu_dog.jpg"
+      }
+    },
+    "dogCeoRaza": "akita",
+    "fotosDogCeo": [
+      {
+        "url": "https://images.dog.ceo/breeds/akita/akita_inu_dog.jpg",
+        "credito": {
+          "titulo": "Akita Inu dog.jpg",
+          "autor": "Biser Yanev",
+          "licencia": "CC BY-SA 4.0",
+          "urlLicencia": "https://creativecommons.org/licenses/by-sa/4.0",
+          "urlArchivo": "https://commons.wikimedia.org/wiki/File:Akita_Inu_dog.jpg"
+        }
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "nombre": "Weimaraner",
+    "origen": "Alemania",
+    "tamano": "Grande",
+    "temperamento": "Enérgico, atento a su guía y explorador.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Enérgico, atento a su guía y explorador.",
+    "recomendaciones": "Programa actividad diaria y entrenamiento de olfato. Acostúmbralo gradualmente a estar solo.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Weimaraner_Freika-2.jpg/960px-Weimaraner_Freika-2.jpg",
+    "pesoKg": "24,9–40,8",
+    "alturaCm": "58–69",
+    "esperanzaVidaAnos": "10–13",
+    "personalidad": "Enérgico, atento a su guía y explorador.",
+    "historia": "Se desarrolló en el siglo XIX en el entorno de Weimar como perro de caza versátil.",
+    "datosCuriosos": [
+      "Se le conoce como fantasma gris por su manto.",
+      "Su hocico y sus orejas caídas forman una silueta distintiva.",
+      "En sus primeros usos se buscaban perros para cazar presas grandes."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/weimaraner/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Weimaraner"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Weimaraner Freika-2.jpg",
+      "autor": "Rufus46",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Weimaraner_Freika-2.jpg"
+    },
+    "imagenLocal": "breeds/18.webp"
+  },
+  {
+    "id": 19,
+    "nombre": "Doberman",
+    "origen": "Alemania",
+    "tamano": "Grande",
+    "temperamento": "Vigilante, rápido para aprender y orientado al trabajo con su guía.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Vigilante, rápido para aprender y orientado al trabajo con su guía.",
+    "recomendaciones": "Combina socialización, ejercicio y obediencia con refuerzo positivo. Consulta por controles de salud de la raza.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/DobermannSparte.jpg/960px-DobermannSparte.jpg",
+    "pesoKg": "27,2–45,4",
+    "alturaCm": "61–71",
+    "esperanzaVidaAnos": "10–12",
+    "personalidad": "Vigilante, rápido para aprender y orientado al trabajo con su guía.",
+    "historia": "Louis Dobermann impulsó su desarrollo en la ciudad alemana de Apolda durante el siglo XIX.",
+    "datosCuriosos": [
+      "El nombre recuerda a su criador, Karl Friedrich Louis Dobermann.",
+      "Sus orejas naturales son caídas.",
+      "Hay variedades reconocidas con marcas fuego sobre fondos de distintos colores."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/doberman-pinscher/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Dobermann"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "DobermannSparte.jpg",
+      "autor": "JoSaba11",
+      "licencia": "CC0",
+      "urlLicencia": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:DobermannSparte.jpg"
+    },
+    "imagenLocal": "breeds/19.webp"
+  },
+  {
+    "id": 20,
+    "nombre": "Yorkshire Terrier",
+    "origen": "Inglaterra, Reino Unido",
+    "tamano": "Pequeño",
+    "temperamento": "Despierto, vivaz y atento a su entorno.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Despierto, vivaz y atento a su entorno.",
+    "recomendaciones": "Cuida dientes y manto. Alterna paseos cortos con juegos y evita caídas de lugares altos.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/%282_version%29_Grupp_3%2C_YORKSHIRETERRIER%2C_NO_UCH_SE_UCH_Oxzar_Amazing_Bel%E2%80%99s_Toffy_%2824310212305%29.jpg/500px-%282_version%29_Grupp_3%2C_YORKSHIRETERRIER%2C_NO_UCH_SE_UCH_Oxzar_Amazing_Bel%E2%80%99s_Toffy_%2824310212305%29.jpg",
+    "pesoKg": "Hasta 3,2",
+    "alturaCm": "18–20",
+    "esperanzaVidaAnos": "11–15",
+    "personalidad": "Despierto, vivaz y atento a su entorno.",
+    "historia": "La raza se desarrolló en los condados industriales del norte de Inglaterra, entre ellos Yorkshire.",
+    "datosCuriosos": [
+      "Su manto adulto suele combinar azul acero y fuego.",
+      "En sus orígenes se usó para capturar roedores.",
+      "Los cachorros nacen con un patrón de color más oscuro que el adulto."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/yorkshire-terrier/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Yorkshire_Terrier"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "(2 version) Grupp 3, YORKSHIRETERRIER, NO UCH SE UCH Oxzar Amazing Bel’s Toffy (24310212305).jpg",
+      "autor": "Svenska Mässan from Sweden",
+      "licencia": "CC BY-SA 4.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/4.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:(2_version)_Grupp_3,_YORKSHIRETERRIER,_NO_UCH_SE_UCH_Oxzar_Amazing_Bel%E2%80%99s_Toffy_(24310212305).jpg"
+    },
+    "imagenLocal": "breeds/20.webp"
+  },
+  {
+    "id": 21,
+    "nombre": "Xoloitzcuintle",
+    "origen": "México",
+    "tamano": "Variable",
+    "temperamento": "Atento, cercano a su familia y con frecuencia reservado con desconocidos.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Atento, cercano a su familia y con frecuencia reservado con desconocidos.",
+    "recomendaciones": "Protege la piel de la variedad sin pelo del sol y el frío. Cuida su salud dental y ofrece paseos regulares.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/BIR_Grupp_5-_MEXIKANSK_NAKENHUND%2C_Lokal_Hero%E2%80%99s_King_Og_Hart%E2%80%99s_Istas_%2823607403303%29.jpg/960px-BIR_Grupp_5-_MEXIKANSK_NAKENHUND%2C_Lokal_Hero%E2%80%99s_King_Og_Hart%E2%80%99s_Istas_%2823607403303%29.jpg",
+    "pesoKg": "4,5–24,9",
+    "alturaCm": "25–58",
+    "esperanzaVidaAnos": "13–18",
+    "personalidad": "Atento, cercano a su familia y con frecuencia reservado con desconocidos.",
+    "historia": "Perros de este tipo acompañaron a pueblos mesoamericanos mucho antes de la llegada europea y aparecen en objetos arqueológicos.",
+    "datosCuriosos": [
+      "El nombre combina Xólotl e itzcuintli, palabra náhuatl para perro.",
+      "Existen variedades con pelo y sin pelo.",
+      "Se reconocen tres tamaños: miniatura, intermedio y estándar."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "El intervalo agrupa las tres tallas descritas por el AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/xoloitzcuintli/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Xoloitzcuintle"
+      },
+      {
+        "nombre": "Federación Cinológica Internacional · estándar del Xolo",
+        "url": "https://www.fci.be/Nomenclature/Standards/234g05-es.pdf"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "BIR Grupp 5- MEXIKANSK NAKENHUND, Lokal Hero’s King Og Hart’s Istas (23607403303).jpg",
+      "autor": "Svenska Mässan from Sweden",
+      "licencia": "CC BY 2.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by/2.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:BIR_Grupp_5-_MEXIKANSK_NAKENHUND,_Lokal_Hero%E2%80%99s_King_Og_Hart%E2%80%99s_Istas_(23607403303).jpg"
+    },
+    "imagenLocal": "breeds/21.webp"
+  },
+  {
+    "id": 22,
+    "nombre": "Shiba Inu",
+    "origen": "Japón",
+    "tamano": "Pequeño",
+    "temperamento": "Independiente, despierto y observador.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Independiente, despierto y observador.",
+    "recomendaciones": "Usa correa o recinto seguro. Refuerza la llamada con premios y cepilla durante la muda.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Taka_Shiba.jpg/960px-Taka_Shiba.jpg",
+    "pesoKg": "7,7–10,4",
+    "alturaCm": "34–42",
+    "esperanzaVidaAnos": "13–16",
+    "personalidad": "Independiente, despierto y observador.",
+    "historia": "Es una raza japonesa que se empleó para levantar aves y otras presas pequeñas en terreno montañoso.",
+    "datosCuriosos": [
+      "Es la más pequeña de las razas nativas japonesas de tipo spitz.",
+      "Presenta cola enroscada o curvada sobre el lomo.",
+      "Las zonas blanquecinas de su patrón se conocen como urajiro."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/shiba-inu/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Shiba_Inu"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Taka Shiba.jpg",
+      "autor": "Takashiba at English Wikipedia",
+      "licencia": "Dominio público",
+      "urlLicencia": "https://commons.wikimedia.org/wiki/File:Taka_Shiba.jpg",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Taka_Shiba.jpg"
+    },
+    "imagenLocal": "breeds/22.webp"
+  },
+  {
+    "id": 23,
+    "nombre": "Samoyedo",
+    "origen": "Rusia septentrional y Siberia",
+    "tamano": "Grande",
+    "temperamento": "Sociable, activo y acostumbrado al trabajo cooperativo.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Sociable, activo y acostumbrado al trabajo cooperativo.",
+    "recomendaciones": "Cepilla la doble capa con regularidad y realiza ejercicio en horas frescas.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Samojed00.jpg/960px-Samojed00.jpg",
+    "pesoKg": "15,9–29,5",
+    "alturaCm": "48–60",
+    "esperanzaVidaAnos": "12–14",
+    "personalidad": "Sociable, activo y acostumbrado al trabajo cooperativo.",
+    "historia": "Fue un perro de trabajo de pueblos samoyedos del norte de Eurasia, donde colaboró con rebaños y trineos.",
+    "datosCuriosos": [
+      "Su manto admite blanco, crema y tonos bizcocho según el estándar AKC.",
+      "La cola plumosa suele llevarse sobre el lomo.",
+      "Las comisuras elevadas le dan la apariencia de sonreír."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/samoyed/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Samoyed_dog"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Samojed00.jpg",
+      "autor": "No machine-readable author provided. Pleple2000 assumed (based on copyright claims).",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Samojed00.jpg"
+    },
+    "imagenLocal": "breeds/23.webp"
+  },
+  {
+    "id": 24,
+    "nombre": "Malamute de Alaska",
+    "origen": "Alaska, Estados Unidos",
+    "tamano": "Grande",
+    "temperamento": "Afectuoso, fuerte e independiente al trabajar.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Afectuoso, fuerte e independiente al trabajar.",
+    "recomendaciones": "Prioriza ejercicio seguro en clima fresco y cepilla con mayor frecuencia durante la muda.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Alaskan_Malamute.jpg/500px-Alaskan_Malamute.jpg",
+    "pesoKg": "34–38,6",
+    "alturaCm": "58–64",
+    "esperanzaVidaAnos": "10–14",
+    "personalidad": "Afectuoso, fuerte e independiente al trabajar.",
+    "historia": "Se desarrolló entre comunidades iñupiat de Alaska para transportar cargas en trineo.",
+    "datosCuriosos": [
+      "Su nombre se relaciona con los Mahlemut.",
+      "Se seleccionó para arrastrar cargas pesadas, no para carreras rápidas.",
+      "El estándar AKC prefiere ojos marrones y descalifica los azules."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/alaskan-malamute/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Alaskan_Malamute"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Alaskan Malamute.jpg",
+      "autor": "SCMW",
+      "licencia": "CC BY 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Alaskan_Malamute.jpg"
+    },
+    "imagenLocal": "breeds/24.webp"
+  },
+  {
+    "id": 25,
+    "nombre": "Pastor Australiano",
+    "origen": "Estados Unidos",
+    "tamano": "Mediano",
+    "temperamento": "Inteligente, enérgico y concentrado en el trabajo.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Inteligente, enérgico y concentrado en el trabajo.",
+    "recomendaciones": "Alterna paseos largos, tareas de búsqueda y entrenamiento. Ofrécele descanso después de la actividad.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Australian_Shepherd_Blue_Merle.jpg/960px-Australian_Shepherd_Blue_Merle.jpg",
+    "pesoKg": "18,1–29,5",
+    "alturaCm": "46–58",
+    "esperanzaVidaAnos": "12–15",
+    "personalidad": "Inteligente, enérgico y concentrado en el trabajo.",
+    "historia": "La raza moderna se formó en el oeste de Estados Unidos como perro de trabajo ganadero.",
+    "datosCuriosos": [
+      "Su nombre es australiano, pero la raza se consolidó en Estados Unidos.",
+      "El manto puede ser merlé azul o rojo, negro o rojo sólido.",
+      "El estándar admite distintos colores de ojos."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/australian-shepherd/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Australian_Shepherd"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Australian Shepherd Blue Merle.jpg",
+      "autor": "Martin Voss",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Australian_Shepherd_Blue_Merle.jpg"
+    },
+    "imagenLocal": "breeds/25.webp"
+  },
+  {
+    "id": 26,
+    "nombre": "Boyero Australiano",
+    "origen": "Australia",
+    "tamano": "Mediano",
+    "temperamento": "Tenaz, vigilante y muy orientado a tareas.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Tenaz, vigilante y muy orientado a tareas.",
+    "recomendaciones": "Dale ejercicio con objetivos, juegos de olfato y socialización. Trabaja el autocontrol sin castigo.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/ACD-blue-spud.jpg/500px-ACD-blue-spud.jpg",
+    "pesoKg": "15,9–22,7",
+    "alturaCm": "43–51",
+    "esperanzaVidaAnos": "12–16",
+    "personalidad": "Tenaz, vigilante y muy orientado a tareas.",
+    "historia": "Los ganaderos australianos lo seleccionaron para desplazar ganado en condiciones exigentes.",
+    "datosCuriosos": [
+      "También se le llama blue heeler o red heeler.",
+      "El apodo heeler alude a su forma de mover al ganado guiándolo por los talones.",
+      "El estándar reconoce patrones moteados azules y rojizos."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/australian-cattle-dog/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Australian_Cattle_Dog"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "ACD-blue-spud.jpg",
+      "autor": "Zingpix",
+      "licencia": "CC BY 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:ACD-blue-spud.jpg"
+    },
+    "imagenLocal": "breeds/26.webp"
+  },
+  {
+    "id": 27,
+    "nombre": "Corgi Galés de Pembroke",
+    "origen": "Gales, Reino Unido",
+    "tamano": "Pequeño",
+    "temperamento": "Despierto, sociable y atento al movimiento.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Despierto, sociable y atento al movimiento.",
+    "recomendaciones": "Controla el peso y proporciona paseos y juegos moderados. Reduce saltos desde superficies altas.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Welsh_Pembroke_Corgi.jpg/960px-Welsh_Pembroke_Corgi.jpg",
+    "pesoKg": "Hasta 13,6",
+    "alturaCm": "25–30",
+    "esperanzaVidaAnos": "12–13",
+    "personalidad": "Despierto, sociable y atento al movimiento.",
+    "historia": "En Gales se utilizó para conducir ganado. La raza se diferenció del corgi de Cardigan por selección y registro.",
+    "datosCuriosos": [
+      "Lleva el nombre de Pembrokeshire.",
+      "Fue una de las razas preferidas de Isabel II.",
+      "A diferencia del Cardigan, el Pembroke tiene tradicionalmente una cola corta en el estándar AKC."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/pembroke-welsh-corgi/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Pembroke_Welsh_Corgi"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Welsh Pembroke Corgi.jpg",
+      "autor": "Dog breed facts",
+      "licencia": "CC BY-SA 4.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/4.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Welsh_Pembroke_Corgi.jpg"
+    },
+    "imagenLocal": "breeds/27.webp"
+  },
+  {
+    "id": 28,
+    "nombre": "Corgi Galés de Cardigan",
+    "origen": "Gales, Reino Unido",
+    "tamano": "Pequeño",
+    "temperamento": "Atento, adaptable y receptivo al entrenamiento.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Atento, adaptable y receptivo al entrenamiento.",
+    "recomendaciones": "Combina paseos, juegos de búsqueda y cepillado. Vigila el peso para cuidar la movilidad.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Cardigan_Welsh_Corgi%2C_Profile.png/960px-Cardigan_Welsh_Corgi%2C_Profile.png",
+    "pesoKg": "11,3–17,2",
+    "alturaCm": "27–32",
+    "esperanzaVidaAnos": "12–15",
+    "personalidad": "Atento, adaptable y receptivo al entrenamiento.",
+    "historia": "Es un perro ganadero originario de Cardiganshire, en el oeste de Gales.",
+    "datosCuriosos": [
+      "La cola larga lo distingue del Pembroke en el estándar AKC.",
+      "Se reconocen capas atigradas y merlé azul.",
+      "Su nombre se refiere a Cardiganshire."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/cardigan-welsh-corgi/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Cardigan_Welsh_Corgi"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Cardigan Welsh Corgi, Profile.png",
+      "autor": "FatFairfax",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Cardigan_Welsh_Corgi,_Profile.png"
+    },
+    "imagenLocal": "breeds/28.webp"
+  },
+  {
+    "id": 29,
+    "nombre": "Shih Tzu",
+    "origen": "Tíbet y China",
+    "tamano": "Pequeño",
+    "temperamento": "Afectuoso, sociable y aficionado a la compañía.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Afectuoso, sociable y aficionado a la compañía.",
+    "recomendaciones": "Cepilla a diario si mantiene el pelo largo. Cuida ojos, dientes y exposición al calor.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Shih_tzu_de_un_a%C3%B1o.jpg/960px-Shih_tzu_de_un_a%C3%B1o.jpg",
+    "pesoKg": "4,1–7,3",
+    "alturaCm": "23–27",
+    "esperanzaVidaAnos": "10–18",
+    "personalidad": "Afectuoso, sociable y aficionado a la compañía.",
+    "historia": "Se vincula con perros tibetanos que se criaron como animales de compañía en la corte china.",
+    "datosCuriosos": [
+      "Su nombre suele traducirse del mandarín como perro león.",
+      "El pelo largo de la cabeza puede recogerse para despejar los ojos.",
+      "Su hocico corto es propio de una raza braquicéfala."
+    ],
+    "nivelActividad": "Bajo",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/shih-tzu/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Shih_Tzu"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Shih tzu de un año.jpg",
+      "autor": "LluviaSilente",
+      "licencia": "CC BY 4.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by/4.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Shih_tzu_de_un_a%C3%B1o.jpg"
+    },
+    "imagenLocal": "breeds/29.webp"
+  },
+  {
+    "id": 30,
+    "nombre": "Bichón Maltés",
+    "origen": "Mediterráneo central",
+    "tamano": "Pequeño",
+    "temperamento": "Vivaz, amable y cercano a las personas.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Vivaz, amable y cercano a las personas.",
+    "recomendaciones": "Cepilla el pelo largo con frecuencia y cuida dientes y zona ocular. Ofrece paseos cortos y juego.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Maltese_600.jpg/500px-Maltese_600.jpg",
+    "pesoKg": "Hasta 3,2",
+    "alturaCm": "18–23",
+    "esperanzaVidaAnos": "12–15",
+    "personalidad": "Vivaz, amable y cercano a las personas.",
+    "historia": "Durante siglos se han asociado perros blancos de compañía de este tipo con el Mediterráneo. El origen exacto es incierto.",
+    "datosCuriosos": [
+      "Su manto es blanco y sedoso.",
+      "La elección de su nombre no demuestra un único lugar de origen.",
+      "En exposiciones el manto largo puede llegar al suelo."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/maltese/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Maltese_dog"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Maltese 600.jpg",
+      "autor": "Sannse",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Maltese_600.jpg"
+    },
+    "imagenLocal": "breeds/30.webp"
+  },
+  {
+    "id": 31,
+    "nombre": "Pomerania",
+    "origen": "Pomerania, Europa central",
+    "tamano": "Pequeño",
+    "temperamento": "Vivaz, alerta y curioso.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Vivaz, alerta y curioso.",
+    "recomendaciones": "Cepilla su doble capa, cuida dientes y ofrece paseos y juego sin saltos altos.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Pomeranian.JPG/500px-Pomeranian.JPG",
+    "pesoKg": "1,4–3,2",
+    "alturaCm": "15–18",
+    "esperanzaVidaAnos": "12–16",
+    "personalidad": "Vivaz, alerta y curioso.",
+    "historia": "Desciende de spitz europeos de mayor tamaño y se seleccionó como perro pequeño de compañía.",
+    "datosCuriosos": [
+      "Su nombre remite a Pomerania, región hoy repartida entre Alemania y Polonia.",
+      "La reina Victoria contribuyó a popularizar ejemplares pequeños.",
+      "Presenta un collar de pelo abundante alrededor del cuello."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/pomeranian/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Pomeranian_dog"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Pomeranian.JPG",
+      "autor": "Blackoranges",
+      "licencia": "Dominio público",
+      "urlLicencia": "https://commons.wikimedia.org/wiki/File:Pomeranian.JPG",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Pomeranian.JPG"
+    },
+    "imagenLocal": "breeds/31.webp"
+  },
+  {
+    "id": 32,
+    "nombre": "Bichón Frisé",
+    "origen": "Francia y Bélgica",
+    "tamano": "Pequeño",
+    "temperamento": "Alegre, sociable y acostumbrado a la vida en compañía.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Alegre, sociable y acostumbrado a la vida en compañía.",
+    "recomendaciones": "Cepilla su manto rizado y programa cortes periódicos. Mantén paseos y juegos diarios.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Bichon_Fris%C3%A9_-_studdogbichon.jpg/960px-Bichon_Fris%C3%A9_-_studdogbichon.jpg",
+    "pesoKg": "5,4–8,2",
+    "alturaCm": "24–29",
+    "esperanzaVidaAnos": "14–15",
+    "personalidad": "Alegre, sociable y acostumbrado a la vida en compañía.",
+    "historia": "La raza procede del grupo de bichones del Mediterráneo y se consolidó con un estándar franco-belga.",
+    "datosCuriosos": [
+      "Frisé significa rizado en francés.",
+      "El estándar describe un pelo externo rizado y una capa interna suave.",
+      "La capa de los adultos es fundamentalmente blanca."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/bichon-frise/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Bichon_Fris%C3%A9"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Bichon Frisé - studdogbichon.jpg",
+      "autor": "Heike Andres",
+      "licencia": "CC BY-SA 3.0 de",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Bichon_Fris%C3%A9_-_studdogbichon.jpg"
+    },
+    "imagenLocal": "breeds/32.webp"
+  },
+  {
+    "id": 33,
+    "nombre": "Cavalier King Charles Spaniel",
+    "origen": "Inglaterra, Reino Unido",
+    "tamano": "Pequeño",
+    "temperamento": "Amable, afectuoso y dispuesto a acompañar a su familia.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Amable, afectuoso y dispuesto a acompañar a su familia.",
+    "recomendaciones": "Cepilla flecos y revisa orejas. Comenta con el veterinario la conveniencia de controles cardiacos.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/CarterBIS.Tiki.13.6.09.jpg/500px-CarterBIS.Tiki.13.6.09.jpg",
+    "pesoKg": "5,9–8,2",
+    "alturaCm": "30–33",
+    "esperanzaVidaAnos": "12–15",
+    "personalidad": "Amable, afectuoso y dispuesto a acompañar a su familia.",
+    "historia": "Se seleccionó para recuperar un tipo de spaniel miniatura inglés visible en retratos antiguos.",
+    "datosCuriosos": [
+      "Blenheim es el nombre de la variedad castaña y blanca.",
+      "El nombre recuerda al rey Carlos II de Inglaterra.",
+      "Se reconocen cuatro patrones de color."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/cavalier-king-charles-spaniel/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Cavalier_King_Charles_Spaniel"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "CarterBIS.Tiki.13.6.09.jpg",
+      "autor": "Andreweatock",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:CarterBIS.Tiki.13.6.09.jpg"
+    },
+    "imagenLocal": "breeds/33.webp"
+  },
+  {
+    "id": 34,
+    "nombre": "Springer Spaniel Inglés",
+    "origen": "Inglaterra, Reino Unido",
+    "tamano": "Mediano",
+    "temperamento": "Enérgico, atento y muy receptivo a trabajos de cobro y olfato.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Enérgico, atento y muy receptivo a trabajos de cobro y olfato.",
+    "recomendaciones": "Programa ejercicio diario y tareas de rastreo. Cepilla los flecos y revisa las orejas.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Springer_Spaniel_Wide_Shot.jpg/500px-Springer_Spaniel_Wide_Shot.jpg",
+    "pesoKg": "18,1–22,7",
+    "alturaCm": "48–51",
+    "esperanzaVidaAnos": "12–14",
+    "personalidad": "Enérgico, atento y muy receptivo a trabajos de cobro y olfato.",
+    "historia": "Se desarrolló para levantar aves de la cobertura y facilitar su localización al cazador.",
+    "datosCuriosos": [
+      "Springer alude a su trabajo de hacer alzar el vuelo a las aves.",
+      "Comparte orígenes históricos con otros spaniels de caza británicos.",
+      "Hay líneas seleccionadas para campo y para exposición."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/english-springer-spaniel/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/English_Springer_Spaniel"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Springer Spaniel Wide Shot.jpg",
+      "autor": "Ratsniffer",
+      "licencia": "CC0",
+      "urlLicencia": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Springer_Spaniel_Wide_Shot.jpg"
+    },
+    "imagenLocal": "breeds/34.webp"
+  },
+  {
+    "id": 35,
+    "nombre": "Papillón",
+    "origen": "Francia y Bélgica",
+    "tamano": "Pequeño",
+    "temperamento": "Despierto, curioso y sorprendentemente activo para su tamaño.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Despierto, curioso y sorprendentemente activo para su tamaño.",
+    "recomendaciones": "Cepilla los flecos, cuida su dentadura y usa juegos de habilidad adaptados a su tamaño.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Outdoor_Continental_Toy_Spaniel_Papillon.jpeg/960px-Outdoor_Continental_Toy_Spaniel_Papillon.jpeg",
+    "pesoKg": "2,3–4,5",
+    "alturaCm": "20–28",
+    "esperanzaVidaAnos": "14–16",
+    "personalidad": "Despierto, curioso y sorprendentemente activo para su tamaño.",
+    "historia": "Desciende de spaniels miniatura europeos representados en retratos de la nobleza.",
+    "datosCuriosos": [
+      "Papillon significa mariposa en francés.",
+      "La variedad de oreja caída se conoce como Phalène.",
+      "El aspecto de mariposa lo producen las orejas erguidas y sus flecos."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/papillon/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Continental_Toy_Spaniel"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Outdoor Continental Toy Spaniel Papillon.jpeg",
+      "autor": "Gvdmoort",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Outdoor_Continental_Toy_Spaniel_Papillon.jpeg"
+    },
+    "imagenLocal": "breeds/35.webp"
+  },
+  {
+    "id": 36,
+    "nombre": "Dálmata",
+    "origen": "Croacia, región de Dalmacia",
+    "tamano": "Grande",
+    "temperamento": "Activo, alerta y capaz de mantener un trote sostenido.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Activo, alerta y capaz de mantener un trote sostenido.",
+    "recomendaciones": "Ofrécele ejercicio gradual y agua fresca. Consulta al veterinario por pruebas de audición y salud urinaria.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Sun_Dog_Dalmatian.jpg/500px-Sun_Dog_Dalmatian.jpg",
+    "pesoKg": "20,4–31,8",
+    "alturaCm": "48–61",
+    "esperanzaVidaAnos": "11–13",
+    "personalidad": "Activo, alerta y capaz de mantener un trote sostenido.",
+    "historia": "Su nombre remite a Dalmacia. Se hizo conocido como acompañante de carruajes y caballos.",
+    "datosCuriosos": [
+      "Los cachorros suelen nacer blancos y desarrollar después sus manchas.",
+      "Las manchas típicas pueden ser negras o marrón hígado.",
+      "Fue una mascota tradicional de cuerpos de bomberos con carros tirados por caballos."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/dalmatian/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Dalmatian_dog"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Sun Dog Dalmatian.jpg",
+      "autor": "Bradlien",
+      "licencia": "CC BY-SA 4.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/4.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Sun_Dog_Dalmatian.jpg"
+    },
+    "imagenLocal": "breeds/36.webp"
+  },
+  {
+    "id": 37,
+    "nombre": "Gran Danés",
+    "origen": "Alemania",
+    "tamano": "Grande",
+    "temperamento": "Sociable, paciente y de presencia imponente.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Sociable, paciente y de presencia imponente.",
+    "recomendaciones": "Evita ejercicio intenso durante el crecimiento y consulta por nutrición y riesgos propios de razas gigantes.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Dog_niemiecki_%C5%BC%C3%B3%C5%82ty_LM980.jpg/960px-Dog_niemiecki_%C5%BC%C3%B3%C5%82ty_LM980.jpg",
+    "pesoKg": "49,9–79,4",
+    "alturaCm": "71–81",
+    "esperanzaVidaAnos": "7–10",
+    "personalidad": "Sociable, paciente y de presencia imponente.",
+    "historia": "La selección alemana desarrolló esta raza gigante a partir de perros empleados en la caza mayor.",
+    "datosCuriosos": [
+      "El nombre Gran Danés no indica el país donde se desarrolló.",
+      "En Alemania se conoce como Deutsche Dogge.",
+      "Arlequín es un patrón de manchas negras sobre fondo blanco."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/great-dane/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Great_Dane"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Dog niemiecki żółty LM980.jpg",
+      "autor": "Lilly M",
+      "licencia": "CC BY-SA 2.5",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/2.5",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Dog_niemiecki_%C5%BC%C3%B3%C5%82ty_LM980.jpg"
+    },
+    "imagenLocal": "breeds/37.webp"
+  },
+  {
+    "id": 38,
+    "nombre": "San Bernardo",
+    "origen": "Suiza",
+    "tamano": "Grande",
+    "temperamento": "Tranquilo, atento y generalmente amistoso.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Tranquilo, atento y generalmente amistoso.",
+    "recomendaciones": "Prefiere ejercicio en clima fresco, cepillado y adaptación gradual durante el crecimiento.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Hummel_Vedor_vd_Robandahoeve.jpg/960px-Hummel_Vedor_vd_Robandahoeve.jpg",
+    "pesoKg": "54,4–81,6",
+    "alturaCm": "66–76",
+    "esperanzaVidaAnos": "8–10",
+    "personalidad": "Tranquilo, atento y generalmente amistoso.",
+    "historia": "El hospicio del Gran San Bernardo utilizó perros de este tipo en una ruta alpina asociada con rescates.",
+    "datosCuriosos": [
+      "Su nombre procede del paso alpino del Gran San Bernardo.",
+      "Barry es uno de los ejemplares de rescate más conocidos.",
+      "Hay variedades de pelo corto y largo."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/saint-bernard/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/St._Bernard_(dog_breed)"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Hummel Vedor vd Robandahoeve.jpg",
+      "autor": "Blanky",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Hummel_Vedor_vd_Robandahoeve.jpg"
+    },
+    "imagenLocal": "breeds/38.webp"
+  },
+  {
+    "id": 39,
+    "nombre": "Terranova",
+    "origen": "Terranova, Canadá",
+    "tamano": "Grande",
+    "temperamento": "Paciente, colaborador y habituado al agua.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Paciente, colaborador y habituado al agua.",
+    "recomendaciones": "Cepilla con frecuencia el pelaje denso. Introduce la natación gradualmente y con supervisión.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Newfoundland_dog_Smoky.jpg/960px-Newfoundland_dog_Smoky.jpg",
+    "pesoKg": "45,4–68",
+    "alturaCm": "66–71",
+    "esperanzaVidaAnos": "9–10",
+    "personalidad": "Paciente, colaborador y habituado al agua.",
+    "historia": "Se desarrolló en Terranova junto a comunidades pesqueras, donde ayudaba en labores acuáticas.",
+    "datosCuriosos": [
+      "Sus pies tienen membranas interdigitales marcadas.",
+      "Se utilizó para ayudar a recuperar redes y objetos del agua.",
+      "El patrón blanco y negro suele denominarse Landseer en el estándar AKC."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/newfoundland/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Newfoundland_dog"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Newfoundland dog Smoky.jpg",
+      "autor": "Flickr user DanDee Shots",
+      "licencia": "CC BY 2.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by/2.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Newfoundland_dog_Smoky.jpg"
+    },
+    "imagenLocal": "breeds/39.webp"
+  },
+  {
+    "id": 40,
+    "nombre": "Boyero de Berna",
+    "origen": "Suiza",
+    "tamano": "Grande",
+    "temperamento": "Afable, atento y estrechamente vinculado a su grupo familiar.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Afable, atento y estrechamente vinculado a su grupo familiar.",
+    "recomendaciones": "Cepilla su doble capa y elige ejercicio de bajo impacto durante el crecimiento. Evita el calor intenso.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/3-BerneseMountainDogInGrass.jpg/960px-3-BerneseMountainDogInGrass.jpg",
+    "pesoKg": "31,8–52,2",
+    "alturaCm": "58–70",
+    "esperanzaVidaAnos": "7–10",
+    "personalidad": "Afable, atento y estrechamente vinculado a su grupo familiar.",
+    "historia": "En el entorno rural del cantón de Berna trabajó con ganado y en el tiro de pequeños carros.",
+    "datosCuriosos": [
+      "Es uno de los cuatro boyeros suizos reconocidos.",
+      "El pelaje combina negro, blanco y marcas rojizas.",
+      "Su nombre alemán es Berner Sennenhund."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/bernese-mountain-dog/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Bernese_Mountain_Dog"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "3-BerneseMountainDogInGrass.jpg",
+      "autor": "FriendlyToaster",
+      "licencia": "CC BY 4.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by/4.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:3-BerneseMountainDogInGrass.jpg"
+    },
+    "imagenLocal": "breeds/40.webp"
+  },
+  {
+    "id": 41,
+    "nombre": "Perro de Agua Portugués",
+    "origen": "Portugal",
+    "tamano": "Mediano",
+    "temperamento": "Activo, colaborador y dispuesto a trabajar cerca de su guía.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Activo, colaborador y dispuesto a trabajar cerca de su guía.",
+    "recomendaciones": "Proporciona ejercicio y trabajo mental. Cepilla y recorta su manto según la textura.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/C%C3%A3o_de_agua_Portugu%C3%AAs_2.jpg/960px-C%C3%A3o_de_agua_Portugu%C3%AAs_2.jpg",
+    "pesoKg": "15,9–27,2",
+    "alturaCm": "43–58",
+    "esperanzaVidaAnos": "11–13",
+    "personalidad": "Activo, colaborador y dispuesto a trabajar cerca de su guía.",
+    "historia": "Colaboró con pescadores portugueses en tareas acuáticas, como recuperar aparejos.",
+    "datosCuriosos": [
+      "El estándar reconoce pelo rizado y ondulado.",
+      "Se usaba para llevar mensajes entre embarcaciones o hacia tierra.",
+      "El corte de león deja el tren posterior con pelo corto."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/portuguese-water-dog/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Portuguese_Water_Dog"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Cão de agua Português 2.jpg",
+      "autor": "Silke Hollje-Schumacher",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:C%C3%A3o_de_agua_Portugu%C3%AAs_2.jpg"
+    },
+    "imagenLocal": "breeds/41.webp"
+  },
+  {
+    "id": 42,
+    "nombre": "Vizsla",
+    "origen": "Hungría",
+    "tamano": "Mediano",
+    "temperamento": "Activo, sensible y orientado a su compañero humano.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Activo, sensible y orientado a su compañero humano.",
+    "recomendaciones": "Ofrece ejercicio exigente acorde con su edad y tareas de olfato. Aumenta gradualmente el tiempo a solas.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Wy%C5%BCe%C5%82_w%C4%99gierski_g%C5%82adkow%C5%82osy_500.jpg/960px-Wy%C5%BCe%C5%82_w%C4%99gierski_g%C5%82adkow%C5%82osy_500.jpg",
+    "pesoKg": "20–27,2",
+    "alturaCm": "53–61",
+    "esperanzaVidaAnos": "12–14",
+    "personalidad": "Activo, sensible y orientado a su compañero humano.",
+    "historia": "Es un perro húngaro de muestra y cobro, seleccionado para cazar con estrecha cooperación.",
+    "datosCuriosos": [
+      "Su pelo corto tiene tonalidades de dorado rojizo.",
+      "También se conoce como braco húngaro.",
+      "La variedad de pelo duro es una raza diferenciada."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/vizsla/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Vizsla"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Wyżeł węgierski gładkowłosy 500.jpg",
+      "autor": "Pleple2000",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Wy%C5%BCe%C5%82_w%C4%99gierski_g%C5%82adkow%C5%82osy_500.jpg"
+    },
+    "imagenLocal": "breeds/42.webp"
+  },
+  {
+    "id": 43,
+    "nombre": "Braco Alemán de Pelo Corto",
+    "origen": "Alemania",
+    "tamano": "Grande",
+    "temperamento": "Enérgico, cooperativo y motivado por el trabajo de campo.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Enérgico, cooperativo y motivado por el trabajo de campo.",
+    "recomendaciones": "Planifica ejercicio sostenido y actividades de olfato. Entrena la llamada y el descanso.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/3/38/Duitse_staande_korthaar_10-10-2.jpg",
+    "pesoKg": "20,4–31,8",
+    "alturaCm": "53–64",
+    "esperanzaVidaAnos": "10–12",
+    "personalidad": "Enérgico, cooperativo y motivado por el trabajo de campo.",
+    "historia": "Se seleccionó en Alemania para señalar, rastrear y cobrar diferentes tipos de presa.",
+    "datosCuriosos": [
+      "El nombre inglés lo identifica como pointer alemán de pelo corto.",
+      "Puede presentar marcas hígado y blanco con moteado.",
+      "Es un perro de muestra y también de cobro."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/german-shorthaired-pointer/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/German_Shorthaired_Pointer"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Duitse staande korthaar 10-10-2.jpg",
+      "autor": "Bonnie van den Born, http://www.bonfoto.nl",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Duitse_staande_korthaar_10-10-2.jpg"
+    },
+    "imagenLocal": "breeds/43.webp"
+  },
+  {
+    "id": 44,
+    "nombre": "Crestado Rodesiano",
+    "origen": "África austral",
+    "tamano": "Grande",
+    "temperamento": "Independiente, atlético y atento a su entorno.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Independiente, atlético y atento a su entorno.",
+    "recomendaciones": "Socializa con calma y realiza ejercicio regular. Usa recintos seguros al dejarlo correr.",
+    "imagenUrl": "https://upload.wikimedia.org/wikipedia/commons/0/01/Rhodesian_ridgeback.jpg",
+    "pesoKg": "31,8–38,6",
+    "alturaCm": "61–69",
+    "esperanzaVidaAnos": "10–12",
+    "personalidad": "Independiente, atlético y atento a su entorno.",
+    "historia": "Se desarrolló en África austral a partir de perros locales y perros introducidos por colonos, para trabajo y caza.",
+    "datosCuriosos": [
+      "La cresta dorsal está formada por pelo que crece en dirección opuesta al resto.",
+      "Históricamente se le usó para acorralar leones hasta la llegada de cazadores.",
+      "El estándar describe la cresta con dos remolinos o coronas."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/rhodesian-ridgeback/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Rhodesian_Ridgeback"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Rhodesian ridgeback.jpg",
+      "autor": "Bonnie van den Born, http://www.bonfoto.nl",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Rhodesian_ridgeback.jpg"
+    },
+    "imagenLocal": "breeds/44.webp"
+  },
+  {
+    "id": 45,
+    "nombre": "Basenji",
+    "origen": "África central",
+    "tamano": "Pequeño",
+    "temperamento": "Independiente, rápido y curioso.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Independiente, rápido y curioso.",
+    "recomendaciones": "Brinda ejercicio en recinto seguro y usa refuerzo positivo. Alterna paseos y búsquedas.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Basenji_Profile_%28loosercrop%29.jpg/500px-Basenji_Profile_%28loosercrop%29.jpg",
+    "pesoKg": "10–10,9",
+    "alturaCm": "41–43",
+    "esperanzaVidaAnos": "13–14",
+    "personalidad": "Independiente, rápido y curioso.",
+    "historia": "Perros de este tipo se emplearon como auxiliares de caza en regiones de África central, incluida la cuenca del Congo.",
+    "datosCuriosos": [
+      "Puede emitir un sonido parecido al canto tirolés.",
+      "La frente suele mostrar arrugas cuando el perro está atento.",
+      "Su cola se enrolla sobre el lomo."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/basenji/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Basenji"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Basenji Profile (loosercrop).jpg",
+      "autor": "fugzu",
+      "licencia": "CC BY 2.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by/2.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Basenji_Profile_(loosercrop).jpg"
+    },
+    "imagenLocal": "breeds/45.webp"
+  },
+  {
+    "id": 46,
+    "nombre": "Saluki",
+    "origen": "Oriente Próximo",
+    "tamano": "Grande",
+    "temperamento": "Reservado, sensible y rápido en carreras cortas.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Reservado, sensible y rápido en carreras cortas.",
+    "recomendaciones": "Ofrécele carreras supervisadas en recintos cerrados y cuida sus zonas de descanso por su constitución delgada.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Red_Smooth_Saluki.jpg/960px-Red_Smooth_Saluki.jpg",
+    "pesoKg": "18,1–29,5",
+    "alturaCm": "58–71",
+    "esperanzaVidaAnos": "10–17",
+    "personalidad": "Reservado, sensible y rápido en carreras cortas.",
+    "historia": "Se crió como lebrel para perseguir presas en regiones de Oriente Próximo.",
+    "datosCuriosos": [
+      "Caza principalmente guiado por la vista.",
+      "Hay ejemplares de pelo liso y con flecos.",
+      "Los flecos más visibles suelen encontrarse en orejas y cola."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "La altura indicada por el AKC corresponde a machos; las hembras suelen ser más pequeñas.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/saluki/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Saluki"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Red Smooth Saluki.jpg",
+      "autor": "r.",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Red_Smooth_Saluki.jpg"
+    },
+    "imagenLocal": "breeds/46.webp"
+  },
+  {
+    "id": 47,
+    "nombre": "Lebrel Afgano",
+    "origen": "Afganistán",
+    "tamano": "Grande",
+    "temperamento": "Independiente, sensible y reservado hasta conocer a las personas.",
+    "nivelCuidado": "Alto",
+    "descripcion": "Independiente, sensible y reservado hasta conocer a las personas.",
+    "recomendaciones": "Desenreda el manto de manera regular y ofrece carreras controladas en recintos seguros.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Afghan_dog.jpg/960px-Afghan_dog.jpg",
+    "pesoKg": "22,7–27,2",
+    "alturaCm": "64–69",
+    "esperanzaVidaAnos": "12–18",
+    "personalidad": "Independiente, sensible y reservado hasta conocer a las personas.",
+    "historia": "Se relaciona con lebreles de caza de Afganistán. Ejemplares importados a Gran Bretaña influyeron en el estándar moderno.",
+    "datosCuriosos": [
+      "El manto adulto suele ser largo, con pelo más corto sobre la línea dorsal.",
+      "La cola termina típicamente en un anillo.",
+      "Pertenece al grupo de lebreles que cazan por la vista."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/afghan-hound/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Afghan_Hound"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Afghan dog.jpg",
+      "autor": "not named",
+      "licencia": "CC0",
+      "urlLicencia": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Afghan_dog.jpg"
+    },
+    "imagenLocal": "breeds/47.webp"
+  },
+  {
+    "id": 48,
+    "nombre": "Whippet",
+    "origen": "Inglaterra, Reino Unido",
+    "tamano": "Mediano",
+    "temperamento": "Suave en casa y capaz de aceleraciones rápidas.",
+    "nivelCuidado": "Bajo",
+    "descripcion": "Suave en casa y capaz de aceleraciones rápidas.",
+    "recomendaciones": "Alterna paseos con carreras breves en sitios cerrados y usa abrigo cuando el clima lo requiera.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Whippet_2018_6.jpg/960px-Whippet_2018_6.jpg",
+    "pesoKg": "11,3–18,1",
+    "alturaCm": "46–56",
+    "esperanzaVidaAnos": "12–15",
+    "personalidad": "Suave en casa y capaz de aceleraciones rápidas.",
+    "historia": "En Gran Bretaña se desarrolló como perro de persecución de presas pequeñas y de carreras populares.",
+    "datosCuriosos": [
+      "Es un lebrel de pelo corto.",
+      "En tamaño queda entre el galgo inglés y el pequeño lebrel italiano.",
+      "Su silueta muestra cintura recogida y pecho profundo."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/whippet/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Whippet"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Whippet 2018 6.jpg",
+      "autor": "Canarian",
+      "licencia": "CC BY-SA 4.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/4.0",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Whippet_2018_6.jpg"
+    },
+    "imagenLocal": "breeds/48.webp"
+  },
+  {
+    "id": 49,
+    "nombre": "Galgo Inglés",
+    "origen": "Gran Bretaña",
+    "tamano": "Grande",
+    "temperamento": "Sereno en casa y rápido al perseguir estímulos en movimiento.",
+    "nivelCuidado": "Bajo",
+    "descripcion": "Sereno en casa y rápido al perseguir estímulos en movimiento.",
+    "recomendaciones": "Proporciona paseos y carreras en espacios seguros. Trabaja la llamada sin depender de ella ante presas.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/GraceTheGreyhound.jpg/960px-GraceTheGreyhound.jpg",
+    "pesoKg": "27,2–31,8",
+    "alturaCm": "69–76",
+    "esperanzaVidaAnos": "10–13",
+    "personalidad": "Sereno en casa y rápido al perseguir estímulos en movimiento.",
+    "historia": "El galgo inglés fue seleccionado en Gran Bretaña como lebrel de caza y se usó después en carreras.",
+    "datosCuriosos": [
+      "Se cuenta entre las razas más rápidas en distancias cortas.",
+      "El estándar reconoce ejemplares de muchos colores, pese a la palabra grey en el nombre.",
+      "Su pecho es profundo y la cintura se recoge marcadamente."
+    ],
+    "nivelActividad": "Moderado",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/greyhound/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Greyhound"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "GraceTheGreyhound.jpg",
+      "autor": "Neurodoc",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:GraceTheGreyhound.jpg"
+    },
+    "imagenLocal": "breeds/49.webp"
+  },
+  {
+    "id": 50,
+    "nombre": "Setter Irlandés",
+    "origen": "Irlanda",
+    "tamano": "Grande",
+    "temperamento": "Entusiasta, sociable y motivado por la exploración.",
+    "nivelCuidado": "Medio",
+    "descripcion": "Entusiasta, sociable y motivado por la exploración.",
+    "recomendaciones": "Dale paseos largos, tareas de olfato y cepillado frecuente de los flecos.",
+    "imagenUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Can_Setter_dog_GFDL.jpg/960px-Can_Setter_dog_GFDL.jpg",
+    "pesoKg": "27,2–31,8",
+    "alturaCm": "64–69",
+    "esperanzaVidaAnos": "12–15",
+    "personalidad": "Entusiasta, sociable y motivado por la exploración.",
+    "historia": "Se desarrolló en Irlanda para localizar aves de caza y señalarlas a su guía.",
+    "datosCuriosos": [
+      "El manto habitual es de color caoba o castaño intenso.",
+      "Setter alude a la postura que adoptaba al marcar las aves.",
+      "El setter irlandés rojo y blanco tiene su propio estándar."
+    ],
+    "nivelActividad": "Alto",
+    "notaMedidas": "Medidas aproximadas de perros adultos, según la ficha del AKC.",
+    "fuentes": [
+      {
+        "nombre": "American Kennel Club · ficha y medidas",
+        "url": "https://www.akc.org/dog-breeds/irish-setter/"
+      },
+      {
+        "nombre": "Historia y rasgos · referencias de la raza",
+        "url": "https://en.wikipedia.org/wiki/Irish_Setter"
+      }
+    ],
+    "creditoImagen": {
+      "titulo": "Can Setter dog GFDL.jpg",
+      "autor": "Luis Miguel Bugallo Sánchez ( Lmbuga Commons )( Lmbuga Galipedia ) Publicada por/ Publish by : Luis Miguel Bugallo Sánchez",
+      "licencia": "CC BY-SA 3.0",
+      "urlLicencia": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "urlArchivo": "https://commons.wikimedia.org/wiki/File:Can_Setter_dog_GFDL.jpg"
+    },
+    "imagenLocal": "breeds/50.webp"
+  }
+]
