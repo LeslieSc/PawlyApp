@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 import java.util.UUID
@@ -30,7 +31,9 @@ data class HealthUiState(
     val busy: Boolean = true,
     val error: String? = null,
     val syncPets: List<PawlyPet>? = null,
-    val synced: Boolean = false
+    val synced: Boolean = false,
+    // Imagen privada de la cuenta, independiente de la cartilla y de sus registros veterinarios.
+    val tutorSignature: File? = null
 )
 
 class HomeHealthViewModel internal constructor(
@@ -104,6 +107,13 @@ class HomeHealthViewModel internal constructor(
         val updated = current.copy(documents = current.documents + document)
         saveWithAttachment(updated, document.fileName)
     }
+
+    /** Guarda la firma del tutor sin modificar vacunas, documentos ni firmas veterinarias. */
+    fun saveTutorSignature(strokes: List<List<Offset>>, onSaved: () -> Unit) =
+        change(onSaved, persist = false) { current ->
+            repository.saveTutorSignature(strokes)
+            current
+        }
 
     fun saveVaccine(vaccine: Vaccine, strokes: List<List<Offset>>, onSaved: () -> Unit) {
         change(onSaved, persist = false) { current ->
@@ -211,8 +221,10 @@ class HomeHealthViewModel internal constructor(
         _uiState.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
             try {
-                val data = withContext(Dispatchers.IO) { operation() }
-                _uiState.update { it.copy(data = data, busy = false, error = null) }
+                val (data, tutorSignature) = withContext(Dispatchers.IO) {
+                    operation() to repository.tutorSignatureFile()
+                }
+                _uiState.update { it.copy(data = data, busy = false, error = null, tutorSignature = tutorSignature) }
                 onSaved()
             } catch (error: CancellationException) {
                 throw error

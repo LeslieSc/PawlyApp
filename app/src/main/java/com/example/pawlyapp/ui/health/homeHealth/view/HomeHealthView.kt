@@ -63,6 +63,8 @@ fun HomeHealthView(homeViewModel: HomeHealthViewModel = viewModel()) {
     val state by homeViewModel.uiState.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     var editPet by remember { mutableStateOf(false) }
+    var signTutor by remember { mutableStateOf(false) }
+    var showTutorSignature by remember { mutableStateOf(false) }
     var registerVaccine by remember { mutableStateOf(false) }
     var plannedVaccine by remember { mutableStateOf<Vaccine?>(null) }
     var registerDeworming by remember { mutableStateOf(false) }
@@ -147,6 +149,21 @@ fun HomeHealthView(homeViewModel: HomeHealthViewModel = viewModel()) {
                             enabled = !state.busy,
                             modifier = Modifier.fillMaxWidth()
                         ) { Text("Subir PDF o foto") }
+                    }
+                }
+                item {
+                    // La firma del tutor se abre por separado de las firmas del historial médico.
+                    HealthCard {
+                        SectionTitle("Firma del tutor")
+                        Text("Se guarda de forma privada en este dispositivo.")
+                        state.tutorSignature?.let {
+                            OutlinedButton(onClick = { showTutorSignature = true }) {
+                                Text("Ver firma del tutor")
+                            }
+                        }
+                        OutlinedButton(onClick = { signTutor = true }, enabled = !state.busy) {
+                            Text(if (state.tutorSignature == null) "Registrar firma del tutor" else "Reemplazar firma del tutor")
+                        }
                     }
                 }
                 item {
@@ -267,6 +284,25 @@ fun HomeHealthView(homeViewModel: HomeHealthViewModel = viewModel()) {
                 preview = HealthPreview("Firma manuscrita · $title", homeViewModel.file(fileName))
             }
         )
+    }
+    if (signTutor) {
+        SignatureDialog(
+            initialStrokes = emptyList(),
+            onDismiss = { signTutor = false },
+            title = "Firma del tutor",
+            onSave = { strokes ->
+                // Cierra la captura para que cualquier error de guardado aparezca en Salud.
+                signTutor = false
+                homeViewModel.saveTutorSignature(strokes) {}
+            }
+        )
+    }
+    if (showTutorSignature) {
+        state.tutorSignature?.let {
+            DocumentPreview("Firma del tutor", it, isPdf = false, privateImage = true) {
+                showTutorSignature = false
+            }
+        }
     }
     preview?.let { DocumentPreview(it.title, it.file, it.isPdf) { preview = null } }
 }

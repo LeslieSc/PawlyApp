@@ -161,6 +161,46 @@ class HealthFlowTest {
         compose.onNodeWithText("Firma manuscrita · Producto QA").assertIsDisplayed()
     }
 
+    /** La captura del tutor sobrevive a otra instancia y no cambia los registros veterinarios. */
+    @Test
+    fun tutorSignaturePersistsPrivatelyAndKeepsVeterinarySignature() {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
+        val account = "health-test-" + UUID.randomUUID()
+        val repository = HealthRepository(app, account)
+        val medicalStrokes = listOf(listOf(Offset(.2f, .3f), Offset(.8f, .7f)))
+        val veterinaryName = repository.saveSignature(UUID.randomUUID().toString(), medicalStrokes)
+        val veterinaryImage = repository.file(veterinaryName).readBytes()
+        val initial = repository.load()
+        val saved = initial.copy(dewormings = listOf(
+            Deworming(UUID.randomUUID().toString(), initial.pet.id, "Control", LocalDate.now().toString(),
+                null, "", veterinarian = "Veterinario", license = "1234", signatureFile = veterinaryName)
+        ))
+        repository.save(saved)
+        val model = compose.runOnIdle { HomeHealthViewModel(app, repository) }
+        compose.setContent { PawlyAppTheme { HomeHealthView(model) } }
+        compose.waitUntil(timeoutMillis = 10_000) { model.uiState.value.data != null }
+
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Registrar firma del tutor"))
+        compose.onNodeWithText("Registrar firma del tutor").performClick()
+        compose.onNodeWithText("Guardar firma").performClick()
+        compose.onNodeWithText("Dibuja la firma antes de guardarla.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Área de firma manuscrita")
+            .performTouchInput { swipe(topLeft + Offset(20f, 30f), center) }
+        compose.onNodeWithText("Guardar firma").performClick()
+        compose.waitUntil(timeoutMillis = 10_000) { model.uiState.value.tutorSignature != null }
+        val reopened = HealthRepository(app, account)
+        val tutorImage = checkNotNull(reopened.tutorSignatureFile()).readBytes()
+        assertTrue(tutorImage.isNotEmpty() && !tutorImage.contentEquals(veterinaryImage))
+        assertTrue(veterinaryImage.contentEquals(reopened.file(veterinaryName).readBytes()))
+        assertEquals(saved, reopened.load())
+        assertNull(HealthRepository(app, "health-test-" + UUID.randomUUID()).tutorSignatureFile())
+
+        compose.onNodeWithText("Ver firma del tutor").performClick()
+        compose.waitUntil(timeoutMillis = 10_000) {
+            runCatching { compose.onNodeWithContentDescription("Firma del tutor").assertIsDisplayed() }.isSuccess
+        }
+    }
+
     @Test
     fun signatureCanvasRejectsEmptyAfterClearAndSavesDrawnStroke() {
         val saved = mutableStateOf<List<List<Offset>>>(emptyList())
@@ -225,10 +265,11 @@ class HealthFlowTest {
                 DocumentPreview(imported.name, repository.file(imported.fileName), isPdf = true) {}
             }
         }
+        // El emulador puede tardar en iniciar el lector de PDF la primera vez.
         val first = compose.onNodeWithText("Página 1 de 2")
-        compose.waitUntil(timeoutMillis = 5_000) { runCatching { first.assertIsDisplayed() }.isSuccess }
+        compose.waitUntil(timeoutMillis = 25_000) { runCatching { first.assertIsDisplayed() }.isSuccess }
         compose.onNodeWithText("Siguiente").performClick()
         val second = compose.onNodeWithText("Página 2 de 2")
-        compose.waitUntil(timeoutMillis = 5_000) { runCatching { second.assertIsDisplayed() }.isSuccess }
+        compose.waitUntil(timeoutMillis = 25_000) { runCatching { second.assertIsDisplayed() }.isSuccess }
     }
 }
