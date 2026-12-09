@@ -14,7 +14,8 @@ data class Walk(
     val durationText: String,
     val distanceKm: Double,
     val image: String,
-    val petId: String? = null
+    val petId: String? = null,
+    val trackingId: String? = null
 )
 
 data class Tip(

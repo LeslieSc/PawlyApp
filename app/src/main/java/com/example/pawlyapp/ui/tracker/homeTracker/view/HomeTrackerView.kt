@@ -72,6 +72,7 @@ fun HomeTrackerView(
     // ========================================
 
     val uiState by homeViewModel.uiState.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(homeViewModel) { homeViewModel.refreshPets() }
     val context = LocalContext.current
 
     // ========================================
@@ -310,6 +311,21 @@ fun HomeTrackerView(
             )
 
             TextButton(onClick = onOpenReminders) { Text("Recordatorios de paseo") }
+            if (!uiState.isTracking && uiState.pets.isNotEmpty()) {
+                var showPets by remember { mutableStateOf(false) }
+                TextButton(onClick = { showPets = true }) {
+                    Text(uiState.selectedPet?.nombre ?: "Elegir mascota para el paseo")
+                }
+                if (uiState.selectedPet == null) Text("Sin mascota, el paseo se guarda en este teléfono.")
+                androidx.compose.material3.DropdownMenu(expanded = showPets, onDismissRequest = { showPets = false }) {
+                    uiState.pets.forEach { pet ->
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(pet.nombre) },
+                            onClick = { homeViewModel.selectPet(pet); showPets = false }
+                        )
+                    }
+                }
+            }
 
             Spacer(
                 modifier = Modifier.height(6.dp)

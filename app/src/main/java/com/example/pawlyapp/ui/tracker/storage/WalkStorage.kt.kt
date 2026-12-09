@@ -16,6 +16,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
@@ -69,7 +70,7 @@ object WalkStorage {
         context: Context,
         session: WalkSessionState
     ) {
-        persistWalk(context, session)
+        persistWalk(context, session, account = if (session.trackingId == null) WalkReminderRepository.account(context) else session.account)
     }
 
     @Synchronized
@@ -87,6 +88,9 @@ object WalkStorage {
         // Solo guardar paseos terminados
         if (!session.isFinished) return false
         val previousWalks = readJsonArray(context)
+        if (session.trackingId != null && (0 until previousWalks.length()).any {
+                previousWalks.optJSONObject(it)?.optString("trackingId") == session.trackingId
+            }) return true
         if (occurrence != null && (0 until previousWalks.length()).any {
                 previousWalks.optJSONObject(it)?.optString("reminderOccurrence") == occurrence
             }) return true
@@ -140,13 +144,14 @@ object WalkStorage {
                 UUID.randomUUID().hashCode() and Int.MAX_VALUE
             )
 
-            // Nombre temporal de la mascota
-            put("petName", pet?.name ?: "Mi mascota")
-            if (occurrence != null) {
-                put("petId", pet?.id)
-                put("reminderOccurrence", occurrence)
-                put("reminderAccount", account)
+            put("petName", pet?.name ?: session.petName ?: "Mi mascota")
+            put("petId", pet?.id ?: session.petId)
+            put("account", account)
+            put("trackingId", session.trackingId)
+            if (session.trackingId != null && session.petId != null && account != null) {
+                put("syncDate", LocalDate.now().toString())
             }
+            if (occurrence != null) put("reminderOccurrence", occurrence)
 
             // Fecha
             put("date", dateText)
@@ -196,7 +201,7 @@ object WalkStorage {
                 WALKS_KEY,
                 updatedWalks.toString()
             )
-        if (occurrence == null) editor.apply() else if (!editor.commit()) return false
+        if (!editor.commit()) return false
 
         // Avisar a Home que hay cambios
         _updates.value = _updates.value + 1
@@ -221,7 +226,7 @@ object WalkStorage {
             val json = savedWalks.optJSONObject(i)
                 ?: continue
 
-            if (json.has("reminderAccount") && json.optString("reminderAccount") != account) continue
+            if (!belongsTo(json, account)) continue
             val walk = Walk(
 
                 id = json.optInt("id"),
@@ -249,13 +254,47 @@ object WalkStorage {
 
                 image = json.optString("image"),
                 // Los recordatorios ya guardan este ID. Los paseos sin vínculo se leen igual.
-                petId = json.optString("petId").takeIf { !json.isNull("petId") && it.isNotBlank() }
+                petId = json.optionalText("petId"),
+                trackingId = json.optionalText("trackingId")
             )
 
             result.add(walk)
         }
 
         return result
+    }
+
+    private fun JSONObject.optionalText(key: String): String? =
+        optString(key).takeIf { !isNull(key) && it.isNotBlank() }
+
+    // Las rutas y el historial deben aplicar el mismo límite de cuenta.
+    private fun belongsTo(walk: JSONObject, account: String?): Boolean =
+        (walk.optionalText("account") ?: walk.optionalText("reminderAccount")) == account
+
+    internal data class PendingWalk(val id: String, val petId: String, val date: String,
+        val steps: Int, val distance: Double, val minutes: Int)
+
+    internal fun pending(context: Context, account: String): List<PendingWalk> {
+        val walks = readJsonArray(context)
+        return (0 until walks.length()).mapNotNull { index ->
+            val row = walks.optJSONObject(index) ?: return@mapNotNull null
+            if (!belongsTo(row, account) || row.optBoolean("synced")) return@mapNotNull null
+            PendingWalk(
+                row.optionalText("trackingId") ?: return@mapNotNull null,
+                row.optionalText("petId") ?: return@mapNotNull null,
+                row.optionalText("syncDate") ?: return@mapNotNull null,
+                row.optInt("steps"), row.optDouble("distanceKm", 0.0), row.optInt("durationMin")
+            )
+        }
+    }
+
+    @Synchronized
+    internal fun markSynced(context: Context, id: String) {
+        val walks = readJsonArray(context)
+        val walk = (0 until walks.length()).mapNotNull(walks::optJSONObject)
+            .firstOrNull { it.optString("trackingId") == id } ?: return
+        walk.put("synced", true)
+        check(getPreferences(context).edit().putString(WALKS_KEY, walks.toString()).commit())
     }
 
     // ====================================
@@ -268,6 +307,7 @@ object WalkStorage {
     ): List<WalkPoint> {
 
         val walksArray = readJsonArray(context)
+        val account = WalkReminderRepository.account(context)
 
         for (i in 0 until walksArray.length()) {
 
@@ -276,7 +316,7 @@ object WalkStorage {
                     ?: continue
 
             // Buscar el paseo por su ID
-            if (walkJson.optInt("id") != walkId) {
+            if (walkJson.optInt("id") != walkId || !belongsTo(walkJson, account)) {
                 continue
             }
 
