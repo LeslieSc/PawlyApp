@@ -2,6 +2,7 @@ package com.example.pawlyapp.ui.breeds.viewmodel
 
 import com.example.pawlyapp.ui.breeds.model.RazaPerro
 import com.example.pawlyapp.ui.breeds.network.GistService
+import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -11,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -207,5 +209,45 @@ class BreedsViewModelTest {
             assertEquals(1, results.size)
             assertEquals("Pastor Alemán", results.first().nombre)
         }
+    }
+
+    @Test
+    fun searchingAcrossFields_combinesSizeAndCareFilters() = runTest {
+        val viewModel = BreedsViewModel(gistService = FakeGistService(fakeBreedsList))
+        viewModel.onSearchQueryChanged("  protector   aleman ")
+        viewModel.onSizeFilterChanged("Grande")
+        viewModel.onCareLevelFilterChanged("Alto")
+        advanceUntilIdle()
+        assertEquals(listOf("Pastor Alemán"), viewModel.breeds.value.map { it.nombre })
+
+        viewModel.onCareLevelFilterChanged("Bajo")
+        advanceUntilIdle()
+        assertTrue(viewModel.breeds.value.isEmpty())
+    }
+
+    @Test
+    fun existingJsonOmitsOptionalFieldsAndExpandedCatalogLoadsAllBreeds() = runTest {
+        val gson = Gson()
+        val legacy = gson.fromJson(
+            """{"id":1,"nombre":"Akita Inu","origen":"Japón","tamano":"Grande",
+                "temperamento":"Leal","nivelCuidado":"Alto","descripcion":"Ficha actual",
+                "recomendaciones":"Paseos","imagenUrl":"https://example.com/akita.jpg"}""",
+            RazaPerro::class.java
+        )
+        assertEquals("Akita Inu", legacy.nombre)
+        assertNull(legacy.pesoKg)
+        assertNull(legacy.historia)
+        assertNull(legacy.datosCuriosos)
+
+        val expanded = List(50) { index ->
+            legacy.copy(id = index + 1, pesoKg = "30–45", datosCuriosos = listOf("Dato de prueba"))
+        }
+        val parsed = gson.fromJson(gson.toJson(expanded), Array<RazaPerro>::class.java).toList()
+        val viewModel = BreedsViewModel(gistService = FakeGistService(parsed))
+        advanceUntilIdle()
+
+        assertEquals(50, viewModel.breeds.value.size)
+        assertEquals("30–45", viewModel.breeds.value.last().pesoKg)
+        assertEquals(listOf("Dato de prueba"), viewModel.breeds.value.last().datosCuriosos)
     }
 }
