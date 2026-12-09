@@ -131,7 +131,16 @@ class HomeDashboardTest {
             waitForText("Hola, Persona QA")
             waitForText("${formatHomeNumber(before.totalSteps)} pasos")
 
-            WalkStorage.saveWalk(app, WalkSessionState(isFinished = true, elapsedSeconds = 19, steps = 317))
+            val finished = WalkSessionState(
+                isFinished = true,
+                elapsedSeconds = 19,
+                steps = 317,
+                trackingId = java.util.UUID.randomUUID().toString(),
+                account = com.example.pawlyapp.ui.tracker.reminders.WalkReminderRepository.account(app),
+                route = listOf(com.example.pawlyapp.ui.tracker.homeTracker.model.WalkPoint(28.6, -106.0))
+            )
+            WalkStorage.saveWalk(app, finished)
+            WalkStorage.saveWalk(app, finished)
             waitForText("${formatHomeNumber(before.totalSteps + 317)} pasos")
             compose.onNodeWithText(formatHomeNumber(before.walkCount.toLong() + 1)).assertIsDisplayed()
             val day = now.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es-MX"))
@@ -146,6 +155,10 @@ class HomeDashboardTest {
             compose.onNodeWithText("Inicio").performClick()
             waitForText("${formatHomeNumber(before.totalSteps + 317)} pasos")
             assertEquals(walks, WalkStorage.getSavedWalks(app))
+            assertTrue(WalkStorage.getSavedRoute(app, walks.first().id).isNotEmpty())
+            session.saveSession("otro-acceso-qa", "otra-renovacion-qa", UserDto(8, "Otra persona QA", "otra@example.test"))
+            assertTrue(WalkStorage.getSavedWalks(app).none { it.id == walks.first().id })
+            assertTrue(WalkStorage.getSavedRoute(app, walks.first().id).isEmpty())
         } finally {
             session.clearSession()
         }

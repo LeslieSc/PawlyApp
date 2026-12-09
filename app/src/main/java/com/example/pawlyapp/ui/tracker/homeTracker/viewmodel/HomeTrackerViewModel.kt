@@ -13,8 +13,14 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.example.pawlyapp.ui.tracker.homeTracker.model.HomeTrackerModel
+import com.example.pawlyapp.ui.auth.data.SessionPreferences
+import com.example.pawlyapp.ui.auth.network.PawlyPet
+import com.example.pawlyapp.ui.auth.network.ownedPawlyPets
+import com.example.pawlyapp.ui.tracker.reminders.WalkReminderRepository
+import kotlinx.coroutines.CancellationException
 import com.example.pawlyapp.ui.tracker.homeTracker.model.TrackerMapType
 import com.example.pawlyapp.ui.tracker.service.WalkSessionStore
+import com.example.pawlyapp.ui.tracker.service.WalkSessionState
 import com.example.pawlyapp.ui.tracker.service.WalkTrackingService
 
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +37,9 @@ class HomeTrackerViewModel(
     // ====================================
     // ESTADO DE LA PANTALLA
     // ====================================
+
+    private val preferences = SessionPreferences(application)
+    private var petOwnerId: String? = null
 
     private val _uiState = MutableStateFlow(
         HomeTrackerModel()
@@ -61,7 +70,9 @@ class HomeTrackerViewModel(
 
         viewModelScope.launch {
 
-            WalkSessionStore.state.collect { session ->
+            WalkSessionStore.state.collect { stored ->
+                val session = stored.takeIf { it.account == WalkReminderRepository.account(getApplication()) }
+                    ?: WalkSessionState()
 
                 _uiState.update { current ->
 
@@ -88,15 +99,41 @@ class HomeTrackerViewModel(
     // INICIAR PASEO
     // ====================================
 
+    fun refreshPets() {
+        viewModelScope.launch {
+            val session = preferences.pawlySession()
+            if (petOwnerId != session?.usuario?.id) {
+                petOwnerId = session?.usuario?.id
+                _uiState.update { it.copy(pets = emptyList(), selectedPet = null) }
+            }
+            if (session == null) return@launch
+            try {
+                val pets = ownedPawlyPets(session)
+                if (preferences.pawlySession()?.usuario?.id != session.usuario.id) return@launch
+                _uiState.update { state ->
+                    state.copy(pets = pets, selectedPet = state.selectedPet?.takeIf { it in pets } ?: pets.singleOrNull())
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                // Tracker puede guardar un paseo local cuando el catálogo de mascotas no responde.
+            }
+        }
+    }
+
+    fun selectPet(pet: PawlyPet) = _uiState.update { state ->
+        if (state.isTracking || pet !in state.pets) state else state.copy(selectedPet = pet)
+    }
+
     fun startTracking() {
 
         if (WalkSessionStore.state.value.isTracking) {
             return
         }
 
+        val selected = _uiState.value.selectedPet.takeIf { petOwnerId == preferences.pawlySession()?.usuario?.id }
         WalkTrackingService.send(
-            getApplication<Application>(),
-            WalkTrackingService.ACTION_START
+            getApplication<Application>(), WalkTrackingService.ACTION_START, selected?.id, selected?.nombre
         )
     }
 

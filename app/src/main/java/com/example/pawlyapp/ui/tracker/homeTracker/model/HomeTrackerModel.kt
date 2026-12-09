@@ -1,6 +1,8 @@
 
 package com.example.pawlyapp.ui.tracker.homeTracker.model
 
+import com.example.pawlyapp.ui.auth.network.PawlyPet
+
 enum class TrackerMapType {
     STANDARD,
     SATELLITE,
@@ -16,6 +18,8 @@ data class WalkPoint(
 )
 
 data class HomeTrackerModel(
+    val pets: List<PawlyPet> = emptyList(),
+    val selectedPet: PawlyPet? = null,
     val isTracking: Boolean = false,
     val isPaused: Boolean = false,
     val isFinished: Boolean = false,
