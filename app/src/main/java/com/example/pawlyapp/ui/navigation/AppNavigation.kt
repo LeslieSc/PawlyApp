@@ -58,6 +58,8 @@ import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.
 import com.example.pawlyapp.ui.tracker.homeTracker.view.HomeTrackerView
 import com.example.pawlyapp.ui.tracker.reminders.WalkRemindersView
 
+import com.example.pawlyapp.ui.auth.view.RegisterScreenView
+
 // ========================================
 // RUTA DE API
 // ========================================
@@ -194,9 +196,31 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
                             inclusive = true
                         }
                     }
+                },
+                onRegisterClick = {
+                    rootNavController.navigate("register"){
+                        launchSingleTop =true
+                    }
                 }
             )
         }
+
+        // ====================================
+        // REGISTRO
+        // ====================================
+        composable("register"){
+            RegisterScreenView(
+                onBackToLogin ={
+                    rootNavController.popBackStack()
+                },
+                onRegisterSuccess = {
+
+                    rootNavController.popBackStack()
+                }
+            )
+        }
+
+
 
         // ====================================
         // PANTALLAS CON BARRA INFERIOR

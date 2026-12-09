@@ -73,6 +73,7 @@ import javax.crypto.Cipher
 @Composable
 fun LoginScreenView(
     onLoginSuccess: () -> Unit,
+    onRegisterClick: ()-> Unit,
     viewModel: LoginViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -430,8 +431,10 @@ fun LoginScreenView(
                             color = primaryBrown,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clickable {
-                                // TODO: Navegar al registro
+                            modifier = Modifier.clickable (
+                                enabled = !uiState.isLoading)
+                            {
+                                onRegisterClick()
                             }
                         )
                     }
