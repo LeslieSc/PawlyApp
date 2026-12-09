@@ -1,6 +1,6 @@
 package com.example.pawlyapp.ui.home.model
 
-import com.example.pawlyapp.ui.dogids.homeDogids.model.DogIdPet
+import com.example.pawlyapp.ui.auth.network.PawlyPet
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -39,8 +39,8 @@ data class PetsHomeResponse(
  */
 internal data class PetsHomeUiState(
     val ownerName: String? = null,
-    val pets: List<DogIdPet> = emptyList(),
-    val headerPet: DogIdPet? = null,
+    val pets: List<PawlyPet> = emptyList(),
+    val headerPet: PawlyPet? = null,
     // Indica si se está ejecutando la acción de actualización manual mediante Pull-to-Refresh.
     val isRefreshing: Boolean = false,
     // Mensaje de error para el Pull-to-Refresh (se muestra mediante Snackbar sin borrar los datos previos).

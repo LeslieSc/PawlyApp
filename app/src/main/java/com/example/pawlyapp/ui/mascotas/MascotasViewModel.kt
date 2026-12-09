@@ -5,7 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pawlyapp.ui.auth.data.SessionPreferences
 import com.example.pawlyapp.ui.auth.network.PawlyGraphQl
+import com.example.pawlyapp.ui.auth.network.PawlyGraphQlError
 import com.example.pawlyapp.ui.auth.network.PawlyPet
+import com.example.pawlyapp.ui.auth.network.PawlySession
 import com.example.pawlyapp.ui.auth.network.ownedPawlyPets
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -20,6 +22,9 @@ data class MascotasState(
     val mascotas: List<PawlyPet> = emptyList(),
     val razas: List<RazaPawly> = emptyList(),
     val loading: Boolean = true,
+    val listError: String? = null,
+    val breedsLoading: Boolean = true,
+    val breedsError: String? = null,
     val guardando: Boolean = false,
     val registrado: Int = 0,
     val error: String? = null
@@ -34,37 +39,99 @@ data class DatosMascota(
     val tamano: String = ""
 )
 
-class MascotasViewModel(application: Application) : AndroidViewModel(application) {
-    private val preferences = SessionPreferences(application)
+class MascotasViewModel internal constructor(
+    application: Application,
+    private val sessionNow: () -> PawlySession?,
+    private val readPets: suspend (PawlySession) -> List<PawlyPet>,
+    private val readBreeds: suspend () -> List<RazaPawly>
+) : AndroidViewModel(application) {
+    constructor(application: Application) : this(
+        application,
+        SessionPreferences(application)::pawlySession,
+        ::ownedPawlyPets,
+        {
+            PawlyGraphQl.request(
+                "query RazasAndroid { listarRazas { id nombre } }",
+                "listarRazas", Array<RazaPawly>::class.java
+            ).toList()
+        }
+    )
+
     private val mutableState = MutableStateFlow(MascotasState())
     val state = mutableState.asStateFlow()
+    private var ownerId: String? = null
+    private var loadingPets = false
+    private var loadingBreeds = false
 
-    init { cargar() }
-
+    /** Consulta solo el padrón del JWT. El catálogo se carga aparte para el formulario. */
     fun cargar() {
+        if (loadingPets) return
+        val session = sessionNow()
+        if (ownerId != session?.usuario?.id || session == null) {
+            ownerId = session?.usuario?.id
+            mutableState.update { it.copy(mascotas = emptyList(), registrado = 0, error = null) }
+        }
+        if (session == null) {
+            mutableState.update { it.copy(loading = false, listError = "Inicia sesión con Cuenta Pawly.") }
+            return
+        }
+        loadingPets = true
+        mutableState.update { it.copy(loading = true, listError = null) }
         viewModelScope.launch {
-            mutableState.update { it.copy(loading = true, error = null) }
             try {
-                val session = requireNotNull(preferences.pawlySession())
-                val mascotas = ownedPawlyPets(session)
-                val razas = PawlyGraphQl.request(
-                    "query RazasAndroid { listarRazas { id nombre } }",
-                    "listarRazas", Array<RazaPawly>::class.java, session.token
-                )
-                mutableState.update { it.copy(mascotas = mascotas, razas = razas.sortedBy(RazaPawly::nombre)) }
+                val mascotas = readPets(session).distinctBy(PawlyPet::id)
+                // Una respuesta tardía no puede repoblar la lista de otra sesión.
+                if (sessionNow()?.token == session.token) {
+                    mutableState.update { it.copy(mascotas = mascotas) }
+                } else clearSessionList()
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
-                mutableState.update { it.copy(error = "No se pudieron cargar las mascotas o razas. Verifica tu sesión y conexión.") }
+            } catch (error: Exception) {
+                if (sessionNow()?.token != session.token || (error as? PawlyGraphQlError)?.code == "UNAUTHENTICATED") {
+                    clearSessionList()
+                } else {
+                    val message = if ((error as? PawlyGraphQlError)?.code == "FORBIDDEN") {
+                        "Tu cuenta aún no tiene permiso para consultar mascotas."
+                    } else "No se pudo actualizar la lista. Revisa tu conexión y vuelve a intentarlo."
+                    mutableState.update { it.copy(listError = message) }
+                }
             } finally {
+                loadingPets = false
                 mutableState.update { it.copy(loading = false) }
             }
         }
     }
 
+    /** El catálogo público puede fallar sin impedir consultar o actualizar mascotas. */
+    fun cargarRazas() {
+        if (loadingBreeds) return
+        loadingBreeds = true
+        mutableState.update { it.copy(breedsLoading = true, breedsError = null) }
+        viewModelScope.launch {
+            try {
+                val razas = readBreeds().sortedBy(RazaPawly::nombre)
+                mutableState.update { it.copy(razas = razas) }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                mutableState.update { it.copy(breedsError = "No se pudieron cargar las razas para el registro.") }
+            } finally {
+                loadingBreeds = false
+                mutableState.update { it.copy(breedsLoading = false) }
+            }
+        }
+    }
+
+    private fun clearSessionList() {
+        ownerId = null
+        mutableState.update {
+            it.copy(mascotas = emptyList(), registrado = 0, listError = "Vuelve a iniciar sesión con Cuenta Pawly.")
+        }
+    }
+
     fun registrar(datos: DatosMascota) {
         if (state.value.guardando) return
-        val session = preferences.pawlySession()
+        val session = sessionNow()
         val nombre = datos.nombre.trim()
         val peso = datos.peso.trim().replace(',', '.').toDoubleOrNull()
         val fecha = runCatching { LocalDate.parse(datos.nacimiento.trim()) }.getOrNull()
@@ -96,7 +163,15 @@ class MascotasViewModel(application: Application) : AndroidViewModel(application
                         "peso" to peso, "tamano" to datos.tamano
                     ))
                 )
-                mutableState.update { it.copy(mascotas = it.mascotas + creada, registrado = it.registrado + 1) }
+                if (sessionNow()?.token != session.token) {
+                    clearSessionList()
+                    return@launch
+                }
+                // Muestra la confirmación del servidor y vuelve a consultar el padrón completo.
+                mutableState.update {
+                    it.copy(mascotas = (it.mascotas.filterNot { pet -> pet.id == creada.id } + creada), registrado = it.registrado + 1)
+                }
+                cargar()
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {

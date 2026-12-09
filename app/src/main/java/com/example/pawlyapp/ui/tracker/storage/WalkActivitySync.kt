@@ -3,7 +3,7 @@ package com.example.pawlyapp.ui.tracker.storage
 import android.content.Context
 import com.example.pawlyapp.ui.auth.data.SessionPreferences
 import com.example.pawlyapp.ui.auth.network.PawlyGraphQl
-import com.example.pawlyapp.ui.dogids.homeDogids.model.DogIdPet
+import com.example.pawlyapp.ui.auth.network.PawlyPet
 import com.example.pawlyapp.ui.home.model.Walk
 import java.time.Instant
 import java.time.ZoneOffset
@@ -51,7 +51,7 @@ internal object WalkActivitySync {
     )
 
     // El servidor comparte las métricas. El recorrido GPS sigue en el teléfono que lo registró.
-    suspend fun download(session: PawlySession, pets: List<DogIdPet>): List<Walk> = pets.flatMap { pet ->
+    suspend fun download(session: PawlySession, pets: List<PawlyPet>): List<Walk> = pets.flatMap { pet ->
         val history = PawlyGraphQl.request(
             "query ActividadAndroid(\$id:ID!) { listarActividadPorPerro(perroId:\$id) { id registroOrigen fecha pasos distancia tiempoActividad } }",
             "listarActividadPorPerro", Array<Activity>::class.java, session.token,
