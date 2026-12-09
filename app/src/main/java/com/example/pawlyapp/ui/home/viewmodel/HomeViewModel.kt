@@ -10,10 +10,13 @@ import com.example.pawlyapp.ui.dogids.homeDogids.model.DogIdPet
 import com.example.pawlyapp.ui.health.homeHealth.data.HealthRepository
 import com.example.pawlyapp.ui.home.model.DailyCareTip
 import com.example.pawlyapp.ui.home.model.PetsHomeUiState
+import com.example.pawlyapp.ui.home.model.Walk
+import com.example.pawlyapp.ui.tracker.reminders.WalkReminderRepository
 import com.example.pawlyapp.ui.home.model.dailyCareTip
 import com.example.pawlyapp.ui.home.model.orderedWalks
 import com.example.pawlyapp.ui.home.model.weeklyActivity
 import com.example.pawlyapp.ui.tracker.storage.WalkStorage
+import com.example.pawlyapp.ui.tracker.storage.WalkActivitySync
 import com.google.gson.Gson
 import java.time.Duration
 import java.time.ZoneId
@@ -54,6 +57,7 @@ internal class PetsHomeViewModel(application: Application) : AndroidViewModel(ap
     private var profileJob: Job? = null
     private var account: String? = null
     private var preferredPetId: String? = null
+    private var remoteWalks = emptyList<Walk>()
     private var date = ZonedDateTime.now().toLocalDate()
     private var zone = ZoneId.systemDefault()
 
@@ -106,6 +110,7 @@ internal class PetsHomeViewModel(application: Application) : AndroidViewModel(ap
 
     /** Lee el historial original y reemplaza la lista anterior para evitar duplicados al actualizar. */
     private suspend fun refreshSavedWalks() {
+        val readingAccount = WalkReminderRepository.account(appContext)
         val saved = try {
             withContext(Dispatchers.IO) { WalkStorage.getSavedWalks(appContext) }
         } catch (error: CancellationException) {
@@ -115,13 +120,20 @@ internal class PetsHomeViewModel(application: Application) : AndroidViewModel(ap
             _uiState.update { it.copy(refreshError = "No pudimos leer tus paseos. Intenta actualizar.") }
             return
         }
-        val walks = orderedWalks(saved, zone)
+        if (readingAccount != WalkReminderRepository.account(appContext)) return
+        val localIds = saved.mapNotNull(Walk::trackingId).toSet()
+        val remote = remoteWalks.takeIf { account == preferences.pawlySession()?.usuario?.id }.orEmpty()
+        val walks = orderedWalks(saved + remote.filterNot { it.trackingId in localIds }, zone)
         _uiState.update { current ->
             current.copy(
                 walks = walks,
                 activity = weeklyActivity(walks, date, zone),
                 headerPet = headerPet(current.pets, walks.mapNotNull { it.petId })
             )
+        }
+        // Enviar la actividad tras mostrar el historial evita bloquear Inicio cuando no hay red.
+        preferences.pawlySession()?.let { session ->
+            withContext(Dispatchers.IO) { WalkActivitySync.upload(appContext, session) }
         }
     }
 
@@ -140,16 +152,22 @@ internal class PetsHomeViewModel(application: Application) : AndroidViewModel(ap
             val currentAccount = session?.usuario?.id
             val changedAccount = account != currentAccount
             account = currentAccount
-            if (changedAccount) preferredPetId = null
+            if (changedAccount) {
+                preferredPetId = null
+                remoteWalks = emptyList()
+            }
             _uiState.update { current ->
                 current.copy(
                     ownerName = name,
                     pets = if (changedAccount) emptyList() else current.pets,
                     headerPet = if (changedAccount) null else current.headerPet,
+                    walks = if (changedAccount) emptyList() else current.walks,
+                    activity = if (changedAccount) weeklyActivity(emptyList(), date, zone) else current.activity,
                     isRefreshing = manual && session != null,
                     refreshError = null
                 )
             }
+            if (changedAccount) reloadWalks.update { it + 1 }
             if (session == null) return@launch
 
             try {
@@ -163,6 +181,17 @@ internal class PetsHomeViewModel(application: Application) : AndroidViewModel(ap
                 if (preferences.pawlySession()?.usuario?.id != currentAccount) return@launch
                 _uiState.update { current ->
                     current.copy(pets = pets, headerPet = headerPet(pets, current.walks.mapNotNull { it.petId }))
+                }
+                try {
+                    val history = WalkActivitySync.download(session, pets)
+                    if (preferences.pawlySession()?.usuario?.id == currentAccount) {
+                        remoteWalks = history
+                        reloadWalks.update { it + 1 }
+                    }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    // Si falla el historial remoto, el historial local sigue disponible.
                 }
             } catch (error: CancellationException) {
                 throw error

@@ -41,12 +41,14 @@ import com.example.pawlyapp.ui.dogids.alertas.AlertasExtraviosView
 import com.example.pawlyapp.ui.dogids.alertas.AlertasExtravios
 import com.example.pawlyapp.ui.dogids.alertas.AlertasExtraviosJob
 import com.example.pawlyapp.ui.mascotas.MascotasView
+
 import com.example.pawlyapp.ui.auth.view.LoginScreenView
 import com.example.pawlyapp.ui.auth.viewmodel.LogoutViewModel
+import com.example.pawlyapp.ui.auth.view.RegisterScreenView
+import com.example.pawlyapp.ui.auth.view.ForgotPasswordScreenView
 
 import com.example.pawlyapp.ui.health.homeHealth.view.HomeHealthView
 import com.example.pawlyapp.ui.home.view.PetsHomeView
-
 
 import com.example.pawlyapp.ui.breeds.homeBreeds.view.HomeBreedsView
 import com.example.pawlyapp.ui.breeds.view.BreedsView
@@ -58,7 +60,6 @@ import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.
 import com.example.pawlyapp.ui.tracker.homeTracker.view.HomeTrackerView
 import com.example.pawlyapp.ui.tracker.reminders.WalkRemindersView
 
-import com.example.pawlyapp.ui.auth.view.RegisterScreenView
 import com.example.pawlyapp.ui.legal.view.LegalDocumentView
 import com.example.pawlyapp.ui.legal.viewmodel.LegalDocumentViewModel
 
@@ -69,9 +70,11 @@ import com.example.pawlyapp.ui.legal.viewmodel.LegalDocumentViewModel
 private const val FIRST_API_REQUEST_ROUTE =
     "first_api_request"
 
+
 // ========================================
 // RUTAS PRINCIPALES
 // ========================================
+
 private const val BREEDS_ROUTE = "breeds"
 
 sealed class AppRoute(
@@ -111,6 +114,7 @@ sealed class AppRoute(
     )
 }
 
+
 // ========================================
 // PESTAÑAS INFERIORES
 // ========================================
@@ -123,12 +127,16 @@ private val TABS = listOf(
     AppRoute.PersonalInfo
 )
 
+
 // ========================================
 // NAVEGACION PRINCIPAL
 // ========================================
 
 @Composable
-fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}) {
+fun AppNavigation(
+    abrirAlertas: Boolean = false,
+    alAbrirAlertas: () -> Unit = {}
+) {
 
     val rootNavController = rememberNavController()
 
@@ -183,6 +191,7 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
             )
         }
 
+
         // ====================================
         // LOGIN
         // ====================================
@@ -190,6 +199,9 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
         composable("login") {
 
             LoginScreenView(
+
+                // Navega a la pantalla principal
+                // después de iniciar sesión correctamente.
                 onLoginSuccess = {
 
                     rootNavController.navigate("tabs") {
@@ -199,22 +211,45 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
                         }
                     }
                 },
+
+                // Abre la pantalla de registro
                 onRegisterClick = {
-                    rootNavController.navigate("register"){
-                        launchSingleTop =true
+
+                    rootNavController.navigate("register") {
+
+                        launchSingleTop = true
+                    }
+                },
+
+                // Abre la pantalla de recuperación
+                // cuando el usuario olvidó su contraseña.
+                onForgotPasswordClick = {
+
+                    rootNavController.navigate("forgot_password") {
+
+                        launchSingleTop = true
                     }
                 }
             )
         }
 
+
         // ====================================
         // REGISTRO
         // ====================================
-        composable("register"){
+
+        composable("register") {
+
             RegisterScreenView(
-                onBackToLogin ={
+
+                // Regresa al inicio de sesión
+                onBackToLogin = {
+
                     rootNavController.popBackStack()
                 },
+
+                // Regresa al login después de completar
+                // correctamente el registro.
                 onRegisterSuccess = {
 
                     rootNavController.popBackStack()
@@ -238,6 +273,24 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
         }
 
 
+        // ====================================
+        // RECUPERACIÓN DE CONTRASEÑA
+        // ====================================
+
+        composable("forgot_password") {
+
+            ForgotPasswordScreenView(
+
+                // Regresa al inicio de sesión cuando
+                // el usuario cancela o completa
+                // la recuperación de contraseña.
+                onBackToLogin = {
+
+                    rootNavController.popBackStack()
+                }
+            )
+        }
+
 
         // ====================================
         // PANTALLAS CON BARRA INFERIOR
@@ -251,6 +304,7 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
             TabsScaffold(
                 abrirAlertas = abrirAlertas,
                 alAbrirAlertas = alAbrirAlertas,
+
                 onLogout = {
 
                     logoutViewModel.logout {
@@ -268,6 +322,7 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
     }
 }
 
+
 // ========================================
 // BARRA INFERIOR Y NAVEGACION DE TABS
 // ========================================
@@ -282,18 +337,43 @@ private fun TabsScaffold(
     val navController = rememberNavController()
 
     val context = LocalContext.current
-    val cuentaPawly = remember { SessionPreferences(context).pawlySession() != null }
+
+    val cuentaPawly = remember {
+        SessionPreferences(context).pawlySession() != null
+    }
+
     LaunchedEffect(cuentaPawly) {
+
         val preferences = SessionPreferences(context)
-        val session = preferences.pawlySession() ?: return@LaunchedEffect
-        val habilitadas = runCatching { AlertasExtravios.cargar(session).habilitadas }.getOrDefault(false)
-        if (habilitadas && preferences.pawlySession()?.token == session.token) {
+
+        val session = preferences.pawlySession()
+            ?: return@LaunchedEffect
+
+        val habilitadas = runCatching {
+            AlertasExtravios.cargar(session).habilitadas
+        }.getOrDefault(false)
+
+        if (
+            habilitadas &&
+            preferences.pawlySession()?.token == session.token
+        ) {
+
             AlertasExtraviosJob.programar(context)
         }
     }
+
     LaunchedEffect(abrirAlertas) {
+
         if (abrirAlertas) {
-            if (cuentaPawly) navController.navigate("alertas-extravios") { launchSingleTop = true }
+
+            if (cuentaPawly) {
+
+                navController.navigate("alertas-extravios") {
+
+                    launchSingleTop = true
+                }
+            }
+
             alAbrirAlertas()
         }
     }
@@ -317,8 +397,10 @@ private fun TabsScaffold(
                 TABS.forEach { tab ->
 
                     NavigationBarItem(
+
                         colors = NavigationBarItemDefaults.colors(
-                            selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            selectedTextColor =
+                                MaterialTheme.colorScheme.onSecondaryContainer
                         ),
 
                         selected =
@@ -331,6 +413,7 @@ private fun TabsScaffold(
                                 popUpTo(
                                     navController.graph.startDestinationId
                                 ) {
+
                                     saveState = true
                                 }
 
@@ -383,6 +466,7 @@ private fun TabsScaffold(
                 HomeBreedsView()
             }
 
+
             // ====================================
             // HOME - F11 EMPTY STATE
             // ====================================
@@ -391,9 +475,11 @@ private fun TabsScaffold(
                 AppRoute.Home.route
             ) {
 
-                // Inicio presenta la actividad y el registro sigue en la pestaña de Tracker.
+                // Inicio presenta la actividad y
+                // el registro sigue en la pestaña de Tracker.
                 PetsHomeView()
             }
+
 
             // ====================================
             // PRIMERA API
@@ -404,12 +490,14 @@ private fun TabsScaffold(
             ) {
 
                 BreedsView(
+
                     onBack = {
 
                         navController.popBackStack()
                     }
                 )
             }
+
 
             // ====================================
             // SALUD
@@ -422,6 +510,7 @@ private fun TabsScaffold(
                 HomeHealthView()
             }
 
+
             // ====================================
             // TRACKER - F04
             // ====================================
@@ -430,12 +519,26 @@ private fun TabsScaffold(
                 AppRoute.Tracker.route
             ) {
 
-                HomeTrackerView(onOpenReminders = { navController.navigate("walk_reminders") })
+                HomeTrackerView(
+
+                    onOpenReminders = {
+
+                        navController.navigate("walk_reminders")
+                    }
+                )
             }
 
             composable("walk_reminders") {
-                WalkRemindersView(onBack = { navController.popBackStack() })
+
+                WalkRemindersView(
+
+                    onBack = {
+
+                        navController.popBackStack()
+                    }
+                )
             }
+
 
             // ====================================
             // PERFIL
@@ -446,27 +549,100 @@ private fun TabsScaffold(
             ) {
 
                 HomePersonalinformationView(
+
                     onLogout = onLogout,
-                    onDogId = { navController.navigate("dog-id") { launchSingleTop = true } },
-                    onMascotas = if (cuentaPawly) ({ navController.navigate("mis-mascotas") { launchSingleTop = true } }) else null,
-                    onAlertas = if (cuentaPawly) ({ navController.navigate("alertas-extravios") { launchSingleTop = true } }) else null,
-                    onLegal = { type -> navController.navigate(LegalDocumentViewModel.route(type)) { launchSingleTop = true } }
+
+                    onDogId = {
+
+                        navController.navigate("dog-id") {
+
+                            launchSingleTop = true
+                        }
+                    },
+
+                    onMascotas = if (cuentaPawly) ({
+
+                        navController.navigate("mis-mascotas") {
+
+                            launchSingleTop = true
+                        }
+
+                    }) else null,
+
+                    onAlertas = if (cuentaPawly) ({
+
+                        navController.navigate("alertas-extravios") {
+
+                            launchSingleTop = true
+                        }
+
+                    }) else null,
+
+                    // Términos y condiciones / Aviso de privacidad
+                    onLegal = { type ->
+
+                        navController.navigate(LegalDocumentViewModel.route(type)) {
+
+                            launchSingleTop = true
+                        }
+                    }
                 )
             }
+
             composable(LegalDocumentViewModel.ROUTE) {
+
                 LegalDocumentView(
                     onBack = { navController.popBackStack(LegalDocumentViewModel.ROUTE, inclusive = true) },
                     padStatusBar = false
                 )
             }
+
+
+            // ====================================
+            // MIS MASCOTAS
+            // ====================================
+
             composable("mis-mascotas") {
-                MascotasView(onBack = { navController.popBackStack() })
+
+                MascotasView(
+
+                    onBack = {
+
+                        navController.popBackStack()
+                    }
+                )
             }
+
+
+            // ====================================
+            // ALERTAS DE EXTRAVÍOS
+            // ====================================
+
             composable("alertas-extravios") {
-                AlertasExtraviosView(onBack = { navController.popBackStack() })
+
+                AlertasExtraviosView(
+
+                    onBack = {
+
+                        navController.popBackStack()
+                    }
+                )
             }
+
+
+            // ====================================
+            // PLACAS DE IDENTIFICACIÓN
+            // ====================================
+
             composable("dog-id") {
-                HomeDogidsView(onBack = { navController.popBackStack() })
+
+                HomeDogidsView(
+
+                    onBack = {
+
+                        navController.popBackStack()
+                    }
+                )
             }
         }
     }

@@ -38,6 +38,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import com.example.pawlyapp.ui.tracker.storage.WalkStorage
+import com.example.pawlyapp.ui.tracker.reminders.WalkReminderRepository
+import java.util.UUID
 
 
 
@@ -46,6 +48,10 @@ import com.example.pawlyapp.ui.tracker.storage.WalkStorage
 // ==========================================
 
 data class WalkSessionState(
+    val trackingId: String? = null,
+    val account: String? = null,
+    val petId: String? = null,
+    val petName: String? = null,
     val isTracking: Boolean = false,
     val isPaused: Boolean = false,
     val isFinished: Boolean = false,
@@ -97,13 +103,15 @@ class WalkTrackingService : Service() {
         private const val NOTIFICATION_ID = 1001
 
         // Metodo para enviar acciones al servicio.
-        fun send(context: Context, action: String) {
+        fun send(context: Context, action: String, petId: String? = null, petName: String? = null) {
 
             val intent = Intent(
                 context,
                 WalkTrackingService::class.java
             ).apply {
                 this.action = action
+                putExtra("pawly.pet.id", petId)
+                putExtra("pawly.pet.name", petName)
             }
 
             if (action == ACTION_START) {
@@ -183,7 +191,7 @@ class WalkTrackingService : Service() {
 
         when (intent?.action) {
 
-            ACTION_START -> startWalk()
+            ACTION_START -> startWalk(intent.getStringExtra("pawly.pet.id"), intent.getStringExtra("pawly.pet.name"))
 
             ACTION_PAUSE -> pauseWalk()
 
@@ -284,7 +292,7 @@ class WalkTrackingService : Service() {
     // INICIAR PASEO
     // ======================================
 
-    private fun startWalk() {
+    private fun startWalk(petId: String?, petName: String?) {
 
         if (WalkSessionStore.state.value.isTracking) {
             return
@@ -307,7 +315,14 @@ class WalkTrackingService : Service() {
         WalkSessionStore.reset()
 
         WalkSessionStore.update {
-            it.copy(isTracking = true)
+            // Conserva la cuenta y la mascota que iniciaron el paseo, aunque cambie la sesión.
+            it.copy(
+                isTracking = true,
+                trackingId = UUID.randomUUID().toString(),
+                account = WalkReminderRepository.account(this),
+                petId = petId,
+                petName = petName
+            )
         }
 
         // Reiniciar pasos

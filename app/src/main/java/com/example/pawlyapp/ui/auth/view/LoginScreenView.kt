@@ -74,6 +74,8 @@ import javax.crypto.Cipher
 fun LoginScreenView(
     onLoginSuccess: () -> Unit,
     onRegisterClick: ()-> Unit,
+    // Acción para abrir la recuperación de contraseña
+    onForgotPasswordClick: () -> Unit,
     viewModel: LoginViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -283,7 +285,7 @@ fun LoginScreenView(
 
                     TextButton(
                         onClick = {
-                            // TODO: Recuperar contraseña
+                            onForgotPasswordClick()
                         },
                         modifier = Modifier.align(Alignment.End),
                         enabled = !uiState.isLoading

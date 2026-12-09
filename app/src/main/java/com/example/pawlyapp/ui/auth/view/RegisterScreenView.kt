@@ -69,6 +69,8 @@ import com.example.pawlyapp.ui.auth.viewmodel.RegisterViewModel
 import com.example.pawlyapp.ui.components.PawLoaderOverlay
 import com.example.pawlyapp.ui.legal.model.LegalDocumentType
 
+import com.example.pawlyapp.ui.auth.model.RegisterStep
+import androidx.activity.compose.BackHandler
 
 // ==========================
 // PANTALLA DE REGISTRO
@@ -98,6 +100,71 @@ fun RegisterScreenView(
     // Observa los datos del ViewModel.
     // Compose actualiza la interfaz cuando cambian.
     val uiState by viewModel.uiState.collectAsState()
+
+    // ==========================
+// NAVEGACIÓN DEL REGISTRO
+// ==========================
+
+// Controla el botón de retroceso de Android
+// mientras se verifica el correo.
+    BackHandler(
+        enabled = uiState.step == RegisterStep.VERIFICATION ||
+                uiState.isLoading
+    ) {
+
+        // Evita regresar mientras hay una solicitud activa
+        if (!uiState.isLoading) {
+
+            viewModel.volverAlRegistro()
+        }
+    }
+
+
+// ==========================
+// REGISTRO EXITOSO
+// ==========================
+
+// Detecta cuando el backend confirma
+// que la cuenta fue creada correctamente.
+    LaunchedEffect(uiState.isRegistered) {
+
+        if (uiState.isRegistered) {
+
+            onRegisterSuccess()
+        }
+    }
+
+
+// ==========================
+// VERIFICACIÓN DE CORREO
+// ==========================
+
+// Si el servidor aceptó la solicitud de registro,
+// muestra la pantalla de verificación.
+    if (uiState.step == RegisterStep.VERIFICATION) {
+
+        VerifyEmailScreenView(
+
+            // Comparte la misma instancia del ViewModel.
+            // Conserva el ticket, correo y temporizadores.
+            viewModel = viewModel
+        )
+
+        // Evita mostrar el formulario al mismo tiempo.
+        return
+    }
+
+
+// ==========================
+// REGISTRO COMPLETADO
+// ==========================
+
+// Evita volver a mostrar el formulario
+// mientras se realiza la navegación al login.
+    if (uiState.step == RegisterStep.COMPLETED) {
+
+        return
+    }
 
     // Controla la visibilidad de la contraseña
     var passwordVisible by remember {
@@ -131,20 +198,6 @@ fun RegisterScreenView(
 
     // Color de los textos secundarios
     val textSoft = MaterialTheme.colorScheme.onSurfaceVariant
-
-
-    // ==========================
-    // REGISTRO EXITOSO
-    // ==========================
-
-    // Detecta cuando el ViewModel confirma
-    // que el registro terminó correctamente.
-    LaunchedEffect(uiState.isRegistered) {
-
-        if (uiState.isRegistered) {
-            onRegisterSuccess()
-        }
-    }
 
 
     // ==========================
