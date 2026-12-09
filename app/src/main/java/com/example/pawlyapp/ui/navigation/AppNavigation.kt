@@ -59,6 +59,8 @@ import com.example.pawlyapp.ui.tracker.homeTracker.view.HomeTrackerView
 import com.example.pawlyapp.ui.tracker.reminders.WalkRemindersView
 
 import com.example.pawlyapp.ui.auth.view.RegisterScreenView
+import com.example.pawlyapp.ui.legal.view.LegalDocumentView
+import com.example.pawlyapp.ui.legal.viewmodel.LegalDocumentViewModel
 
 // ========================================
 // RUTA DE API
@@ -216,7 +218,22 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
                 onRegisterSuccess = {
 
                     rootNavController.popBackStack()
+                },
+                // El registro queda en la pila con su ViewModel, así que los campos se conservan.
+                onOpenLegal = { type ->
+                    rootNavController.navigate(LegalDocumentViewModel.route(type)) {
+                        launchSingleTop = true
+                    }
                 }
+            )
+        }
+
+        // ====================================
+        // DOCUMENTOS LEGALES (sin sesión)
+        // ====================================
+        composable(LegalDocumentViewModel.ROUTE) {
+            LegalDocumentView(
+                onBack = { rootNavController.popBackStack(LegalDocumentViewModel.ROUTE, inclusive = true) }
             )
         }
 
@@ -432,7 +449,14 @@ private fun TabsScaffold(
                     onLogout = onLogout,
                     onDogId = { navController.navigate("dog-id") { launchSingleTop = true } },
                     onMascotas = if (cuentaPawly) ({ navController.navigate("mis-mascotas") { launchSingleTop = true } }) else null,
-                    onAlertas = if (cuentaPawly) ({ navController.navigate("alertas-extravios") { launchSingleTop = true } }) else null
+                    onAlertas = if (cuentaPawly) ({ navController.navigate("alertas-extravios") { launchSingleTop = true } }) else null,
+                    onLegal = { type -> navController.navigate(LegalDocumentViewModel.route(type)) { launchSingleTop = true } }
+                )
+            }
+            composable(LegalDocumentViewModel.ROUTE) {
+                LegalDocumentView(
+                    onBack = { navController.popBackStack(LegalDocumentViewModel.ROUTE, inclusive = true) },
+                    padStatusBar = false
                 )
             }
             composable("mis-mascotas") {

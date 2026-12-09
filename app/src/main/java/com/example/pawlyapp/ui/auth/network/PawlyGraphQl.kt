@@ -116,7 +116,16 @@ internal object PawlyGraphQl {
         type: Class<T>,
         token: String? = null,
         variables: Map<String, Any?> = emptyMap()
-    ): T {
+    ): T = requestOrNull(document, field, type, token, variables) ?: throw PawlyGraphQlError(null)
+
+    /** Igual que [request], pero devuelve null cuando la API responde explícitamente `field: null`. */
+    suspend fun <T> requestOrNull(
+        document: String,
+        field: String,
+        type: Class<T>,
+        token: String? = null,
+        variables: Map<String, Any?> = emptyMap()
+    ): T? {
         val url = endpoint ?: throw PawlyGraphQlError("CONFIGURATION")
         val response = service.execute(url, token?.let { "Bearer $it" }, GraphQlRequest(document, variables))
         if (!response.isSuccessful) {
@@ -131,6 +140,7 @@ internal object PawlyGraphQl {
         val error = body.getAsJsonArray("errors")?.firstOrNull()?.asJsonObject
         if (error != null) throw PawlyGraphQlError(error.getAsJsonObject("extensions")?.get("code")?.asString)
         val data = body.getAsJsonObject("data")?.get(field) ?: throw PawlyGraphQlError(null)
+        if (data.isJsonNull) return null
         return gson.fromJson(data, type) ?: throw PawlyGraphQlError(null)
     }
 }

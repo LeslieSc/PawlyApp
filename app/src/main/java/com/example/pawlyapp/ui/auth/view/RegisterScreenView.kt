@@ -43,7 +43,13 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 
 // Estilos de texto
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextAlign
 
 // Tipos de teclado y visibilidad de contraseña
@@ -61,6 +67,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pawlyapp.R
 import com.example.pawlyapp.ui.auth.viewmodel.RegisterViewModel
 import com.example.pawlyapp.ui.components.PawLoaderOverlay
+import com.example.pawlyapp.ui.legal.model.LegalDocumentType
 
 
 // ==========================
@@ -75,6 +82,9 @@ fun RegisterScreenView(
 
     // Acción que se ejecuta cuando el registro es exitoso
     onRegisterSuccess: () -> Unit,
+
+    // Abre un documento legal; el ViewModel conserva los campos al volver
+    onOpenLegal: (LegalDocumentType) -> Unit = {},
 
     // ViewModel encargado de la lógica del registro
     viewModel: RegisterViewModel = viewModel()
@@ -583,10 +593,16 @@ fun RegisterScreenView(
                         )
                     )
 
-                    // Texto de los términos y condiciones
+                    // Texto de los términos y condiciones.
+                    // «términos y condiciones» abre el documento; el resto del texto marca la casilla.
                     Text(
 
-                        text = "Acepto los términos y condiciones",
+                        text = legalLinkText(
+                            prefix = "Acepto los ",
+                            link = "términos y condiciones",
+                            color = primaryBrown,
+                            enabled = !uiState.isLoading
+                        ) { onOpenLegal(LegalDocumentType.TERMINOS_CONDICIONES) },
 
                         style = MaterialTheme.typography.bodySmall,
 
@@ -604,6 +620,22 @@ fun RegisterScreenView(
                         }
                     )
                 }
+
+
+                // Aviso de privacidad (solo lectura, no agrega otra aceptación)
+                Text(
+                    text = legalLinkText(
+                        prefix = "Consulta también el ",
+                        link = "Aviso de privacidad",
+                        color = primaryBrown,
+                        enabled = !uiState.isLoading
+                    ) { onOpenLegal(LegalDocumentType.AVISO_PRIVACIDAD) },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = textSoft,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 48.dp)
+                )
 
 
                 // ==========================
@@ -738,3 +770,28 @@ fun RegisterScreenView(
     } // Cierra Box
 
 } // Cierra RegisterScreenView
+
+
+// Texto con un enlace accesible a un documento legal.
+private fun legalLinkText(
+    prefix: String,
+    link: String,
+    color: androidx.compose.ui.graphics.Color,
+    enabled: Boolean,
+    onClick: () -> Unit
+) = buildAnnotatedString {
+    append(prefix)
+    withLink(
+        LinkAnnotation.Clickable(
+            tag = link,
+            styles = TextLinkStyles(
+                style = SpanStyle(
+                    color = color,
+                    fontWeight = FontWeight.SemiBold,
+                    textDecoration = TextDecoration.Underline
+                )
+            ),
+            linkInteractionListener = { if (enabled) onClick() }
+        )
+    ) { append(link) }
+}
