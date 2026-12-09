@@ -60,6 +60,8 @@ import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.
 import com.example.pawlyapp.ui.tracker.homeTracker.view.HomeTrackerView
 import com.example.pawlyapp.ui.tracker.reminders.WalkRemindersView
 
+import com.example.pawlyapp.ui.legal.view.LegalDocumentView
+import com.example.pawlyapp.ui.legal.viewmodel.LegalDocumentViewModel
 
 // ========================================
 // RUTA DE API
@@ -251,7 +253,22 @@ fun AppNavigation(
                 onRegisterSuccess = {
 
                     rootNavController.popBackStack()
+                },
+                // El registro queda en la pila con su ViewModel, así que los campos se conservan.
+                onOpenLegal = { type ->
+                    rootNavController.navigate(LegalDocumentViewModel.route(type)) {
+                        launchSingleTop = true
+                    }
                 }
+            )
+        }
+
+        // ====================================
+        // DOCUMENTOS LEGALES (sin sesión)
+        // ====================================
+        composable(LegalDocumentViewModel.ROUTE) {
+            LegalDocumentView(
+                onBack = { rootNavController.popBackStack(LegalDocumentViewModel.ROUTE, inclusive = true) }
             )
         }
 
@@ -559,7 +576,24 @@ private fun TabsScaffold(
                             launchSingleTop = true
                         }
 
-                    }) else null
+                    }) else null,
+
+                    // Términos y condiciones / Aviso de privacidad
+                    onLegal = { type ->
+
+                        navController.navigate(LegalDocumentViewModel.route(type)) {
+
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+
+            composable(LegalDocumentViewModel.ROUTE) {
+
+                LegalDocumentView(
+                    onBack = { navController.popBackStack(LegalDocumentViewModel.ROUTE, inclusive = true) },
+                    padStatusBar = false
                 )
             }
 

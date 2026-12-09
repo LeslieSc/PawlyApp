@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.pawlyapp.ui.legal.model.LegalDocumentType
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
 import com.example.pawlyapp.ui.components.ProfileOption
 import com.example.pawlyapp.ui.components.ProfileSwitch
@@ -55,6 +56,7 @@ fun HomePersonalinformationView(
     onDogId: (() -> Unit)? = null,
     onMascotas: (() -> Unit)? = null,
     onAlertas: (() -> Unit)? = null,
+    onLegal: (LegalDocumentType) -> Unit = {},
     homeViewModel: HomePersonalinformationViewModel = viewModel(
         viewModelStoreOwner = LocalActivity.current as FragmentActivity
     )
@@ -538,9 +540,7 @@ fun HomePersonalinformationView(
                     icon = Icons.Default.Description,
                     title = "Términos y condiciones",
                     subtitle = "Consulta las condiciones de uso",
-                    onClick = {
-                        // TODO: Términos y condiciones
-                    }
+                    onClick = { onLegal(LegalDocumentType.TERMINOS_CONDICIONES) }
                 )
 
                 HorizontalDivider(
@@ -554,9 +554,7 @@ fun HomePersonalinformationView(
                     icon = Icons.Default.Security,
                     title = "Aviso de privacidad",
                     subtitle = "Conoce cómo protegemos tus datos",
-                    onClick = {
-                        // TODO: Aviso de privacidad
-                    }
+                    onClick = { onLegal(LegalDocumentType.AVISO_PRIVACIDAD) }
                 )
 
                 HorizontalDivider(

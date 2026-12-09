@@ -728,8 +728,16 @@ internal object PawlyGraphQl {
 
         // Variables de la operación
         variables: Map<String, Any?> = emptyMap()
+    ): T = requestOrNull(document, field, type, token, variables) ?: throw PawlyGraphQlError(null)
 
-    ): T {
+    /** Igual que [request], pero devuelve null cuando la API responde explícitamente `field: null`. */
+    suspend fun <T> requestOrNull(
+        document: String,
+        field: String,
+        type: Class<T>,
+        token: String? = null,
+        variables: Map<String, Any?> = emptyMap()
+    ): T? {
 
         // Comprueba la configuración del servidor
         val url = endpoint
@@ -839,11 +847,12 @@ internal object PawlyGraphQl {
             ?.asJsonObject
             ?: throw PawlyGraphQlError(null)
 
-        // Obtiene el resultado solicitado
+        // Obtiene el resultado solicitado.
+        // Un null explícito significa "sin resultado" (por ejemplo, documento no publicado).
         val data = dataObject
             .get(field)
-            ?.takeUnless { it.isJsonNull }
             ?: throw PawlyGraphQlError(null)
+        if (data.isJsonNull) return null
 
         // Convierte el JSON en el modelo Kotlin
         return gson.fromJson(data, type)
