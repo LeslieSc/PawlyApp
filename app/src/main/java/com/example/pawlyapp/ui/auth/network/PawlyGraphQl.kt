@@ -68,7 +68,7 @@ internal class PawlyGraphQlError(
 // MODELOS DE REGISTRO
 // ==========================
 
-// Respuesta del servidor al solicitar un registro
+// Respuesta al solicitar un registro
 internal data class InicioRegistro(
 
     // Indica si la solicitud fue aceptada
@@ -84,10 +84,10 @@ internal data class InicioRegistro(
     val ticketRegistro: String
 )
 
-// Respuesta al verificar el código de registro
+// Respuesta al verificar el correo electrónico
 internal data class ResultadoRegistro(
 
-    // Indica si el registro se completó correctamente
+    // Indica si el registro fue completado
     val aceptado: Boolean
 )
 
@@ -106,10 +106,33 @@ internal data class EnvioCodigoCuenta(
 
 
 // ==========================
+// MODELOS DE RECUPERACIÓN
+// ==========================
+
+// Respuesta al verificar el código de recuperación
+internal data class AutorizacionRecuperacion(
+
+    // Autorización temporal para cambiar la contraseña
+    val autorizacion: String,
+
+    // Tiempo de vigencia de la autorización
+    val expiraEnSegundos: Int
+)
+
+// Respuesta al actualizar las credenciales
+internal data class CredencialActualizada(
+
+    // Indica si se requiere iniciar sesión nuevamente
+    val requiereNuevoLogin: Boolean
+)
+
+
+// ==========================
 // CLIENTE GRAPHQL
 // ==========================
 
 internal object PawlyGraphQl {
+
 
     // ==========================
     // CONFIGURACIÓN DEL SERVIDOR
@@ -131,7 +154,7 @@ internal object PawlyGraphQl {
         .toHttpUrlOrNull()
         ?.takeIf { url ->
 
-            // Permite HTTP local únicamente en modo DEBUG
+            // Permite HTTP local únicamente en DEBUG
             val allowLocalHttp =
                 BuildConfig.DEBUG && url.host in localHosts
 
@@ -146,7 +169,7 @@ internal object PawlyGraphQl {
     val isConfigured: Boolean
         get() = endpoint != null
 
-    // Convierte objetos Kotlin a JSON y viceversa
+    // Conversión entre objetos Kotlin y JSON
     private val gson = Gson()
 
 
@@ -173,7 +196,7 @@ internal object PawlyGraphQl {
 
     private interface GraphQlService {
 
-        // Todas las operaciones GraphQL utilizan POST
+        // Todas las operaciones utilizan POST
         @POST
         suspend fun execute(
 
@@ -314,14 +337,15 @@ internal object PawlyGraphQl {
     // VISTA PREVIA DE PLACAS QR
     // ==========================
 
-    // Función existente para consultar una placa
-    // pública en el entorno local de desarrollo.
+    // Permite consultar una placa pública
+    // en el entorno local de desarrollo.
     fun localPublicPreview(id: String): String? {
 
         val actual = endpoint ?: return null
 
         // Solo permite esta función en desarrollo local
-        if (!BuildConfig.DEBUG ||
+        if (
+            !BuildConfig.DEBUG ||
             actual.host !in localHosts
         ) {
             return null
@@ -434,7 +458,7 @@ internal object PawlyGraphQl {
 
 
     // ==========================
-    // REENVIAR CÓDIGO
+    // REENVIAR CÓDIGO DE REGISTRO
     // ==========================
 
     // Solicita un nuevo código de verificación.
@@ -469,6 +493,146 @@ internal object PawlyGraphQl {
             // Identificador temporal del registro
             variables = mapOf(
                 "ticketRegistro" to ticketRegistro
+            )
+        )
+    }
+
+
+    // ==========================
+    // SOLICITAR RECUPERACIÓN
+    // ==========================
+
+    // Solicita un código para recuperar la contraseña.
+    // También permite reenviar el código.
+    suspend fun solicitarRecuperacionPassword(
+        correo: String
+    ): EnvioCodigoCuenta {
+
+        return request(
+
+            // Mutación de recuperación de contraseña
+            document = """
+                mutation SolicitarRecuperacionPassword(
+                    ${'$'}correo: String!
+                ) {
+                    solicitarRecuperacionPassword(
+                        correo: ${'$'}correo
+                    ) {
+                        aceptado
+                        expiraEnSegundos
+                        reenvioEnSegundos
+                    }
+                }
+            """.trimIndent(),
+
+            // Campo de respuesta
+            field = "solicitarRecuperacionPassword",
+
+            // Reutiliza el modelo de envío de códigos
+            type = EnvioCodigoCuenta::class.java,
+
+            // No requiere iniciar sesión
+            token = null,
+
+            // Correo electrónico del usuario
+            variables = mapOf(
+                "correo" to correo.trim().lowercase()
+            )
+        )
+    }
+
+
+    // ==========================
+    // VERIFICAR CÓDIGO
+    // DE RECUPERACIÓN
+    // ==========================
+
+    // Valida el código recibido por correo.
+    // Si es correcto, devuelve una autorización
+    // temporal para restablecer la contraseña.
+    suspend fun verificarCodigoRecuperacion(
+        correo: String,
+        codigo: String
+    ): AutorizacionRecuperacion {
+
+        return request(
+
+            // Mutación de verificación
+            document = """
+                mutation VerificarCodigoRecuperacion(
+                    ${'$'}correo: String!,
+                    ${'$'}codigo: String!
+                ) {
+                    verificarCodigoRecuperacion(
+                        correo: ${'$'}correo,
+                        codigo: ${'$'}codigo
+                    ) {
+                        autorizacion
+                        expiraEnSegundos
+                    }
+                }
+            """.trimIndent(),
+
+            // Campo de respuesta
+            field = "verificarCodigoRecuperacion",
+
+            // Modelo de autorización temporal
+            type = AutorizacionRecuperacion::class.java,
+
+            // Operación pública
+            token = null,
+
+            // Correo y código de seis dígitos
+            variables = mapOf(
+                "correo" to correo.trim().lowercase(),
+                "codigo" to codigo
+            )
+        )
+    }
+
+
+    // ==========================
+    // RESTABLECER CONTRASEÑA
+    // ==========================
+
+    // Utiliza la autorización temporal para guardar
+    // la nueva contraseña del usuario.
+    // El backend revoca las sesiones anteriores.
+    suspend fun restablecerPassword(
+        autorizacion: String,
+        nuevaPassword: String
+    ): CredencialActualizada {
+
+        return request(
+
+            // Mutación para actualizar la contraseña
+            document = """
+                mutation RestablecerPassword(
+                    ${'$'}autorizacion: String!,
+                    ${'$'}nuevaPassword: String!
+                ) {
+                    restablecerPassword(
+                        autorizacion: ${'$'}autorizacion,
+                        nuevaPassword: ${'$'}nuevaPassword
+                    ) {
+                        requiereNuevoLogin
+                    }
+                }
+            """.trimIndent(),
+
+            // Campo de respuesta
+            field = "restablecerPassword",
+
+            // Modelo de credenciales actualizadas
+            type = CredencialActualizada::class.java,
+
+            // No requiere token de sesión
+            token = null,
+
+            // Autorización temporal y contraseña nueva
+            variables = mapOf(
+                "autorizacion" to autorizacion,
+                "nuevaPassword" to nuevaPassword
             )
         )
     }
@@ -585,7 +749,7 @@ internal object PawlyGraphQl {
 
         if (!response.isSuccessful) {
 
-            // Obtiene un tiempo de espera si HTTP lo incluye
+            // Obtiene el tiempo de espera si HTTP lo incluye
             val retryAfter = response.headers()["Retry-After"]
                 ?.toIntOrNull()
 
