@@ -14,6 +14,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -23,8 +25,10 @@ import com.example.pawlyapp.BuildConfig
 import com.example.pawlyapp.ui.auth.network.PawlyGraphQl
 import com.example.pawlyapp.ui.auth.network.PawlyGraphQlError
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.model.PersonalProfileDraft
+import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.model.ChangePasswordState
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.model.PersonalProfileState
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.EditProfileScreen
+import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.ChangePasswordForm
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.EmailPasswordScreen
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.HomePersonalinformationView
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
@@ -85,6 +89,12 @@ class PersonalProfileAppearanceTest {
     fun muestraElFormularioDeCorreoEnModoOscuro() = verifyEmailForm(darkTheme = true)
 
     @Test
+    fun muestraElFormularioDeContrasenaEnModoClaro() = verifyPasswordForm(darkTheme = false)
+
+    @Test
+    fun muestraElFormularioDeContrasenaEnModoOscuro() = verifyPasswordForm(darkTheme = true)
+
+    @Test
     fun documentosDePerfilLleganAlControlDeAutenticacionEnProduccion() = runBlocking {
         assumeTrue(InstrumentationRegistry.getArguments().getString("verifyPawlyProfileGraphQl") == "true")
         assumeTrue(BuildConfig.PAWLY_GRAPHQL_URL == "https://bdpawlyapp.onrender.com/")
@@ -93,12 +103,41 @@ class PersonalProfileAppearanceTest {
         val requests: List<suspend () -> Any> = listOf(
             { PawlyGraphQl.actualizarPerfil(token, mapOf("ciudad" to "")) },
             { PawlyGraphQl.solicitarCambioCorreo(token, "qa@example.invalid", "marcador") },
-            { PawlyGraphQl.confirmarCambioCorreo(token, "qa@example.invalid", "000000") }
+            { PawlyGraphQl.confirmarCambioCorreo(token, "qa@example.invalid", "000000") },
+            { PawlyGraphQl.cambiarPassword(token, "marcador", "Ejemplo!2") }
         )
         requests.forEach { request ->
             val error = runCatching { request() }.exceptionOrNull() as? PawlyGraphQlError
             assertEquals("UNAUTHENTICATED", error?.code)
         }
+    }
+
+    private fun verifyPasswordForm(darkTheme: Boolean) {
+        val state = mutableStateOf(ChangePasswordState())
+        compose.setContent {
+            PawlyAppTheme(darkTheme = darkTheme) {
+                ChangePasswordForm(state.value, onBack = {}, onPasswordChange = { _, _ -> }, onSubmit = {})
+            }
+        }
+
+        compose.onNodeWithContentDescription("Regresar").assertIsDisplayed()
+        saveVisualSnapshot(if (darkTheme) "contrasena-oscuro" else "contrasena-claro")
+        for (label in listOf("Contraseña actual", "Nueva contraseña", "Confirmar nueva contraseña")) {
+            val show = compose.onNodeWithContentDescription("Mostrar $label")
+            val hide = compose.onNodeWithContentDescription("Ocultar $label")
+            show.performScrollTo().performClick()
+            hide.assertIsDisplayed().performClick()
+            show.assertIsDisplayed()
+        }
+
+        val submit = compose.onNode(hasText("Cambiar contraseña") and hasClickAction())
+        submit.performScrollTo().assertIsNotEnabled()
+        compose.runOnIdle {
+            state.value = ChangePasswordState("Anterior!", "Ejemplo!2", "Ejemplo!2")
+        }
+        submit.assertIsEnabled()
+        compose.runOnIdle { state.value = state.value.copy(busy = true) }
+        submit.assertIsNotEnabled()
     }
 
     private fun verifyEmailForm(darkTheme: Boolean) {

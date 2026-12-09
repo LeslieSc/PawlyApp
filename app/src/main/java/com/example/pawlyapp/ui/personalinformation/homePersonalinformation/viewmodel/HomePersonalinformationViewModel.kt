@@ -154,12 +154,10 @@ class HomePersonalinformationViewModel(
             if (!response.requiereNuevoLogin) throw PawlyGraphQlError(null)
 
             // El backend revoca la sesión. Invalida el acceso biométrico del titular por ID.
-            val clearedBiometrics = runCatching {
-                session.biometricCredentials.clearCredentialsFor(active.usuario.id)
-            }.isSuccess
-            if (session.clearPawlySession(active.token)) {
+            val cleanup = session.endPawlySessionAfterCredentialChange(active)
+            if (cleanup.sessionCleared) {
                 resetProfile(
-                    if (clearedBiometrics) "Tu correo se cambió correctamente. Inicia sesión con el nuevo correo."
+                    if (cleanup.biometricsCleared) "Tu correo se cambió correctamente. Inicia sesión con el nuevo correo."
                     else "Tu correo se cambió correctamente. Inicia sesión con el nuevo correo y revisa el acceso biométrico."
                 )
             }

@@ -1,6 +1,7 @@
 
 package com.example.pawlyapp.ui.navigation
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.padding
 
 import androidx.compose.material.icons.Icons
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import androidx.navigation.compose.NavHost
@@ -56,7 +58,9 @@ import com.example.pawlyapp.ui.breeds.view.BreedsView
 import com.example.pawlyapp.ui.onboarding.data.OnboardingPreferences
 import com.example.pawlyapp.ui.onboarding.view.OnboardingView
 
+import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.ChangePasswordScreen
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.HomePersonalinformationView
+import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
 
 import com.example.pawlyapp.ui.tracker.homeTracker.view.HomeTrackerView
 import com.example.pawlyapp.ui.tracker.reminders.WalkRemindersView
@@ -134,6 +138,14 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
 
     val rootNavController = rememberNavController()
     var loginMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    val returnToLogin: (String) -> Unit = { message ->
+        // El JWT ya se revocó o expiró. Elimina las rutas autenticadas.
+        loginMessage = message
+        rootNavController.navigate("login") {
+            popUpTo("tabs") { inclusive = true }
+            launchSingleTop = true
+        }
+    }
 
     val context = LocalContext.current
 
@@ -240,6 +252,19 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
             ForgotPasswordScreenView(onBackToLogin = { rootNavController.popBackStack() })
         }
 
+        composable("change-password") {
+            val profileViewModel: HomePersonalinformationViewModel = viewModel(
+                viewModelStoreOwner = LocalActivity.current as FragmentActivity
+            )
+            ChangePasswordScreen(
+                onBack = { rootNavController.popBackStack() },
+                onLoginRequired = { message ->
+                    profileViewModel.resetProfile()
+                    returnToLogin(message)
+                }
+            )
+        }
+
         composable("tabs") {
 
             val logoutViewModel: LogoutViewModel =
@@ -248,13 +273,9 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
             TabsScaffold(
                 abrirAlertas = abrirAlertas,
                 alAbrirAlertas = alAbrirAlertas,
-                onLoginRequired = { message ->
-                    // El JWT ya se revocó o expiró. Elimina las rutas autenticadas.
-                    loginMessage = message
-                    rootNavController.navigate("login") {
-                        popUpTo("tabs") { inclusive = true }
-                        launchSingleTop = true
-                    }
+                onLoginRequired = returnToLogin,
+                onChangePassword = {
+                    rootNavController.navigate("change-password") { launchSingleTop = true }
                 },
                 onLogout = {
 
@@ -282,7 +303,8 @@ private fun TabsScaffold(
     abrirAlertas: Boolean,
     alAbrirAlertas: () -> Unit,
     onLogout: () -> Unit,
-    onLoginRequired: (String) -> Unit
+    onLoginRequired: (String) -> Unit,
+    onChangePassword: () -> Unit
 ) {
 
     val navController = rememberNavController()
@@ -454,6 +476,7 @@ private fun TabsScaffold(
                 HomePersonalinformationView(
                     onLogout = onLogout,
                     onLoginRequired = onLoginRequired,
+                    onChangePassword = onChangePassword.takeIf { cuentaPawly },
                     onDogId = { navController.navigate("dog-id") { launchSingleTop = true } },
                     onMascotas = if (cuentaPawly) ({ navController.navigate("mis-mascotas") { launchSingleTop = true } }) else null,
                     onAlertas = if (cuentaPawly) ({ navController.navigate("alertas-extravios") { launchSingleTop = true } }) else null

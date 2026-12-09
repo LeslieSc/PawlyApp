@@ -70,6 +70,7 @@ fun HomePersonalinformationView(
     onDogId: (() -> Unit)? = null,
     onMascotas: (() -> Unit)? = null,
     onAlertas: (() -> Unit)? = null,
+    onChangePassword: (() -> Unit)? = null,
     homeViewModel: HomePersonalinformationViewModel = viewModel(
         viewModelStoreOwner = LocalActivity.current as FragmentActivity
     )
@@ -412,14 +413,14 @@ fun HomePersonalinformationView(
                     )
                 }
 
-                ProfileOption(
-                    icon = Icons.Default.Lock,
-                    title = "Cambiar contraseña",
-                    subtitle = "Actualiza tu contraseña.",
-                    onClick = {
-                        // TODO: Cambiar contraseña
-                    }
-                )
+                onChangePassword?.takeIf { profile.isPawlyAccount && !profileState.busy }?.let { openForm ->
+                    ProfileOption(
+                        icon = Icons.Default.Lock,
+                        title = "Cambiar contraseña",
+                        subtitle = "Actualiza tu contraseña.",
+                        onClick = openForm
+                    )
+                }
             }
         }
 
@@ -804,7 +805,7 @@ private fun ProfileFormBack(busy: Boolean, onBack: () -> Unit) {
 }
 
 @Composable
-private fun ProfileFormScreen(
+internal fun ProfileFormScreen(
     title: String,
     busy: Boolean,
     onBack: () -> Unit,

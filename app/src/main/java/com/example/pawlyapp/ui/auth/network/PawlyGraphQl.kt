@@ -138,6 +138,14 @@ internal data class CredencialActualizada(
 
 internal data class CambioCorreoConfirmado(val requiereNuevoLogin: Boolean)
 
+internal val cambiarPasswordDocument = """
+    mutation CambiarPassword(${'$'}passwordActual: String!, ${'$'}nuevaPassword: String!) {
+        cambiarPassword(passwordActual: ${'$'}passwordActual, nuevaPassword: ${'$'}nuevaPassword) {
+            requiereNuevoLogin
+        }
+    }
+""".trimIndent()
+
 internal object PawlyGraphQl {
     private const val camposPerfil = "id nombre correo telefono ciudad correoVerificado"
 
@@ -169,6 +177,17 @@ internal object PawlyGraphQl {
         "solicitarCambioCorreo", EnvioCodigoCuenta::class.java, token,
         mapOf("nuevoCorreo" to nuevoCorreo, "passwordActual" to passwordActual)
     )
+
+    suspend fun cambiarPassword(token: String, passwordActual: String, nuevaPassword: String) {
+        val result = request(
+            cambiarPasswordDocument, "cambiarPassword", JsonObject::class.java, token,
+            mapOf("passwordActual" to passwordActual, "nuevaPassword" to nuevaPassword)
+        )
+        val loginRequired = result.get("requiereNuevoLogin")?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
+        if (loginRequired == null || !loginRequired.isBoolean || !loginRequired.asBoolean) {
+            throw PawlyGraphQlError("INVALID_RESPONSE")
+        }
+    }
 
     suspend fun confirmarCambioCorreo(
         token: String, nuevoCorreo: String, codigo: String
@@ -852,7 +871,9 @@ internal object PawlyGraphQl {
         return decoded
     }
 
-    private val profileOperations = setOf("me", "actualizarPerfil", "solicitarCambioCorreo", "confirmarCambioCorreo")
+    private val profileOperations = setOf(
+        "me", "actualizarPerfil", "solicitarCambioCorreo", "confirmarCambioCorreo", "cambiarPassword"
+    )
     private val profileErrorCodes = setOf(
         "UNAUTHENTICATED", "FORBIDDEN", "RATE_LIMITED", "SERVICE_UNAVAILABLE",
         "INVALID_CREDENTIALS", "EMAIL_UNAVAILABLE", "INVALID_CODE", "BAD_USER_INPUT",

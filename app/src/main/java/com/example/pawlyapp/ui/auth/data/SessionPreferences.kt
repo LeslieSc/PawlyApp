@@ -18,6 +18,8 @@ private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
 private const val KEY_BIOMETRIC_ASKED = "biometric_asked"
 private const val KEY_PAWLY_SESSION = "session"
 
+internal data class CredentialChangeCleanup(val sessionCleared: Boolean, val biometricsCleared: Boolean)
+
 class SessionPreferences(context: Context) {
 
     private val appPreferences = AppPreferences(context)
@@ -86,6 +88,13 @@ class SessionPreferences(context: Context) {
         if (storedPawlySession()?.token != token) return false
         pawlyPreferences.remove(KEY_PAWLY_SESSION)
         return true
+    }
+
+    internal fun endPawlySessionAfterCredentialChange(active: PawlySession): CredentialChangeCleanup {
+        val biometricsCleared = runCatching {
+            biometricCredentials.clearCredentialsFor(active.usuario.id)
+        }.isSuccess
+        return CredentialChangeCleanup(clearPawlySession(active.token), biometricsCleared)
     }
 
     fun healthAccountKey(): String = storedPawlySession()?.let { "pawly:${it.usuario.id}" }
