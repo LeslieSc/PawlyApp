@@ -1,14 +1,23 @@
+
 package com.example.pawlyapp.ui.auth.network
+
+// ==========================
+// IMPORTACIONES
+// ==========================
 
 import android.os.Build
 import com.example.pawlyapp.BuildConfig
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+
+// Cliente HTTP
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
+
+// Comunicación con GraphQL mediante Retrofit
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -16,121 +25,664 @@ import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Url
+
+// Manejo de errores y tiempos de conexión
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-internal data class PawlyAccount(val id: String, val nombre: String, val correo: String)
-internal data class PawlySession(val token: String, val usuario: PawlyAccount)
-internal class PawlyGraphQlError(val code: String?) : IOException()
+
+// ==========================
+// MODELOS DE CUENTA Y SESIÓN
+// ==========================
+
+// Información básica del usuario autenticado
+internal data class PawlyAccount(
+    val id: String,
+    val nombre: String,
+    val correo: String
+)
+
+// Sesión recibida al iniciar sesión
+internal data class PawlySession(
+    val token: String,
+    val usuario: PawlyAccount
+)
+
+
+// ==========================
+// ERRORES DE GRAPHQL
+// ==========================
+
+internal class PawlyGraphQlError(
+
+    // Código del error enviado por el servidor
+    val code: String?,
+
+    // Tiempo de espera antes de volver a intentar
+    val retryAfter: Int? = null
+
+) : IOException()
+
+
+// ==========================
+// MODELOS DE REGISTRO
+// ==========================
+
+// Respuesta del servidor al solicitar un registro
+internal data class InicioRegistro(
+
+    // Indica si la solicitud fue aceptada
+    val aceptado: Boolean,
+
+    // Tiempo de vigencia del código
+    val expiraEnSegundos: Int,
+
+    // Tiempo de espera para solicitar otro código
+    val reenvioEnSegundos: Int,
+
+    // Identificador temporal y privado del registro
+    val ticketRegistro: String
+)
+
+// Respuesta al verificar el código de registro
+internal data class ResultadoRegistro(
+
+    // Indica si el registro se completó correctamente
+    val aceptado: Boolean
+)
+
+// Respuesta al enviar o reenviar un código
+internal data class EnvioCodigoCuenta(
+
+    // Indica si la solicitud fue aceptada
+    val aceptado: Boolean,
+
+    // Tiempo de vigencia del código
+    val expiraEnSegundos: Int,
+
+    // Tiempo de espera para realizar otro envío
+    val reenvioEnSegundos: Int
+)
+
+
+// ==========================
+// CLIENTE GRAPHQL
+// ==========================
 
 internal object PawlyGraphQl {
-    private val localHosts = setOf("10.0.2.2", "localhost", "127.0.0.1")
-    private val endpoint = BuildConfig.PAWLY_GRAPHQL_URL.ifBlank {
-        if (BuildConfig.DEBUG) localDebugUrl() else ""
-    }.toHttpUrlOrNull()?.takeIf { url ->
-        val allowLocalHttp = BuildConfig.DEBUG && url.host in localHosts
-        (url.isHttps || allowLocalHttp) && url.username.isEmpty() && url.password.isEmpty() &&
-            url.query == null && url.fragment == null
-    }
-    val isConfigured: Boolean get() = endpoint != null
+
+    // ==========================
+    // CONFIGURACIÓN DEL SERVIDOR
+    // ==========================
+
+    // Direcciones permitidas para pruebas locales
+    private val localHosts = setOf(
+        "10.0.2.2",
+        "localhost",
+        "127.0.0.1"
+    )
+
+    // Obtiene la dirección configurada del backend.
+    // En producción solamente permite HTTPS.
+    private val endpoint = BuildConfig.PAWLY_GRAPHQL_URL
+        .ifBlank {
+            if (BuildConfig.DEBUG) localDebugUrl() else ""
+        }
+        .toHttpUrlOrNull()
+        ?.takeIf { url ->
+
+            // Permite HTTP local únicamente en modo DEBUG
+            val allowLocalHttp =
+                BuildConfig.DEBUG && url.host in localHosts
+
+            (url.isHttps || allowLocalHttp) &&
+                    url.username.isEmpty() &&
+                    url.password.isEmpty() &&
+                    url.query == null &&
+                    url.fragment == null
+        }
+
+    // Indica si existe un endpoint válido
+    val isConfigured: Boolean
+        get() = endpoint != null
+
+    // Convierte objetos Kotlin a JSON y viceversa
     private val gson = Gson()
 
-    private fun localDebugUrl(): String = when (Build.HARDWARE) {
-        // Android Studio uses ranchu for current AVDs and goldfish for older AVDs.
-        "ranchu", "goldfish" -> "http://10.0.2.2:4000/"
-        else -> "http://127.0.0.1:4000/"
-    }
+
+    // ==========================
+    // SERVIDOR LOCAL
+    // ==========================
+
+    // Selecciona la dirección del servidor local
+    // según el dispositivo utilizado.
+    private fun localDebugUrl(): String =
+        when (Build.HARDWARE) {
+
+            // Emuladores de Android Studio
+            "ranchu", "goldfish" -> "http://10.0.2.2:4000/"
+
+            // Otros dispositivos
+            else -> "http://127.0.0.1:4000/"
+        }
+
+
+    // ==========================
+    // SERVICIO RETROFIT
+    // ==========================
 
     private interface GraphQlService {
+
+        // Todas las operaciones GraphQL utilizan POST
         @POST
         suspend fun execute(
+
+            // Dirección del servidor
             @Url url: HttpUrl,
-            @Header("Authorization") authorization: String?,
+
+            // Token opcional de autenticación
+            @Header("Authorization")
+            authorization: String?,
+
+            // Cuerpo de la solicitud
             @Body request: GraphQlRequest
+
         ): Response<JsonObject>
     }
 
-    private data class GraphQlRequest(val query: String, val variables: Map<String, Any?>)
+    // Estructura de una solicitud GraphQL
+    private data class GraphQlRequest(
+
+        // Query o mutation
+        val query: String,
+
+        // Variables de la operación
+        val variables: Map<String, Any?>
+    )
+
+
+    // ==========================
+    // CLIENTE HTTP
+    // ==========================
 
     private val client by lazy {
+
         OkHttpClient.Builder()
+
+            // Evita redirecciones automáticas
             .followRedirects(false)
             .followSslRedirects(false)
+
+            // Tiempo máximo de lectura y escritura
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
+
             .build()
     }
 
+
+    // ==========================
+    // CONFIGURACIÓN DE RETROFIT
+    // ==========================
+
     private val service by lazy {
+
+        // Comprueba que exista un endpoint válido
         val url = checkNotNull(endpoint)
+
         Retrofit.Builder()
-            .baseUrl(url.newBuilder().encodedPath("/").build())
-            .client(client.newBuilder().callTimeout(30, TimeUnit.SECONDS).build())
-            .addConverterFactory(GsonConverterFactory.create(gson))
+
+            // Dirección base del backend
+            .baseUrl(
+                url.newBuilder()
+                    .encodedPath("/")
+                    .build()
+            )
+
+            // Configuración del cliente HTTP
+            .client(
+                client.newBuilder()
+                    .callTimeout(30, TimeUnit.SECONDS)
+                    .build()
+            )
+
+            // Conversión automática de JSON
+            .addConverterFactory(
+                GsonConverterFactory.create(gson)
+            )
+
             .build()
+
             .create(GraphQlService::class.java)
     }
 
-    fun healthCopy(petId: String, token: String, method: String, body: RequestBody? = null, revision: String? = null): okhttp3.Response {
-        val url = endpoint ?: throw PawlyGraphQlError("CONFIGURATION")
+
+    // ==========================
+    // SINCRONIZACIÓN DE SALUD
+    // ==========================
+
+    // Función existente para consultar y sincronizar
+    // información de salud de una mascota.
+    fun healthCopy(
+        petId: String,
+        token: String,
+        method: String,
+        body: RequestBody? = null,
+        revision: String? = null
+    ): okhttp3.Response {
+
+        val url = endpoint
+            ?: throw PawlyGraphQlError("CONFIGURATION")
+
         val request = Request.Builder()
-            .url(url.newBuilder().encodedPath("/salud/movil/").addPathSegment(petId).build())
+
+            // Construye la ruta de salud de la mascota
+            .url(
+                url.newBuilder()
+                    .encodedPath("/salud/movil/")
+                    .addPathSegment(petId)
+                    .build()
+            )
+
+            // Agrega la sesión autenticada
             .header("Authorization", "Bearer $token")
+
+            // Evita almacenar la respuesta en caché
             .header("Cache-Control", "no-store")
+
+            // Método HTTP y cuerpo de la solicitud
             .method(method, body)
+
+        // Control de versiones para evitar
+        // sobrescribir información incorrectamente.
         if (body != null) {
-            if (revision == null) request.header("If-None-Match", "*")
-            else request.header("If-Match", revision)
+
+            if (revision == null) {
+                request.header("If-None-Match", "*")
+            } else {
+                request.header("If-Match", revision)
+            }
         }
-        return client.newCall(request.build()).execute()
+
+        return client.newCall(
+            request.build()
+        ).execute()
     }
 
+
+    // ==========================
+    // VISTA PREVIA DE PLACAS QR
+    // ==========================
+
+    // Función existente para consultar una placa
+    // pública en el entorno local de desarrollo.
     fun localPublicPreview(id: String): String? {
+
         val actual = endpoint ?: return null
-        if (!BuildConfig.DEBUG || actual.host !in localHosts) return null
-        return actual.newBuilder().encodedPath("/p/").addPathSegment(id).build().toString()
+
+        // Solo permite esta función en desarrollo local
+        if (!BuildConfig.DEBUG ||
+            actual.host !in localHosts
+        ) {
+            return null
+        }
+
+        return actual.newBuilder()
+            .encodedPath("/p/")
+            .addPathSegment(id)
+            .build()
+            .toString()
     }
 
-    suspend fun login(email: String, password: String): PawlySession {
-        val result = request(
+
+    // ==========================
+    // INICIAR REGISTRO
+    // ==========================
+
+    // Envía los datos del usuario al servidor.
+    // El backend genera y envía el código de verificación.
+    // Todavía no se crea una cuenta activa.
+    suspend fun iniciarRegistro(
+        nombre: String,
+        correo: String,
+        password: String
+    ): InicioRegistro {
+
+        return request(
+
+            // Mutación definida por el backend
             document = """
-                mutation LoginAndroid(${'$'}correo: String!, ${'$'}password: String!) {
-                    login(correo: ${'$'}correo, password: ${'$'}password) { token usuario { id nombre correo } }
+                mutation IniciarRegistro(
+                    ${'$'}input: IniciarRegistroInput!
+                ) {
+                    iniciarRegistro(input: ${'$'}input) {
+                        aceptado
+                        expiraEnSegundos
+                        reenvioEnSegundos
+                        ticketRegistro
+                    }
                 }
             """.trimIndent(),
-            variables = mapOf("correo" to email, "password" to password),
+
+            // Campo de respuesta
+            field = "iniciarRegistro",
+
+            // Modelo de respuesta
+            type = InicioRegistro::class.java,
+
+            // No requiere autenticación
+            token = null,
+
+            // Variables enviadas al servidor
+            variables = mapOf(
+                "input" to mapOf(
+                    "nombre" to nombre.trim(),
+                    "correo" to correo.trim().lowercase(),
+                    "password" to password
+                )
+            )
+        )
+    }
+
+
+    // ==========================
+    // VERIFICAR CORREO
+    // ==========================
+
+    // Valida el código recibido por correo.
+    // Si es correcto, el backend completa el registro.
+    suspend fun verificarCorreo(
+        correo: String,
+        ticketRegistro: String,
+        codigo: String
+    ): ResultadoRegistro {
+
+        return request(
+
+            // Mutación de verificación
+            document = """
+                mutation VerificarCorreo(
+                    ${'$'}correo: String!,
+                    ${'$'}ticketRegistro: String!,
+                    ${'$'}codigo: String!
+                ) {
+                    verificarCorreo(
+                        correo: ${'$'}correo,
+                        ticketRegistro: ${'$'}ticketRegistro,
+                        codigo: ${'$'}codigo
+                    ) {
+                        aceptado
+                    }
+                }
+            """.trimIndent(),
+
+            field = "verificarCorreo",
+
+            type = ResultadoRegistro::class.java,
+
+            // No requiere una sesión activa
+            token = null,
+
+            // Datos necesarios para verificar el registro
+            variables = mapOf(
+                "correo" to correo.trim().lowercase(),
+                "ticketRegistro" to ticketRegistro,
+                "codigo" to codigo
+            )
+        )
+    }
+
+
+    // ==========================
+    // REENVIAR CÓDIGO
+    // ==========================
+
+    // Solicita un nuevo código de verificación.
+    // El backend invalida el código anterior.
+    suspend fun reenviarCodigoVerificacion(
+        ticketRegistro: String
+    ): EnvioCodigoCuenta {
+
+        return request(
+
+            document = """
+                mutation ReenviarCodigoVerificacion(
+                    ${'$'}ticketRegistro: String!
+                ) {
+                    reenviarCodigoVerificacion(
+                        ticketRegistro: ${'$'}ticketRegistro
+                    ) {
+                        aceptado
+                        expiraEnSegundos
+                        reenvioEnSegundos
+                    }
+                }
+            """.trimIndent(),
+
+            field = "reenviarCodigoVerificacion",
+
+            type = EnvioCodigoCuenta::class.java,
+
+            // Operación pública
+            token = null,
+
+            // Identificador temporal del registro
+            variables = mapOf(
+                "ticketRegistro" to ticketRegistro
+            )
+        )
+    }
+
+
+    // ==========================
+    // INICIAR SESIÓN
+    // ==========================
+
+    // Función existente de autenticación.
+    // También es utilizada por el acceso biométrico.
+    suspend fun login(
+        email: String,
+        password: String
+    ): PawlySession {
+
+        val result = request(
+
+            document = """
+                mutation LoginAndroid(
+                    ${'$'}correo: String!,
+                    ${'$'}password: String!
+                ) {
+                    login(
+                        correo: ${'$'}correo,
+                        password: ${'$'}password
+                    ) {
+                        token
+                        usuario {
+                            id
+                            nombre
+                            correo
+                        }
+                    }
+                }
+            """.trimIndent(),
+
+            variables = mapOf(
+                "correo" to email,
+                "password" to password
+            ),
+
             field = "login",
+
             type = PawlySession::class.java
         )
-        require(result.token.isNotBlank() && result.usuario.id.isNotBlank())
+
+        // Verifica que la sesión recibida sea válida
+        require(
+            result.token.isNotBlank() &&
+                    result.usuario.id.isNotBlank()
+        )
+
         return result
     }
 
+
+    // ==========================
+    // CERRAR SESIÓN
+    // ==========================
+
+    // Revoca la sesión actual en el backend.
     suspend fun logout(token: String) {
-        request("mutation LogoutAndroid { logout }", "logout", Boolean::class.javaObjectType, token)
+
+        request(
+            document = "mutation LogoutAndroid { logout }",
+            field = "logout",
+            type = Boolean::class.javaObjectType,
+            token = token
+        )
     }
 
+
+    // ==========================
+    // SOLICITUD GENÉRICA GRAPHQL
+    // ==========================
+
+    // Función reutilizable para todas las
+    // queries y mutations del backend.
     suspend fun <T> request(
+
+        // Documento GraphQL
         document: String,
+
+        // Campo esperado en la respuesta
         field: String,
+
+        // Modelo Kotlin de respuesta
         type: Class<T>,
+
+        // Token opcional
         token: String? = null,
+
+        // Variables de la operación
         variables: Map<String, Any?> = emptyMap()
+
     ): T {
-        val url = endpoint ?: throw PawlyGraphQlError("CONFIGURATION")
-        val response = service.execute(url, token?.let { "Bearer $it" }, GraphQlRequest(document, variables))
+
+        // Comprueba la configuración del servidor
+        val url = endpoint
+            ?: throw PawlyGraphQlError("CONFIGURATION")
+
+        // Ejecuta la solicitud HTTP
+        val response = service.execute(
+            url,
+            token?.let { "Bearer $it" },
+            GraphQlRequest(document, variables)
+        )
+
+
+        // ==========================
+        // ERRORES HTTP
+        // ==========================
+
         if (!response.isSuccessful) {
+
+            // Obtiene un tiempo de espera si HTTP lo incluye
+            val retryAfter = response.headers()["Retry-After"]
+                ?.toIntOrNull()
+
+            // Libera los recursos de la respuesta
             response.errorBody()?.close()
-            throw PawlyGraphQlError(when (response.code()) {
-                401 -> "UNAUTHENTICATED"
-                403 -> "FORBIDDEN"
-                else -> null
-            })
+
+            // Identifica el código HTTP recibido
+            throw PawlyGraphQlError(
+
+                code = when (response.code()) {
+
+                    401 -> "UNAUTHENTICATED"
+
+                    403 -> "FORBIDDEN"
+
+                    429 -> "RATE_LIMITED"
+
+                    503 -> "SERVICE_UNAVAILABLE"
+
+                    else -> null
+                },
+
+                retryAfter = retryAfter
+            )
         }
-        val body = response.body() ?: throw PawlyGraphQlError(null)
-        val error = body.getAsJsonArray("errors")?.firstOrNull()?.asJsonObject
-        if (error != null) throw PawlyGraphQlError(error.getAsJsonObject("extensions")?.get("code")?.asString)
-        val data = body.getAsJsonObject("data")?.get(field) ?: throw PawlyGraphQlError(null)
-        return gson.fromJson(data, type) ?: throw PawlyGraphQlError(null)
+
+
+        // ==========================
+        // RESPUESTA DEL SERVIDOR
+        // ==========================
+
+        val body = response.body()
+            ?: throw PawlyGraphQlError(null)
+
+
+        // ==========================
+        // ERRORES GRAPHQL
+        // ==========================
+
+        // GraphQL puede devolver errores
+        // incluso cuando HTTP responde con 200.
+        val error = body
+            .get("errors")
+            ?.takeIf { it.isJsonArray }
+            ?.asJsonArray
+            ?.firstOrNull()
+            ?.takeIf { it.isJsonObject }
+            ?.asJsonObject
+
+        if (error != null) {
+
+            // Información adicional del error
+            val extensions = error
+                .get("extensions")
+                ?.takeIf { it.isJsonObject }
+                ?.asJsonObject
+
+            // Código de error del backend
+            val code = extensions
+                ?.get("code")
+                ?.takeIf { it.isJsonPrimitive }
+                ?.asString
+
+            // Tiempo de espera para reintentar
+            val retryAfter = extensions
+                ?.get("retryAfter")
+                ?.takeIf { it.isJsonPrimitive }
+                ?.asString
+                ?.toIntOrNull()
+
+            // Envía el error al ViewModel
+            throw PawlyGraphQlError(
+                code = code,
+                retryAfter = retryAfter
+            )
+        }
+
+
+        // ==========================
+        // PROCESAR DATOS
+        // ==========================
+
+        // Comprueba que exista un objeto data válido
+        val dataObject = body
+            .get("data")
+            ?.takeIf { it.isJsonObject }
+            ?.asJsonObject
+            ?: throw PawlyGraphQlError(null)
+
+        // Obtiene el resultado solicitado
+        val data = dataObject
+            .get(field)
+            ?.takeUnless { it.isJsonNull }
+            ?: throw PawlyGraphQlError(null)
+
+        // Convierte el JSON en el modelo Kotlin
+        return gson.fromJson(data, type)
+            ?: throw PawlyGraphQlError(null)
     }
 }
