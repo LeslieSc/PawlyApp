@@ -25,8 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -34,7 +37,13 @@ import java.io.File
 import kotlin.math.roundToInt
 
 @Composable
-internal fun DocumentPreview(title: String, file: File, isPdf: Boolean, onDismiss: () -> Unit) {
+internal fun DocumentPreview(
+    title: String,
+    file: File,
+    isPdf: Boolean,
+    privateImage: Boolean = false,
+    onDismiss: () -> Unit
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, maxLines = 2) },
@@ -42,8 +51,16 @@ internal fun DocumentPreview(title: String, file: File, isPdf: Boolean, onDismis
             if (isPdf) {
                 PdfPreview(file)
             } else {
+                // La firma del tutor puede reemplazarse y no debe dejar copias en la caché.
+                val context = LocalContext.current
+                val model = if (privateImage) remember(context, file) {
+                    ImageRequest.Builder(context).data(file)
+                        .memoryCachePolicy(CachePolicy.DISABLED)
+                        .diskCachePolicy(CachePolicy.DISABLED)
+                        .build()
+                } else file
                 SubcomposeAsyncImage(
-                    model = file,
+                    model = model,
                     contentDescription = title,
                     modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
                     contentScale = ContentScale.Fit,

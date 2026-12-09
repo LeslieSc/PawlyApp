@@ -15,6 +15,7 @@ import com.google.gson.Gson
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.OutputStream
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -128,37 +129,59 @@ internal class HealthRepository(private val context: Context, account: String) {
         require(strokes.any { it.size > 1 }) { "Dibuja la firma del veterinario." }
         val fileName = "$id.png"
         writeFile(fileName) { file ->
-            val bitmap = Bitmap.createBitmap(900, 450, Bitmap.Config.ARGB_8888)
-            try {
-                val canvas = Canvas(bitmap)
-                canvas.drawColor(Color.WHITE)
-                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.BLACK
-                    strokeWidth = 7f
-                    strokeCap = Paint.Cap.ROUND
-                }
-                val inset = paint.strokeWidth
-                strokes.forEach { stroke ->
-                    stroke.zipWithNext().forEach { (start, end) ->
-                        canvas.drawLine(
-                            inset + start.x * (bitmap.width - 2 * inset),
-                            inset + start.y * (bitmap.height - 2 * inset),
-                            inset + end.x * (bitmap.width - 2 * inset),
-                            inset + end.y * (bitmap.height - 2 * inset),
-                            paint
-                        )
-                    }
-                }
-                file.outputStream().use { output ->
-                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
-                        throw IOException("No se pudo guardar la firma.")
-                    }
-                }
-            } finally {
-                bitmap.recycle()
-            }
+            file.outputStream().use { writeSignature(strokes, it) }
         }
         return fileName
+    }
+
+    // Esta imagen es de la cuenta y no forma parte del historial médico ni del ZIP de Salud.
+    private val tutorSignature = AtomicFile(File(directory, "tutor-signature.png"))
+
+    fun tutorSignatureFile(): File? = tutorSignature.baseFile.takeIf { it.isFile }
+
+    /** Sustituye la firma del tutor solo después de guardar completa la nueva imagen. */
+    fun saveTutorSignature(strokes: List<List<Offset>>) {
+        require(strokes.any { it.size > 1 }) { "Dibuja la firma del tutor." }
+        ensureDirectory()
+        val output = tutorSignature.startWrite()
+        try {
+            writeSignature(strokes, output)
+            tutorSignature.finishWrite(output)
+        } catch (error: Exception) {
+            tutorSignature.failWrite(output)
+            throw error
+        }
+    }
+
+    /** Dibuja el PNG con el mismo lienzo para el tutor y el veterinario. */
+    private fun writeSignature(strokes: List<List<Offset>>, output: OutputStream) {
+        val bitmap = Bitmap.createBitmap(900, 450, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = Canvas(bitmap)
+            canvas.drawColor(Color.WHITE)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.BLACK
+                strokeWidth = 7f
+                strokeCap = Paint.Cap.ROUND
+            }
+            val inset = paint.strokeWidth
+            strokes.forEach { stroke ->
+                stroke.zipWithNext().forEach { (start, end) ->
+                    canvas.drawLine(
+                        inset + start.x * (bitmap.width - 2 * inset),
+                        inset + start.y * (bitmap.height - 2 * inset),
+                        inset + end.x * (bitmap.width - 2 * inset),
+                        inset + end.y * (bitmap.height - 2 * inset),
+                        paint
+                    )
+                }
+            }
+            if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
+                throw IOException("No se pudo guardar la firma.")
+            }
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     fun file(name: String): File {

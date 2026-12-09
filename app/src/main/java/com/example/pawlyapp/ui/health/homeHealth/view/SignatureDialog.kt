@@ -29,10 +29,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntSize
 
+/** Reutiliza el lienzo para las dos firmas y conserva el título veterinario por defecto. */
 @Composable
 internal fun SignatureDialog(
     initialStrokes: List<List<Offset>>,
     onDismiss: () -> Unit,
+    title: String = "Firma del veterinario",
     onSave: (List<List<Offset>>) -> Unit
 ) {
     val strokes = remember { mutableStateListOf<List<Offset>>().apply { addAll(initialStrokes) } }
@@ -43,7 +45,7 @@ internal fun SignatureDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Firma del veterinario") },
+        title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Dibuja la firma con el dedo. Se guardará como imagen manuscrita.")
