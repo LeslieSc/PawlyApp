@@ -1,0 +1,422 @@
+[
+  {
+    "id": 1,
+    "title": "Agua siempre a mano",
+    "description": "Deja agua limpia y fresca a su alcance y repónla a lo largo del día.",
+    "category": "Alimentación e hidratación",
+    "source": "https://www.aspca.org/pet-care/dog-care/general-dog-care"
+  },
+  {
+    "id": 2,
+    "title": "Cepilla según su pelaje",
+    "description": "Utiliza un cepillo adecuado para su tipo de pelo y desenreda con suavidad.",
+    "category": "Higiene y pelaje",
+    "source": "https://www.aspca.org/pet-care/dog-care/dog-grooming-tips"
+  },
+  {
+    "id": 3,
+    "title": "Agenda sus revisiones",
+    "description": "Lleva un calendario de citas y habla con su veterinario sobre la frecuencia que necesita.",
+    "category": "Salud preventiva",
+    "source": "https://ebusiness.avma.org/files/productdownloads/mcm-client-brochures-pet-ownership-2024.pdf"
+  },
+  {
+    "id": 4,
+    "title": "También vale una vuelta corta",
+    "description": "Elige un paseo que se ajuste a su edad, energía y condición, y déjalo descansar cuando lo necesite.",
+    "category": "Actividad física",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 5,
+    "title": "Un rincón tranquilo",
+    "description": "Prepara un lugar de descanso donde pueda apartarse sin que nadie lo siga o lo moleste.",
+    "category": "Bienestar emocional",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 6,
+    "title": "Medicinas fuera de alcance",
+    "description": "Guarda los medicamentos y suplementos en un mueble cerrado que tu perro no pueda abrir.",
+    "category": "Seguridad y cuidados en casa",
+    "source": "https://avma.org/resources/pet-owners/petcare/household-hazards"
+  },
+  {
+    "id": 7,
+    "title": "Lava los platos",
+    "description": "Lava con frecuencia sus recipientes de comida y agua, y enjuágalos bien.",
+    "category": "Alimentación e hidratación",
+    "source": "https://www.aspca.org/pet-care/dog-care/general-dog-care"
+  },
+  {
+    "id": 8,
+    "title": "Revisa sus patitas",
+    "description": "Al volver del paseo, mira entre los dedos y las almohadillas para detectar suciedad o irritaciones.",
+    "category": "Higiene y pelaje",
+    "source": "https://www.aspca.org/pet-care/dog-care/dog-grooming-tips"
+  },
+  {
+    "id": 9,
+    "title": "Ten sus vacunas a mano",
+    "description": "Guarda las fechas de vacunación para poder consultarlas en la siguiente visita.",
+    "category": "Salud preventiva",
+    "source": "https://ebusiness.avma.org/files/productdownloads/mcm-client-brochures-pet-ownership-2024.pdf"
+  },
+  {
+    "id": 10,
+    "title": "Dale tiempo para olfatear",
+    "description": "Durante el paseo, deja que explore con la nariz en lugares seguros sin apresurarlo.",
+    "category": "Actividad física",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 11,
+    "title": "Tiempo de calidad",
+    "description": "Dedica unos minutos a un juego que disfruten juntos y deja que la sesión termine con calma.",
+    "category": "Bienestar emocional",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 12,
+    "title": "Protege los cables",
+    "description": "Usa fundas o bloquea el acceso a los cables que queden cerca del suelo.",
+    "category": "Seguridad y cuidados en casa",
+    "source": "https://avma.org/resources/pet-owners/petcare/household-hazards"
+  },
+  {
+    "id": 13,
+    "title": "Mide su porción",
+    "description": "Usa la misma taza medidora o una báscula para servir la cantidad que acordaste con su veterinario.",
+    "category": "Alimentación e hidratación",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 14,
+    "title": "Haz del aseo algo positivo",
+    "description": "Acostúmbralo a que le toques las patas con sesiones breves y recompensas cuando esté tranquilo.",
+    "category": "Higiene y pelaje",
+    "source": "https://www.aspca.org/pet-care/dog-care/dog-grooming-tips"
+  },
+  {
+    "id": 15,
+    "title": "Consulta por prevención de parásitos",
+    "description": "Pregunta qué plan es adecuado según su edad, el lugar donde viven y sus salidas.",
+    "category": "Salud preventiva",
+    "source": "https://ebusiness.avma.org/files/productdownloads/mcm-client-brochures-pet-ownership-2024.pdf"
+  },
+  {
+    "id": 16,
+    "title": "Juega a buscar",
+    "description": "Alterna las caminatas con juegos cortos de buscar un juguete que conozca.",
+    "category": "Actividad física",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 17,
+    "title": "Celebra lo que hace bien",
+    "description": "Recompensa los comportamientos que quieres fomentar con algo que tu perro disfrute.",
+    "category": "Bienestar emocional",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 18,
+    "title": "Recoge objetos pequeños",
+    "description": "Levanta baterías, monedas y piezas de juguetes que pueda morder o tragar.",
+    "category": "Seguridad y cuidados en casa",
+    "source": "https://avma.org/resources/pet-owners/petcare/household-hazards"
+  },
+  {
+    "id": 19,
+    "title": "La comida también se ajusta a su edad",
+    "description": "Consulta qué alimento completo corresponde a su etapa de vida y a su nivel de actividad.",
+    "category": "Alimentación e hidratación",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 20,
+    "title": "Usa champú para perros",
+    "description": "Cuando toque bañarlo, elige un producto para perros y enjuaga bien para retirar los residuos.",
+    "category": "Higiene y pelaje",
+    "source": "https://www.aspca.org/pet-care/dog-care/dog-grooming-tips"
+  },
+  {
+    "id": 21,
+    "title": "Incluye su boca en la rutina",
+    "description": "Pide al veterinario que te muestre cómo acostumbrarlo al cepillado dental.",
+    "category": "Salud preventiva",
+    "source": "https://www.avma.org/petdental"
+  },
+  {
+    "id": 22,
+    "title": "Evita la hora más calurosa",
+    "description": "En días de calor, prefiere salir temprano o cuando baje la temperatura.",
+    "category": "Actividad física",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 23,
+    "title": "Turna sus juguetes",
+    "description": "Cambia algunos juguetes de sitio o vuelve a sacar uno conocido para despertar su curiosidad.",
+    "category": "Bienestar emocional",
+    "source": "https://vcahospitals.com/know-your-pet/enriching-your-pets-environment-with-their-food"
+  },
+  {
+    "id": 24,
+    "title": "Cierra el bote de basura",
+    "description": "Usa una tapa firme o deja el bote detrás de una puerta cerrada.",
+    "category": "Seguridad y cuidados en casa",
+    "source": "https://avma.org/resources/pet-owners/petcare/household-hazards"
+  },
+  {
+    "id": 25,
+    "title": "Los premios también cuentan",
+    "description": "Considera las golosinas dentro de su alimentación diaria, incluso las que usas para entrenar.",
+    "category": "Alimentación e hidratación",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 26,
+    "title": "Cuida sus orejas",
+    "description": "Observa si sus orejas se ven limpias. Si notas un cambio, consulta cómo revisarlas sin lastimarlo.",
+    "category": "Higiene y pelaje",
+    "source": "https://www.aspca.org/pet-care/dog-care/dog-grooming-tips"
+  },
+  {
+    "id": 27,
+    "title": "Registra su peso",
+    "description": "Anota su peso en las revisiones para conversar con su veterinario sobre cambios a lo largo del tiempo.",
+    "category": "Salud preventiva",
+    "source": "https://ebusiness.avma.org/files/productdownloads/mcm-client-brochures-pet-ownership-2024.pdf"
+  },
+  {
+    "id": 28,
+    "title": "Supervisa los juegos en el agua",
+    "description": "Si disfruta nadar, acompáñalo de cerca y deja que salga y descanse cuando quiera.",
+    "category": "Actividad física",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 29,
+    "title": "Respeta el espacio que pide",
+    "description": "Si se aleja durante una caricia o un encuentro, permite que decida si quiere volver.",
+    "category": "Bienestar emocional",
+    "source": "https://www.cdc.gov/healthy-pets/about/dogs.html"
+  },
+  {
+    "id": 30,
+    "title": "Cuidado con los limpiadores",
+    "description": "Lee sus etiquetas y mantén al perro alejado de la zona durante la limpieza, según las instrucciones del producto.",
+    "category": "Seguridad y cuidados en casa",
+    "source": "https://avma.org/resources/pet-owners/petcare/household-hazards"
+  },
+  {
+    "id": 31,
+    "title": "Cambia el alimento poco a poco",
+    "description": "Si toca hacer un cambio de dieta, pregunta al veterinario cómo introducir la nueva comida de forma gradual.",
+    "category": "Alimentación e hidratación",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 32,
+    "title": "Revisa el largo de las uñas",
+    "description": "Pide a un profesional que te enseñe a cortarlas si tienes dudas o si tu perro se mueve mucho.",
+    "category": "Higiene y pelaje",
+    "source": "https://www.aspca.org/pet-care/dog-care/dog-grooming-tips"
+  },
+  {
+    "id": 33,
+    "title": "Lleva preguntas a la consulta",
+    "description": "Anota dudas o cambios de hábitos antes de la visita para que no se te olviden.",
+    "category": "Salud preventiva",
+    "source": "https://ebusiness.avma.org/files/productdownloads/mcm-client-brochures-pet-ownership-2024.pdf"
+  },
+  {
+    "id": 34,
+    "title": "Aumenta el esfuerzo poco a poco",
+    "description": "Si va a hacer más ejercicio que de costumbre, empieza con sesiones moderadas y aumenta gradualmente.",
+    "category": "Actividad física",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 35,
+    "title": "Esconde parte de su comida",
+    "description": "Usa una parte de su porción habitual en un juego de olfato sencillo y supervisado.",
+    "category": "Bienestar emocional",
+    "source": "https://vcahospitals.com/know-your-pet/enriching-your-pets-environment-with-their-food"
+  },
+  {
+    "id": 36,
+    "title": "Revisa las plantas de casa",
+    "description": "Antes de incorporar una planta, comprueba si es segura para perros y ubica las peligrosas fuera de su alcance.",
+    "category": "Seguridad y cuidados en casa",
+    "source": "https://avma.org/resources/pet-owners/petcare/household-hazards"
+  },
+  {
+    "id": 37,
+    "title": "Guarda el alimento en un lugar seco",
+    "description": "Mantén el envase bien cerrado y conserva la etiqueta para poder revisar sus indicaciones.",
+    "category": "Alimentación e hidratación",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 38,
+    "title": "Separa los nudos con paciencia",
+    "description": "No tires del pelo enredado. Si un nudo está pegado a la piel, pide ayuda a un profesional.",
+    "category": "Higiene y pelaje",
+    "source": "https://www.aspca.org/pet-care/dog-care/dog-grooming-tips"
+  },
+  {
+    "id": 39,
+    "title": "Identificación al día",
+    "description": "Comprueba que sus datos de identificación estén actualizados, especialmente si cambias de teléfono.",
+    "category": "Salud preventiva",
+    "source": "https://ebusiness.avma.org/files/productdownloads/mcm-client-brochures-pet-ownership-2024.pdf"
+  },
+  {
+    "id": 40,
+    "title": "Cambia el recorrido",
+    "description": "Prueba una ruta tranquila diferente para que pueda explorar nuevos olores y texturas.",
+    "category": "Actividad física",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 41,
+    "title": "Presenta novedades sin prisa",
+    "description": "Deja que se acerque a un objeto nuevo a su ritmo y pueda alejarse cuando quiera.",
+    "category": "Bienestar emocional",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 42,
+    "title": "Supervisa a niños y mascotas",
+    "description": "Acompaña siempre a los niños pequeños cuando estén con el perro, incluso si ya se conocen.",
+    "category": "Seguridad y cuidados en casa",
+    "source": "https://www.cdc.gov/healthy-pets/about/dogs.html"
+  },
+  {
+    "id": 43,
+    "title": "Lleva agua a los paseos",
+    "description": "Prepara un recipiente portátil para ofrecerle agua en las pausas, especialmente si hace calor.",
+    "category": "Alimentación e hidratación",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 44,
+    "title": "Elige un piso firme para bañarlo",
+    "description": "Usa una base antideslizante para que pueda mantener el equilibrio durante el baño.",
+    "category": "Higiene y pelaje",
+    "source": "https://www.aspca.org/pet-care/dog-care/dog-grooming-tips"
+  },
+  {
+    "id": 45,
+    "title": "Consulta antes de un viaje",
+    "description": "Si viajarán juntos, revisa con su veterinario los cuidados y documentos que pueda necesitar.",
+    "category": "Salud preventiva",
+    "source": "https://ebusiness.avma.org/files/productdownloads/mcm-client-brochures-pet-ownership-2024.pdf"
+  },
+  {
+    "id": 46,
+    "title": "Planea descansos entre juegos",
+    "description": "Ofrece pausas entre rondas de juego, sobre todo si el día está caluroso.",
+    "category": "Actividad física",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 47,
+    "title": "Mantén rutinas predecibles",
+    "description": "En días agitados, intenta conservar horarios habituales de descanso, comida y salidas.",
+    "category": "Bienestar emocional",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 48,
+    "title": "Comprueba puertas y rejas",
+    "description": "Revisa cierres y huecos del patio antes de dejar que salga.",
+    "category": "Seguridad y cuidados en casa",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 49,
+    "title": "Come con calma",
+    "description": "Ofrécele un lugar tranquilo para comer y evita molestarlo mientras está frente a su plato.",
+    "category": "Alimentación e hidratación",
+    "source": "https://www.cdc.gov/healthy-pets/about/dogs.html"
+  },
+  {
+    "id": 50,
+    "title": "Lava la manta donde duerme",
+    "description": "Lava sus cobijas con regularidad y sécalas bien antes de ponerlas otra vez en su cama.",
+    "category": "Higiene y pelaje",
+    "source": "https://www.aspca.org/pet-care/dog-care/general-dog-care"
+  },
+  {
+    "id": 51,
+    "title": "Cuida sus dientes mientras juega",
+    "description": "Elige juguetes para su tamaño y consulta al veterinario si tienes dudas sobre qué puede masticar.",
+    "category": "Salud preventiva",
+    "source": "https://www.avma.org/petdental"
+  },
+  {
+    "id": 52,
+    "title": "También se puede jugar dentro",
+    "description": "Cuando el clima complique el paseo, prepara una búsqueda sencilla en un espacio despejado de casa.",
+    "category": "Actividad física",
+    "source": "https://vcahospitals.com/know-your-pet/enriching-your-pets-environment-with-their-food"
+  },
+  {
+    "id": 53,
+    "title": "Practica en ratos breves",
+    "description": "Haz sesiones de entrenamiento cortas con señales simples y un ambiente tranquilo.",
+    "category": "Bienestar emocional",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 54,
+    "title": "Revisa sus juguetes",
+    "description": "Retira los juguetes con piezas desprendidas o daños que le permitan tragarse un trozo.",
+    "category": "Seguridad y cuidados en casa",
+    "source": "https://avma.org/resources/pet-owners/petcare/household-hazards"
+  },
+  {
+    "id": 55,
+    "title": "De la mesa a su plato, mejor no",
+    "description": "Acuerda en casa que nadie le ofrezca restos de comida sin comprobar primero que sean adecuados.",
+    "category": "Alimentación e hidratación",
+    "source": "https://avma.org/resources/pet-owners/petcare/household-hazards"
+  },
+  {
+    "id": 56,
+    "title": "Revisa el pelaje durante el cepillado",
+    "description": "Aprovecha el momento para observar si ves parásitos o cambios nuevos en la piel.",
+    "category": "Higiene y pelaje",
+    "source": "https://www.aspca.org/pet-care/dog-care/dog-grooming-tips"
+  },
+  {
+    "id": 57,
+    "title": "Adapta sus cuidados conforme crece",
+    "description": "Cuando cambie de etapa de vida, revisa con su veterinario si hay que ajustar sus rutinas.",
+    "category": "Salud preventiva",
+    "source": "https://ebusiness.avma.org/files/productdownloads/mcm-client-brochures-pet-ownership-2024.pdf"
+  },
+  {
+    "id": 58,
+    "title": "Elige compañeros compatibles",
+    "description": "Si juega con otros perros, supervisa el encuentro y permite que se retire cuando quiera.",
+    "category": "Actividad física",
+    "source": "https://avs.nparks.gov.sg/pets/caring-for-a-pet/dog/"
+  },
+  {
+    "id": 59,
+    "title": "Permite que duerma tranquilo",
+    "description": "Acuerda con quienes viven en casa que no lo despierten ni lo molesten cuando descansa.",
+    "category": "Bienestar emocional",
+    "source": "https://www.cdc.gov/healthy-pets/about/dogs.html"
+  },
+  {
+    "id": 60,
+    "title": "Ten a mano un contacto veterinario",
+    "description": "Guarda el número de tu clínica y el de un servicio de urgencias donde puedas encontrarlos rápidamente.",
+    "category": "Seguridad y cuidados en casa",
+    "source": "https://avma.org/resources/pet-owners/petcare/household-hazards"
+  }
+]

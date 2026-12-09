@@ -247,7 +247,9 @@ object WalkStorage {
                     "distanceKm"
                 ),
 
-                image = json.optString("image")
+                image = json.optString("image"),
+                // Los recordatorios ya guardan este ID. Los paseos sin vínculo se leen igual.
+                petId = json.optString("petId").takeIf { !json.isNull("petId") && it.isNotBlank() }
             )
 
             result.add(walk)
