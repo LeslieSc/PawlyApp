@@ -1,5 +1,6 @@
 package com.example.pawlyapp.ui.home.view
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,9 +13,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Spa
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -22,6 +31,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,11 +44,71 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.pawlyapp.ui.home.model.DailyCareTip
 import com.example.pawlyapp.ui.home.model.Tip
+
+/** Presenta el consejo local con su categoría y permite consultar su fuente al tocar el enlace. */
+@Composable
+internal fun DailyTipCard(tip: DailyCareTip?) {
+    val colors = MaterialTheme.colorScheme
+    val links = LocalUriHandler.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = colors.primaryContainer,
+        contentColor = colors.onSurface
+    ) {
+        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SectionTitle("Consejo del día")
+                HomeSubtitle("Pequeños cuidados, grandes huellitas", style = MaterialTheme.typography.bodyMedium)
+            }
+            // La transición acompaña el cambio de fecha sin volver a descargar el consejo.
+            Crossfade(targetState = tip, label = "Consejo diario") { current ->
+                if (current == null) {
+                    Text("El consejo aún no está disponible.", style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    val symbol = when (current.category) {
+                        "Alimentación e hidratación" -> Icons.Default.Restaurant
+                        "Higiene y pelaje" -> Icons.Default.Spa
+                        "Salud preventiva" -> Icons.Default.MedicalServices
+                        "Actividad física" -> Icons.AutoMirrored.Filled.DirectionsWalk
+                        "Bienestar emocional" -> Icons.Default.Favorite
+                        "Seguridad y cuidados en casa" -> Icons.Default.Home
+                        else -> Icons.Default.Pets
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        // La casita y los demás símbolos conservan contraste sobre la tarjeta morada.
+                        Surface(shape = RoundedCornerShape(10.dp), color = colors.surface) {
+                            Icon(symbol, null, Modifier.padding(7.dp).size(17.dp), tint = colors.primary)
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            HomeSubtitle(current.category, style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                current.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.homeTitleColor
+                            )
+                            Text(current.description, style = MaterialTheme.typography.bodyMedium)
+                            if (current.category == "Salud preventiva") {
+                                Text("Consulta con su veterinario.", style = MaterialTheme.typography.bodySmall)
+                            }
+                            TextButton(onClick = { links.openUri(current.source) }, contentPadding = PaddingValues()) {
+                                Text("Consultar fuente", color = colors.primary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun TipCard(

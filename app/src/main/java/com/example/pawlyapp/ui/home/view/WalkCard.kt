@@ -1,4 +1,3 @@
-
 package com.example.pawlyapp.ui.home.view
 
 import androidx.compose.foundation.background
@@ -6,43 +5,37 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsWalk
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Timer
-
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-
 import androidx.compose.runtime.Composable
-
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-
 import coil.compose.AsyncImage
-
 import com.example.pawlyapp.ui.home.model.Walk
-
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -50,208 +43,72 @@ import kotlin.math.roundToInt
 // TARJETA DE PASEO
 // ========================================
 
+/** Reutilizada en el carrusel y en el historial. Presenta lo guardado, incluidos los paseos de cero pasos. */
 @Composable
-fun WalkCard(
-    walk: Walk,
-    modifier: Modifier = Modifier,
-    featured: Boolean = false
-) {
-
+internal fun WalkCard(walk: Walk, photoUrl: String?, modifier: Modifier = Modifier) {
     // Distancia formateada correctamente
-    val distanceText = formatWalkDistance(
-        walk.distanceKm
-    )
+    val distanceText = formatWalkDistance(walk.distanceKm)
+    val duration = walk.durationText.takeIf(String::isNotBlank) ?: "${walk.durationMin} min"
+    val colors = MaterialTheme.colorScheme
 
-    ElevatedCard(
-        modifier = if (featured) {
-            modifier.fillMaxWidth()
-        } else {
-            modifier.width(215.dp)
-        },
-
-        shape = RoundedCornerShape(
-            if (featured) 24.dp else 20.dp
-        ),
-
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-
-        elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = 3.dp
-        )
-    ) {
-
-        Column {
-
-            // =================================
-            // IMAGEN DEL PASEO
-            // =================================
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(
-                        if (featured) {
-                            210.dp
-                        } else {
-                            125.dp
-                        }
-                    )
-                    .clipToBounds()
-                    .background(MaterialTheme.colorScheme.primary)
+    Surface(modifier, shape = RoundedCornerShape(18.dp), color = colors.surface) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-
-                // Mostrar imagen si existe
-                if (walk.image.isNotBlank()) {
-
-                    AsyncImage(
-                        model = walk.image,
-                        contentDescription =
-                            "Paseo de ${walk.petName}",
-
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .scale(1.18f),
-
-                        contentScale = ContentScale.Crop
-                    )
-                }
-
-                // Capa oscura para leer el texto
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color.Transparent,
-                                    MaterialTheme.colorScheme.scrim.copy(
-                                        alpha = 0.65f
-                                    )
-                                )
-                            )
-                        )
-                )
-
-                // =================================
-                // NOMBRE Y FECHA
-                // =================================
-
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(16.dp)
-                ) {
-
+                // IMAGEN DEL PASEO: el enlace llega de la mascota que coincide con el ID guardado.
+                HomePetPhoto(photoUrl, walk.petName.takeIf { walk.petId != null }, Modifier.size(48.dp))
+                // NOMBRE Y FECHA: la hora se omite en los registros que solo guardan el día.
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = walk.petName,
-
-                        style = if (featured) {
-                            MaterialTheme.typography
-                                .headlineSmall
-                        } else {
-                            MaterialTheme.typography
-                                .titleMedium
-                        },
-
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        walk.petName.takeIf(String::isNotBlank) ?: "Paseo",
+                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                        color = colors.homeTitleColor
                     )
-
-                    Text(
-                        text = formatPetDate(
-                            walk.date,
-                            withTime = featured
-                        ),
-
-                        style = MaterialTheme.typography
-                            .bodySmall,
-
-                        color = Color.White
+                    HomeSubtitle(
+                        formatWalkDate(walk.date),
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
-
-            // =================================
-            // PASEO MAS RECIENTE
-            // =================================
-
-            if (featured) {
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 18.dp),
-
-                    horizontalArrangement =
-                        Arrangement.SpaceEvenly
-                ) {
-
-                    // PASOS
-                    WalkStat(
-                        icon = Icons.Default.DirectionsWalk,
-
-                        value = String.format(
-                            Locale.getDefault(),
-                            "%,d",
-                            walk.steps
-                        ),
-
-                        label = "pasos"
-                    )
-
-                    // DISTANCIA CORREGIDA
-                    WalkStat(
-                        icon = Icons.Default.LocationOn,
-                        value = distanceText,
-                        label = "distancia"
-                    )
-
-                    // TIEMPO
-                    WalkStat(
-                        icon = Icons.Default.Timer,
-                        value = walk.durationText,
-                        label = "tiempo"
-                    )
-                }
-
-            } else {
-
-                // =================================
-                // TARJETAS DE PASEOS ANTERIORES
-                // =================================
-
-                Column(
-                    modifier = Modifier.padding(14.dp)
-                ) {
-
-                    Text(
-                        text = String.format(
-                            Locale.getDefault(),
-                            "%,d pasos",
-                            walk.steps
-                        ),
-
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(4.dp)
-                    )
-
-                    // Distancia y tiempo formateados
-                    Text(
-                        text = "$distanceText · ${walk.durationText}",
-
-                        style = MaterialTheme.typography
-                            .bodySmall,
-
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                // PASOS
+                WalkStat(Icons.AutoMirrored.Filled.DirectionsWalk, formatHomeNumber(walk.steps.toLong()), "pasos", Modifier.weight(1f))
+                // DISTANCIA CORREGIDA
+                WalkStat(Icons.Default.LocationOn, distanceText, "distancia", Modifier.weight(1f))
+                // TIEMPO
+                WalkStat(Icons.Default.Timer, duration, "duración", Modifier.weight(1f))
             }
+        }
+    }
+}
+
+/** Foto privada registrada por el dueño. Una carga fallida conserva la misma huella del tema. */
+@Composable
+internal fun HomePetPhoto(
+    url: String?, name: String?, modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(14.dp)
+) {
+    val colors = MaterialTheme.colorScheme
+    val photoUrl = url?.trim()?.takeIf { it.startsWith("https://", ignoreCase = true) }
+    var loaded by remember(photoUrl) { mutableStateOf(false) }
+    Box(
+        modifier.clip(shape).background(colors.secondaryContainer),
+        contentAlignment = Alignment.Center
+    ) {
+        // Mostrar imagen si existe; durante la carga y si falla se conserva el marcador.
+        if (!loaded) {
+            Icon(Icons.Default.Pets, null, Modifier.size(24.dp), tint = colors.onSecondaryContainer)
+        }
+        if (photoUrl != null) {
+            AsyncImage(
+                model = photoUrl,
+                contentDescription = if (loaded && name != null) "Fotografía de $name" else null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                onSuccess = { loaded = true },
+                onError = { loaded = false }
+            )
         }
     }
 }
@@ -260,44 +117,23 @@ fun WalkCard(
 // COMPONENTE DE ESTADISTICAS
 // ========================================
 
+/** Cada cifra se destaca en negrita y conserva su unidad y su nombre accesible. */
 @Composable
-private fun WalkStat(
-    icon: ImageVector,
-    value: String,
-    label: String
-) {
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-
-        verticalArrangement =
-            Arrangement.spacedBy(3.dp)
+private fun WalkStat(icon: ImageVector, value: String, label: String, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier.semantics { contentDescription = "$label: $value" },
+        shape = RoundedCornerShape(9.dp),
+        color = colors.surfaceContainer
     ) {
-
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary
-        )
-
-        Text(
-            text = value,
-
-            style = MaterialTheme.typography
-                .titleMedium,
-
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        Text(
-            text = label,
-
-            style = MaterialTheme.typography
-                .bodySmall,
-
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Column(
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Icon(icon, contentDescription = null, Modifier.size(16.dp), tint = colors.primary)
+            Text(value, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+        }
     }
 }
 
@@ -305,30 +141,14 @@ private fun WalkStat(
 // FORMATEAR DISTANCIA DEL PASEO
 // ========================================
 
-private fun formatWalkDistance(
-    distanceKm: Double
-): String {
-
+private fun formatWalkDistance(distanceKm: Double): String {
     // Evitar valores invalidos
-    if (!distanceKm.isFinite() || distanceKm < 0.0) {
-        return "0 m"
-    }
+    if (!distanceKm.isFinite() || distanceKm < 0.0) return "0 m"
 
     // Menos de 10 metros: mostrar en metros
-    if (distanceKm < 0.01) {
-
-        val meters = (
-                distanceKm * 1000.0
-                ).roundToInt()
-
-        return "$meters m"
-    }
+    if (distanceKm < 0.01) return "${(distanceKm * 1000).roundToInt()} m"
 
     // A partir de 10 metros: mostrar kilometros
     // con solamente dos decimales
-    return String.format(
-        Locale.US,
-        "%.2f km",
-        distanceKm
-    )
+    return String.format(Locale.forLanguageTag("es-MX"), "%.2f km", distanceKm)
 }

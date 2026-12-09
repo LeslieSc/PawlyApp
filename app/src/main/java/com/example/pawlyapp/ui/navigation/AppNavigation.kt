@@ -350,28 +350,8 @@ private fun TabsScaffold(
                 AppRoute.Home.route
             ) {
 
-                PetsHomeView(
-
-                    // Al presionar "Iniciar paseo"
-                    // ir directamente al Tracker F04.
-                    onStartWalk = {
-
-                        navController.navigate(
-                            AppRoute.Tracker.route
-                        ) {
-
-                            popUpTo(
-                                navController.graph.startDestinationId
-                            ) {
-                                saveState = true
-                            }
-
-                            launchSingleTop = true
-
-                            restoreState = true
-                        }
-                    }
-                )
+                // Inicio presenta la actividad y el registro sigue en la pestaña de Tracker.
+                PetsHomeView()
             }
 
             // ====================================

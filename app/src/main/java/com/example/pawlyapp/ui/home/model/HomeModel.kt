@@ -1,5 +1,10 @@
 package com.example.pawlyapp.ui.home.model
 
+import com.example.pawlyapp.ui.dogids.homeDogids.model.DogIdPet
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Paseo del historial. Los registros normales de Tracker aún pueden llegar sin mascota vinculada. */
 data class Walk(
     val id: Int,
     val petName: String,
@@ -8,7 +13,8 @@ data class Walk(
     val durationMin: Int,
     val durationText: String,
     val distanceKm: Double,
-    val image: String
+    val image: String,
+    val petId: String? = null
 )
 
 data class Tip(
@@ -27,20 +33,27 @@ data class PetsHomeResponse(
 
 /**
  * Estado de la UI para la pantalla principal (Home).
- * Contiene los datos de paseos y consejos, así como los indicadores de carga inicial (isLoading),
- * actualización manual (isRefreshing) y mensajes de error (error y refreshError).
+ * Reúne la sesión visible, el historial de Tracker y los cálculos listos para la vista.
+ * Una falla de conexión en las fotos no impide consultar la actividad o el consejo local.
  */
-data class PetsHomeUiState(
-    // Indica si se está realizando la carga inicial de la pantalla (muestra el indicador de carga principal PawLoaderOverlay).
-    val isLoading: Boolean = false,
+internal data class PetsHomeUiState(
+    val ownerName: String? = null,
+    val pets: List<DogIdPet> = emptyList(),
+    val headerPet: DogIdPet? = null,
     // Indica si se está ejecutando la acción de actualización manual mediante Pull-to-Refresh.
     val isRefreshing: Boolean = false,
-    // Mensaje de error para la carga inicial (cuando falla por completo y no hay datos disponibles).
-    val error: String? = null,
     // Mensaje de error para el Pull-to-Refresh (se muestra mediante Snackbar sin borrar los datos previos).
     val refreshError: String? = null,
-    // Lista de paseos obtenidos del servidor.
     val walks: List<Walk> = emptyList(),
-    // Lista de consejos obtenidos del servidor.
-    val tips: List<Tip> = emptyList()
+    val activity: WeeklyActivity = weeklyActivity(emptyList(), LocalDate.now(), ZoneId.systemDefault()),
+    val tip: DailyCareTip? = null
+)
+
+/** Consejo local con su categoría y una referencia consultable. */
+internal data class DailyCareTip(
+    val id: Int,
+    val title: String,
+    val description: String,
+    val category: String,
+    val source: String
 )

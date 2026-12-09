@@ -1,285 +1,219 @@
-
 package com.example.pawlyapp.ui.home.viewmodel
 
 import android.app.Application
 import android.util.Log
-
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-
+import com.example.pawlyapp.ui.auth.data.SessionPreferences
+import com.example.pawlyapp.ui.dogids.homeDogids.data.DogIdRepository
+import com.example.pawlyapp.ui.dogids.homeDogids.model.DogIdPet
+import com.example.pawlyapp.ui.health.homeHealth.data.HealthRepository
+import com.example.pawlyapp.ui.home.model.DailyCareTip
 import com.example.pawlyapp.ui.home.model.PetsHomeUiState
-import com.example.pawlyapp.ui.home.model.Walk
-import com.example.pawlyapp.ui.home.network.PetsRetrofitClient
+import com.example.pawlyapp.ui.home.model.dailyCareTip
+import com.example.pawlyapp.ui.home.model.orderedWalks
+import com.example.pawlyapp.ui.home.model.weeklyActivity
 import com.example.pawlyapp.ui.tracker.storage.WalkStorage
-
+import com.google.gson.Gson
+import java.time.Duration
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-
-import retrofit2.HttpException
-import java.net.SocketTimeoutException
+import kotlinx.coroutines.withContext
 
 // ========================================
 // VIEWMODEL DE HOME
 // ========================================
 
-class PetsHomeViewModel(
-    application: Application
-) : AndroidViewModel(application) {
-
-    // ====================================
-    // API DE PAWLYAPP
-    // ====================================
-
-    private val TAG = "PetsHomeViewModel"
-
-    private val petsService =
-        PetsRetrofitClient.petsService
-
+/** Prepara la identidad, el historial y el consejo local para que la vista solo los presente. */
+internal class PetsHomeViewModel(application: Application) : AndroidViewModel(application) {
     // Contexto para leer paseos locales
-    private val appContext =
-        application.applicationContext
+    private val appContext = application.applicationContext
+    private val preferences = SessionPreferences(appContext)
+    private val petsRepository = DogIdRepository()
 
     // ====================================
     // ESTADO DE HOME
     // ====================================
 
-    private val _uiState =
-        MutableStateFlow(PetsHomeUiState())
-
-    val uiState: StateFlow<PetsHomeUiState> =
-        _uiState.asStateFlow()
-
-    // Paseos obtenidos desde la API
-    private var apiWalks: List<Walk> = emptyList()
+    private val _uiState = MutableStateFlow(PetsHomeUiState())
+    val uiState: StateFlow<PetsHomeUiState> = _uiState.asStateFlow()
+    private val reloadWalks = MutableStateFlow(0)
+    private var tips = emptyList<DailyCareTip>()
+    private var profileJob: Job? = null
+    private var account: String? = null
+    private var preferredPetId: String? = null
+    private var date = ZonedDateTime.now().toLocalDate()
+    private var zone = ZoneId.systemDefault()
 
     // ====================================
     // INICIALIZAR HOME
     // ====================================
 
     init {
-
         // Primero mostrar los paseos
         // que ya estan guardados en el telefono
-        refreshSavedWalks()
-
         // Escuchar cuando F04 guarde
         // un nuevo paseo
         viewModelScope.launch {
-
-            WalkStorage.updates.collect {
-
-                refreshSavedWalks()
+            combine(WalkStorage.updates, reloadWalks) { saved, manual -> saved to manual }
+                .collectLatest { refreshSavedWalks() }
+        }
+        viewModelScope.launch { loadDailyTips() }
+        viewModelScope.launch {
+            // La revisión en el minuto siguiente también atiende un cambio de hora o zona.
+            while (isActive) {
+                val now = ZonedDateTime.now()
+                updateDate(now)
+                val midnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+                delay(Duration.between(now, midnight).toMillis().coerceIn(1L, 60_000L))
             }
         }
-
-        // Cargar datos desde la API
-        loadPetsHome()
     }
 
-    // ====================================
-    // COMBINAR PASEOS
-    // ====================================
+    /** Al volver a la pestaña se comprueban la sesión, la fecha y posibles cambios en las mascotas. */
+    fun onVisible() {
+        updateDate(ZonedDateTime.now())
+        reloadWalks.update { it + 1 }
+        refreshProfile(manual = false)
+    }
 
-    private fun getAllWalks(): List<Walk> {
-
-        // Paseos guardados desde F04
-        val savedWalks =
-            WalkStorage.getSavedWalks(appContext)
-
-        // Obtener sus identificadores
-        val savedIds =
-            savedWalks.map { it.id }.toSet()
-
-        // Evitar duplicados con la API
-        val remoteWalks = apiWalks.filter { walk ->
-            walk.id !in savedIds
-        }
-
-        // Paseos locales primero
-        return savedWalks + remoteWalks
+    /**
+     * Actualiza Inicio mediante Pull-to-Refresh. Conserva el historial y el consejo visibles
+     * durante la petición. Si fallan las fotos, muestra el error sin borrar el contenido.
+     */
+    fun refreshPetsHome() {
+        updateDate(ZonedDateTime.now())
+        reloadWalks.update { it + 1 }
+        if (tips.isEmpty()) viewModelScope.launch { loadDailyTips() }
+        refreshProfile(manual = true)
     }
 
     // ====================================
     // ACTUALIZAR PASEOS LOCALES
     // ====================================
 
-    private fun refreshSavedWalks() {
-
-        val allWalks = getAllWalks()
-
+    /** Lee el historial original y reemplaza la lista anterior para evitar duplicados al actualizar. */
+    private suspend fun refreshSavedWalks() {
+        val saved = try {
+            withContext(Dispatchers.IO) { WalkStorage.getSavedWalks(appContext) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.w("PetsHomeViewModel", "No se pudo leer el historial local", error)
+            _uiState.update { it.copy(refreshError = "No pudimos leer tus paseos. Intenta actualizar.") }
+            return
+        }
+        val walks = orderedWalks(saved, zone)
         _uiState.update { current ->
-
             current.copy(
-                walks = allWalks
+                walks = walks,
+                activity = weeklyActivity(walks, date, zone),
+                headerPet = headerPet(current.pets, walks.mapNotNull { it.petId })
             )
         }
     }
-
-    // ====================================
-    // MANEJO DE ERRORES DE LA API
-    // ====================================
-
-    private fun handleLoadError(
-        message: String
-    ) {
-
-        // Conservar los paseos locales
-        // incluso cuando falle la API
-        val allWalks = getAllWalks()
-
-        _uiState.update { current ->
-
-            // Si tenemos contenido disponible,
-            // no bloquear Home con un error
-            val hasContent =
-                allWalks.isNotEmpty() ||
-                        current.tips.isNotEmpty()
-
-            current.copy(
-                isLoading = false,
-                walks = allWalks,
-                error = if (hasContent) {
-                    null
-                } else {
-                    message
-                }
-            )
-        }
-    }
-
-    // ====================================
-    // CARGAR HOME DESDE LA API
-    // ====================================
-
-    fun loadPetsHome() {
-
-        viewModelScope.launch {
-
-            _uiState.update { current ->
-
-                current.copy(
-                    isLoading =
-                        current.walks.isEmpty() &&
-                                current.tips.isEmpty(),
-                    error = null
-                )
-            }
-
-            try {
-
-                // Obtener paseos y consejos
-                // desde el servidor
-                val response =
-                    petsService.getPetsHome()
-
-                // Guardar paseos remotos
-                apiWalks = response.walks
-
-                // Combinar paseos remotos
-                // con los guardados en F04
-                val allWalks = getAllWalks()
-
-                _uiState.update { current ->
-
-                    current.copy(
-                        isLoading = false,
-                        error = null,
-                        walks = allWalks,
-                        tips = response.tips
-                    )
-                }
-
-            } catch (e: CancellationException) {
-
-                // Respetar la cancelacion
-                // de corrutinas
-                throw e
-
-            } catch (e: HttpException) {
-
-                Log.e(TAG, "Error HTTP en carga inicial: ${e.code()}", e)
-                handleLoadError(
-                    "No se pudo cargar la información (${e.code()})"
-                )
-
-            } catch (e: SocketTimeoutException) {
-                Log.e(TAG, "Timeout en carga inicial", e)
-                handleLoadError(
-                    "El servidor está iniciando. Intenta nuevamente."
-                )
-
-            } catch (e: Exception) {
-                Log.e(TAG, "Excepción en carga inicial", e)
-                handleLoadError(
-                    "Revisa tu conexión e intenta de nuevo."
-                )
-            }
-        }
-    }
-
 
     /**
-     * Actualiza los datos del Home mediante la acción de Pull-to-Refresh.
-     * Se diferencia de [loadPetsHome] en que utiliza [isRefreshing] en lugar de [isLoading],
-     * permitiendo que los datos existentes (paseos y consejos) permanezcan visibles en pantalla
-     * mientras se realiza la petición en segundo plano. Si ocurre un fallo, se preservan los datos
-     * anteriores y se notifica el error mediante un Snackbar.
+     * Usa la sesión autenticada para saludar por nombre y consulta las fotos privadas registradas
+     * en el perfil de cada mascota. Si cambia la cuenta, deja de mostrar las fotos anteriores.
      */
-    fun refreshPetsHome() {
-        // Previene peticiones simultáneas si ya se está actualizando o cargando inicialmente
-        if (_uiState.value.isRefreshing || _uiState.value.isLoading) return
-
-        viewModelScope.launch {
-            // Activamos isRefreshing sin alterar el contenido actual (walks y tips se conservan)
-            _uiState.update {
-                it.copy(
-                    isRefreshing = true,
+    private fun refreshProfile(manual: Boolean) {
+        if (profileJob?.isActive == true) return
+        profileJob = viewModelScope.launch {
+            val session = preferences.pawlySession()
+            val name = session?.usuario?.nombre?.trim()?.takeIf(String::isNotBlank)
+                ?: preferences.username()?.trim()?.takeIf {
+                    session == null && preferences.isLoggedIn() && it.isNotBlank()
+                }
+            val currentAccount = session?.usuario?.id
+            val changedAccount = account != currentAccount
+            account = currentAccount
+            if (changedAccount) preferredPetId = null
+            _uiState.update { current ->
+                current.copy(
+                    ownerName = name,
+                    pets = if (changedAccount) emptyList() else current.pets,
+                    headerPet = if (changedAccount) null else current.headerPet,
+                    isRefreshing = manual && session != null,
                     refreshError = null
                 )
             }
+            if (session == null) return@launch
 
             try {
-                // Reutilizamos el mismo servicio de red (getPetsHome) para obtener los datos actualizados
-                val response = petsService.getPetsHome()
-
-                apiWalks = response.walks
-                val allWalks = getAllWalks()
-                // Si la petición es exitosa, actualizamos la información y ocultamos el indicador de refresco
-                _uiState.update {
-                    it.copy(
-                        isRefreshing = false,
-                        walks = allWalks,
-                        tips = response.tips
-                    )
+                val pets = petsRepository.list(session.token)
+                // El vínculo de Salud es una selección del usuario y solo aplica a esta cuenta.
+                preferredPetId = withContext(Dispatchers.IO) {
+                    runCatching {
+                        HealthRepository(appContext, "pawly:${session.usuario.id}").syncMarker()?.petId
+                    }.getOrNull()
                 }
-            } catch (e: Exception) {
-                // Registramos los detalles técnicos del error en Logcat para diagnóstico durante el desarrollo
-                Log.e(TAG, "Error al actualizar los datos en Pull-to-Refresh", e)
-
-                // Si ocurre un error, ocultamos el indicador de refresco y mostramos el mensaje en el Snackbar,
-                // preservando intactos los datos previamente cargados ([walks] y [tips] no se modifican).
-                _uiState.update {
-                    it.copy(
-                        isRefreshing = false,
-                        refreshError = "No se pudo actualizar la información. Inténtalo de nuevo."
-                    )
+                if (preferences.pawlySession()?.usuario?.id != currentAccount) return@launch
+                _uiState.update { current ->
+                    current.copy(pets = pets, headerPet = headerPet(pets, current.walks.mapNotNull { it.petId }))
                 }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w("PetsHomeViewModel", "No se pudieron actualizar las fotos de las mascotas", error)
+                if (manual) _uiState.update { it.copy(refreshError = "No pudimos actualizar las fotos de tus mascotas.") }
+            } finally {
+                _uiState.update { it.copy(isRefreshing = false) }
             }
         }
     }
 
-    /**
-     * Limpia el mensaje de error de actualización para evitar que el Snackbar se dispare repetidamente.
-     */
-    fun clearRefreshError() {
+    /** Prefiere la mascota vinculada en Salud y después una del historial que pertenezca a la cuenta. */
+    private fun headerPet(pets: List<DogIdPet>, walkedIds: List<String>): DogIdPet? {
+        val byId = pets.associateBy(DogIdPet::id)
+        return preferredPetId?.let(byId::get)
+            ?: walkedIds.firstNotNullOfOrNull { byId[it] }
+            ?: pets.minByOrNull { it.nombre.lowercase() }
+    }
+
+    /** Lee el recurso una vez por sesión de Inicio. Si falla, el resto del panel sigue disponible. */
+    private suspend fun loadDailyTips() {
+        tips = try {
+            withContext(Dispatchers.IO) {
+                appContext.assets.open("consejos_inicio.json").bufferedReader(Charsets.UTF_8).use { reader ->
+                    Gson().fromJson(reader, Array<DailyCareTip>::class.java)?.toList().orEmpty()
+                }
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.w("PetsHomeViewModel", "No se pudo leer el recurso de consejos", error)
+            emptyList()
+        }
+        _uiState.update { it.copy(tip = dailyCareTip(tips, date)) }
+    }
+
+    /** Al cambiar de día o zona, vuelve a ordenar el historial y recalcula las barras y el consejo. */
+    private fun updateDate(now: ZonedDateTime) {
+        val today = now.toLocalDate()
+        if (date == today && zone == now.zone) return
+        date = today
+        zone = now.zone
         _uiState.update {
-            it.copy(refreshError = null)
+            val walks = orderedWalks(it.walks, zone)
+            it.copy(walks = walks, activity = weeklyActivity(walks, date, zone), tip = dailyCareTip(tips, date))
         }
     }
 
+    /** Limpia el mensaje de error de actualización para evitar que el Snackbar se dispare repetidamente. */
+    fun clearRefreshError() {
+        _uiState.update { it.copy(refreshError = null) }
+    }
 }
