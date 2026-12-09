@@ -23,6 +23,8 @@ class SessionPreferences(context: Context) {
     private val pawlyPreferences by lazy { AppPreferences(context, "pawly_graphql_credentials") }
     private val gson = Gson()
 
+    internal val biometricCredentials = BiometricCredentials(context)
+
     fun saveSession(
         access: String,
         refresh: String,
@@ -76,8 +78,7 @@ class SessionPreferences(context: Context) {
         appPreferences.getString(KEY_BIOMETRIC_ENABLED) == "true"
 
     fun hasAskedBiometric(): Boolean =
-        appPreferences.getString(KEY_BIOMETRIC_ASKED) == "true" && isBiometricEnabled()
-
+        appPreferences.getString(KEY_BIOMETRIC_ASKED) == "true"
     fun setBiometricEnabled(enabled: Boolean) {
         appPreferences.putString(KEY_BIOMETRIC_ENABLED, if (enabled) "true" else "false")
         appPreferences.putString(KEY_BIOMETRIC_ASKED, "true")

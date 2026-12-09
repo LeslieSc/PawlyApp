@@ -101,6 +101,7 @@ dependencies {
     implementation(libs.lottie.compose)
 
     // RETROFIT Y GSON
+
     testImplementation(libs.junit)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     androidTestImplementation(platform(libs.androidx.compose.bom))
