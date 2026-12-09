@@ -21,6 +21,7 @@ val mapsApiKey =
     localProperties.getProperty("MAPS_API_KEY") ?: ""
 
 val pawlyGraphQlUrl = localProperties.getProperty("PAWLY_GRAPHQL_URL").orEmpty().trim()
+    .ifBlank { "https://bdpawlyapp.onrender.com/" }
 fun buildConfigString(value: String): String = "\""
     .plus(value.replace("\\", "\\\\").replace("\"", "\\\""))
     .plus("\"")
