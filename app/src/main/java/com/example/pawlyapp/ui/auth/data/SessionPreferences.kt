@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Base64
 import com.example.pawlyapp.common.preferences.AppPreferences
 import com.example.pawlyapp.ui.auth.model.UserDto
+import com.example.pawlyapp.ui.auth.network.PawlyAccount
 import com.example.pawlyapp.ui.auth.network.PawlySession
 import com.google.gson.Gson
 import com.google.gson.JsonParser
@@ -67,6 +68,25 @@ class SessionPreferences(context: Context) {
     }.getOrNull()
 
     internal fun pawlySession(): PawlySession? = storedPawlySession()?.takeUnless { isExpired(it.token) }
+
+    internal fun clearExpiredPawlySession(): Boolean {
+        val current = storedPawlySession() ?: return false
+        return isExpired(current.token) && clearPawlySession(current.token)
+    }
+
+    // Una respuesta tardía solo puede escribir en la sesión que originó la solicitud.
+    internal fun updatePawlyAccount(token: String, account: PawlyAccount): Boolean {
+        val current = storedPawlySession() ?: return false
+        if (current.token != token || current.usuario.id != account.id) return false
+        pawlyPreferences.putString(KEY_PAWLY_SESSION, gson.toJson(current.copy(usuario = account)))
+        return true
+    }
+
+    internal fun clearPawlySession(token: String): Boolean {
+        if (storedPawlySession()?.token != token) return false
+        pawlyPreferences.remove(KEY_PAWLY_SESSION)
+        return true
+    }
 
     fun healthAccountKey(): String = storedPawlySession()?.let { "pawly:${it.usuario.id}" }
         ?: if (!refreshToken().isNullOrBlank()) username().orEmpty() else ""

@@ -11,7 +11,20 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.compose.foundation.BorderStroke
+import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import com.example.pawlyapp.ui.auth.view.EmailVerificationContent
+import com.example.pawlyapp.ui.components.PawLoaderOverlay
+import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.model.PersonalProfileDraft
+import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.model.PersonalProfileState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -33,6 +46,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +66,7 @@ import androidx.compose.material.icons.filled.Face
 @Composable
 fun HomePersonalinformationView(
     onLogout: () -> Unit,
+    onLoginRequired: (String) -> Unit,
     onDogId: (() -> Unit)? = null,
     onMascotas: (() -> Unit)? = null,
     onAlertas: (() -> Unit)? = null,
@@ -60,13 +75,45 @@ fun HomePersonalinformationView(
     )
 ) {
     val context = LocalContext.current
-    val profile = homeViewModel.readProfile()
+    val profileState by homeViewModel.profileState.collectAsState()
+    val profile = profileState.profile
+    var changeEmail by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(profileState.loginMessage) {
+        profileState.loginMessage?.let { message ->
+            homeViewModel.resetProfile()
+            onLoginRequired(message)
+        }
+    }
 
     val isBiometricEnabled by
     homeViewModel.isBiometricEnabled.collectAsState()
 
     LaunchedEffect(Unit) {
         homeViewModel.refreshBiometricState()
+        homeViewModel.loadProfile()
+    }
+
+    profileState.draft?.let { draft ->
+        EditProfileScreen(
+            state = profileState,
+            draft = draft,
+            onDraftChange = homeViewModel::updateProfileDraft,
+            onSave = homeViewModel::saveProfile,
+            onCancel = homeViewModel::cancelProfileEdit
+        )
+        return
+    }
+    if (changeEmail) {
+        ChangeEmailScreen(
+            state = profileState,
+            viewModel = homeViewModel,
+            onCancel = {
+                homeViewModel.cancelEmailChange()
+                changeEmail = false
+            }
+        )
+        return
     }
 
     val isBiometricAvailable = remember(context) {
@@ -205,7 +252,7 @@ fun HomePersonalinformationView(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
@@ -220,7 +267,7 @@ fun HomePersonalinformationView(
             ) {
                 Icon(
                     imageVector = Icons.Default.Person,
-                    contentDescription = "Foto de perfil",
+                    contentDescription = "Avatar predeterminado",
                     tint = primaryBrown,
                     modifier = Modifier.size(40.dp)
                 )
@@ -255,21 +302,35 @@ fun HomePersonalinformationView(
                     )
                 }
 
-                OutlinedButton(
-                    onClick = {
-                        // TODO: Editar perfil
-                    },
-                    border = BorderStroke(
-                        1.dp,
-                        primaryBrown
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = primaryBrown
-                    )
-                ) {
-                    Text("Editar mi perfil")
+                if (profile.isPawlyAccount) {
+                    Text("Teléfono: ${profile.phone?.takeIf { it.isNotBlank() } ?: "Sin registrar"}")
+                    Text("Ciudad: ${profile.city?.takeIf { it.isNotBlank() } ?: "Sin registrar"}")
                 }
             }
+        }
+
+        if (profile.isPawlyAccount) {
+            Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = homeViewModel::startProfileEdit,
+                enabled = profileState.loaded && !profileState.busy,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF633659),
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Editar mi perfil")
+            }
+        }
+        if (profileState.busy) {
+            Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
+                PawLoaderOverlay()
+            }
+        }
+        ProfileFeedback(profileState.error, profileState.success)
+        if (profile.isPawlyAccount && !profileState.loaded && profileState.error != null) {
+            TextButton(onClick = homeViewModel::loadProfile) { Text("Reintentar") }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -331,6 +392,22 @@ fun HomePersonalinformationView(
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                }
+
+                if (profileState.loaded && !profileState.busy) {
+                    ProfileOption(
+                        icon = Icons.Default.Email,
+                        title = "Cambiar correo electrónico",
+                        subtitle = "Verifica una nueva dirección de correo.",
+                        onClick = {
+                            homeViewModel.clearProfileFeedback()
+                            changeEmail = true
+                        }
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
                         color = MaterialTheme.colorScheme.outlineVariant
                     )
                 }
@@ -600,7 +677,11 @@ fun HomePersonalinformationView(
         // ==========================
 
         Button(
-            onClick = onLogout,
+            onClick = {
+                homeViewModel.resetProfile()
+                onLogout()
+            },
+            enabled = !profileState.busy,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
@@ -616,5 +697,198 @@ fun HomePersonalinformationView(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun ProfileFeedback(error: String?, success: String? = null) {
+    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    success?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+}
+
+@Composable
+private fun ProfileField(
+    value: String,
+    onChange: (String) -> Unit,
+    label: String,
+    enabled: Boolean,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        singleLine = true,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType)
+    )
+}
+
+@Composable
+internal fun EditProfileScreen(
+    state: PersonalProfileState,
+    draft: PersonalProfileDraft,
+    onDraftChange: (PersonalProfileDraft) -> Unit,
+    onSave: () -> Unit,
+    onCancel: () -> Unit
+) {
+    ProfileFormScreen("Editar información personal", state.busy, onCancel) {
+        ProfileField(draft.name, { onDraftChange(draft.copy(name = it)) }, "Nombre", !state.busy)
+        ProfileField(draft.phone, { onDraftChange(draft.copy(phone = it)) }, "Teléfono", !state.busy, KeyboardType.Phone)
+        ProfileField(draft.city, { onDraftChange(draft.copy(city = it)) }, "Ciudad", !state.busy)
+        ProfileFeedback(state.error)
+        Button(onClick = onSave, enabled = state.canSaveChanges, modifier = Modifier.fillMaxWidth()) {
+            Text("Guardar cambios")
+        }
+        OutlinedButton(onClick = onCancel, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+            Text("Cancelar")
+        }
+    }
+}
+
+@Composable
+private fun ChangeEmailScreen(
+    state: PersonalProfileState,
+    viewModel: HomePersonalinformationViewModel,
+    onCancel: () -> Unit
+) {
+    val target = state.newEmail
+    var askPasswordForResend by remember { mutableStateOf(false) }
+    if (target != null && !askPasswordForResend) {
+        BackHandler { if (!state.busy) onCancel() }
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            ProfileFormBack(state.busy, onCancel)
+            Box(Modifier.weight(1f)) {
+                EmailVerificationContent(
+                    email = target,
+                    code = state.code,
+                    expiresIn = state.expiresIn,
+                    resendIn = state.resendIn,
+                    busy = state.busy,
+                    success = state.success,
+                    error = state.error ?: if (state.confirmIn > 0) {
+                        "Podrás verificar en ${state.confirmIn} s."
+                    } else null,
+                    cancelLabel = "Cancelar",
+                    onCodeChange = viewModel::setCode,
+                    onConfirm = viewModel::confirmEmail,
+                    onResend = { askPasswordForResend = true },
+                    onCancel = onCancel,
+                    canConfirm = state.confirmIn == 0
+                )
+            }
+        }
+    } else {
+        EmailPasswordScreen(
+            state = state,
+            resend = target != null,
+            onCancel = { if (target == null) onCancel() else askPasswordForResend = false },
+            onSubmit = { email, password ->
+                askPasswordForResend = false
+                viewModel.sendEmailCode(email, password)
+            }
+        )
+    }
+}
+
+@Composable
+private fun ProfileFormBack(busy: Boolean, onBack: () -> Unit) {
+    IconButton(onClick = onBack, enabled = !busy, modifier = Modifier.padding(start = 12.dp)) {
+        Icon(
+            Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = "Regresar",
+            tint = MaterialTheme.colorScheme.onBackground
+        )
+    }
+}
+
+@Composable
+private fun ProfileFormScreen(
+    title: String,
+    busy: Boolean,
+    onBack: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    BackHandler { if (!busy) onBack() }
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
+        Column(Modifier.fillMaxSize()) {
+            ProfileFormBack(busy, onBack)
+            Column(
+                Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(24.dp)
+            ) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        content()
+                    }
+                }
+            }
+        }
+        if (busy) PawLoaderOverlay()
+    }
+}
+
+@Composable
+internal fun EmailPasswordScreen(
+    state: PersonalProfileState,
+    resend: Boolean,
+    onCancel: () -> Unit,
+    onSubmit: (String, String) -> Unit
+) {
+    var email by remember { mutableStateOf("") }
+    // La contraseña se conserva solo en memoria mientras se completa el formulario.
+    var password by remember { mutableStateOf("") }
+    var visible by remember { mutableStateOf(false) }
+    ProfileFormScreen(
+        if (resend) "Reenviar código" else "Cambiar correo electrónico",
+        state.busy,
+        onCancel
+    ) {
+        if (!resend) {
+            Text("Correo actual: ${state.profile.email.orEmpty()}")
+            ProfileField(email, { email = it }, "Nuevo correo", !state.busy, KeyboardType.Email)
+        }
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text("Contraseña actual") },
+            enabled = !state.busy,
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                IconButton(onClick = { visible = !visible }, enabled = !state.busy) {
+                    Icon(
+                        if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                        contentDescription = if (visible) "Ocultar contraseña" else "Mostrar contraseña"
+                    )
+                }
+            }
+        )
+        if (!resend) ProfileFeedback(state.error)
+        if (state.resendIn > 0) Text("Podrás solicitar otro código en ${state.resendIn} s.")
+        Button(
+            onClick = {
+                val currentPassword = password
+                password = ""
+                visible = false
+                onSubmit(email, currentPassword)
+            },
+            enabled = !state.busy && state.resendIn == 0 && password.isNotEmpty() &&
+                (resend || email.isNotBlank()),
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Enviar código de verificación") }
+        OutlinedButton(onClick = onCancel, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+            Text("Cancelar")
+        }
     }
 }

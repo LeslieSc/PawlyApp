@@ -22,6 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -59,6 +62,7 @@ import com.example.pawlyapp.ui.tracker.homeTracker.view.HomeTrackerView
 import com.example.pawlyapp.ui.tracker.reminders.WalkRemindersView
 
 import com.example.pawlyapp.ui.auth.view.RegisterScreenView
+import com.example.pawlyapp.ui.auth.view.ForgotPasswordScreenView
 
 // ========================================
 // RUTA DE API
@@ -129,6 +133,7 @@ private val TABS = listOf(
 fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}) {
 
     val rootNavController = rememberNavController()
+    var loginMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
 
@@ -188,7 +193,9 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
         composable("login") {
 
             LoginScreenView(
+                sessionMessage = loginMessage,
                 onLoginSuccess = {
+                    loginMessage = null
 
                     rootNavController.navigate("tabs") {
 
@@ -201,6 +208,9 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
                     rootNavController.navigate("register"){
                         launchSingleTop =true
                     }
+                },
+                onForgotPasswordClick = {
+                    rootNavController.navigate("forgot_password") { launchSingleTop = true }
                 }
             )
         }
@@ -226,6 +236,10 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
         // PANTALLAS CON BARRA INFERIOR
         // ====================================
 
+        composable("forgot_password") {
+            ForgotPasswordScreenView(onBackToLogin = { rootNavController.popBackStack() })
+        }
+
         composable("tabs") {
 
             val logoutViewModel: LogoutViewModel =
@@ -234,6 +248,14 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
             TabsScaffold(
                 abrirAlertas = abrirAlertas,
                 alAbrirAlertas = alAbrirAlertas,
+                onLoginRequired = { message ->
+                    // El JWT ya se revocó o expiró. Elimina las rutas autenticadas.
+                    loginMessage = message
+                    rootNavController.navigate("login") {
+                        popUpTo("tabs") { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
                 onLogout = {
 
                     logoutViewModel.logout {
@@ -259,7 +281,8 @@ fun AppNavigation(abrirAlertas: Boolean = false, alAbrirAlertas: () -> Unit = {}
 private fun TabsScaffold(
     abrirAlertas: Boolean,
     alAbrirAlertas: () -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onLoginRequired: (String) -> Unit
 ) {
 
     val navController = rememberNavController()
@@ -430,6 +453,7 @@ private fun TabsScaffold(
 
                 HomePersonalinformationView(
                     onLogout = onLogout,
+                    onLoginRequired = onLoginRequired,
                     onDogId = { navController.navigate("dog-id") { launchSingleTop = true } },
                     onMascotas = if (cuentaPawly) ({ navController.navigate("mis-mascotas") { launchSingleTop = true } }) else null,
                     onAlertas = if (cuentaPawly) ({ navController.navigate("alertas-extravios") { launchSingleTop = true } }) else null

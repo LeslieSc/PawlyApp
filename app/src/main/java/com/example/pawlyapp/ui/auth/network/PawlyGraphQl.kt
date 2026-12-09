@@ -6,9 +6,11 @@ package com.example.pawlyapp.ui.auth.network
 // ==========================
 
 import android.os.Build
+import android.util.Log
 import com.example.pawlyapp.BuildConfig
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.google.gson.JsonParseException
 
 // Cliente HTTP
 import okhttp3.HttpUrl
@@ -39,7 +41,10 @@ import java.util.concurrent.TimeUnit
 internal data class PawlyAccount(
     val id: String,
     val nombre: String,
-    val correo: String
+    val correo: String,
+    val telefono: String? = null,
+    val ciudad: String? = null,
+    val correoVerificado: Boolean? = null
 )
 
 // Sesión recibida al iniciar sesión
@@ -68,7 +73,7 @@ internal class PawlyGraphQlError(
 // MODELOS DE REGISTRO
 // ==========================
 
-// Respuesta del servidor al solicitar un registro
+// Respuesta al solicitar un registro
 internal data class InicioRegistro(
 
     // Indica si la solicitud fue aceptada
@@ -84,10 +89,10 @@ internal data class InicioRegistro(
     val ticketRegistro: String
 )
 
-// Respuesta al verificar el código de registro
+// Respuesta al verificar el correo electrónico
 internal data class ResultadoRegistro(
 
-    // Indica si el registro se completó correctamente
+    // Indica si el registro fue completado
     val aceptado: Boolean
 )
 
@@ -106,10 +111,80 @@ internal data class EnvioCodigoCuenta(
 
 
 // ==========================
+// MODELOS DE RECUPERACIÓN
+// ==========================
+
+// Respuesta al verificar el código de recuperación
+internal data class AutorizacionRecuperacion(
+
+    // Autorización temporal para cambiar la contraseña
+    val autorizacion: String,
+
+    // Tiempo de vigencia de la autorización
+    val expiraEnSegundos: Int
+)
+
+// Respuesta al actualizar las credenciales
+internal data class CredencialActualizada(
+
+    // Indica si se requiere iniciar sesión nuevamente
+    val requiereNuevoLogin: Boolean
+)
+
+
+// ==========================
 // CLIENTE GRAPHQL
 // ==========================
 
+internal data class CambioCorreoConfirmado(val requiereNuevoLogin: Boolean)
+
 internal object PawlyGraphQl {
+    private const val camposPerfil = "id nombre correo telefono ciudad correoVerificado"
+
+    // Las operaciones privadas reutilizan el transporte que adjunta el JWT como Bearer.
+    suspend fun me(token: String): PawlyAccount = request(
+        "query MiPerfil { me { $camposPerfil } }",
+        "me", PawlyAccount::class.java, token
+    )
+
+    suspend fun actualizarPerfil(token: String, input: Map<String, String>): PawlyAccount = request(
+        """
+        mutation ActualizarPerfil(${'$'}input: ActualizarPerfilInput!) {
+            actualizarPerfil(input: ${'$'}input) { $camposPerfil }
+        }
+        """.trimIndent(),
+        "actualizarPerfil", PawlyAccount::class.java, token, mapOf("input" to input)
+    )
+
+    suspend fun solicitarCambioCorreo(
+        token: String, nuevoCorreo: String, passwordActual: String
+    ): EnvioCodigoCuenta = request(
+        """
+        mutation SolicitarCambioCorreo(${'$'}nuevoCorreo: String!, ${'$'}passwordActual: String!) {
+            solicitarCambioCorreo(nuevoCorreo: ${'$'}nuevoCorreo, passwordActual: ${'$'}passwordActual) {
+                aceptado expiraEnSegundos reenvioEnSegundos
+            }
+        }
+        """.trimIndent(),
+        "solicitarCambioCorreo", EnvioCodigoCuenta::class.java, token,
+        mapOf("nuevoCorreo" to nuevoCorreo, "passwordActual" to passwordActual)
+    )
+
+    suspend fun confirmarCambioCorreo(
+        token: String, nuevoCorreo: String, codigo: String
+    ): CambioCorreoConfirmado = request(
+        """
+        mutation ConfirmarCambioCorreo(${'$'}nuevoCorreo: String!, ${'$'}codigo: String!) {
+            confirmarCambioCorreo(nuevoCorreo: ${'$'}nuevoCorreo, codigo: ${'$'}codigo) {
+                requiereNuevoLogin
+            }
+        }
+        """.trimIndent(),
+        "confirmarCambioCorreo", CambioCorreoConfirmado::class.java, token,
+        mapOf("nuevoCorreo" to nuevoCorreo, "codigo" to codigo)
+    )
+
+
 
     // ==========================
     // CONFIGURACIÓN DEL SERVIDOR
@@ -131,7 +206,7 @@ internal object PawlyGraphQl {
         .toHttpUrlOrNull()
         ?.takeIf { url ->
 
-            // Permite HTTP local únicamente en modo DEBUG
+            // Permite HTTP local únicamente en DEBUG
             val allowLocalHttp =
                 BuildConfig.DEBUG && url.host in localHosts
 
@@ -146,7 +221,7 @@ internal object PawlyGraphQl {
     val isConfigured: Boolean
         get() = endpoint != null
 
-    // Convierte objetos Kotlin a JSON y viceversa
+    // Conversión entre objetos Kotlin y JSON
     private val gson = Gson()
 
 
@@ -173,7 +248,7 @@ internal object PawlyGraphQl {
 
     private interface GraphQlService {
 
-        // Todas las operaciones GraphQL utilizan POST
+        // Todas las operaciones utilizan POST
         @POST
         suspend fun execute(
 
@@ -314,14 +389,15 @@ internal object PawlyGraphQl {
     // VISTA PREVIA DE PLACAS QR
     // ==========================
 
-    // Función existente para consultar una placa
-    // pública en el entorno local de desarrollo.
+    // Permite consultar una placa pública
+    // en el entorno local de desarrollo.
     fun localPublicPreview(id: String): String? {
 
         val actual = endpoint ?: return null
 
         // Solo permite esta función en desarrollo local
-        if (!BuildConfig.DEBUG ||
+        if (
+            !BuildConfig.DEBUG ||
             actual.host !in localHosts
         ) {
             return null
@@ -434,7 +510,7 @@ internal object PawlyGraphQl {
 
 
     // ==========================
-    // REENVIAR CÓDIGO
+    // REENVIAR CÓDIGO DE REGISTRO
     // ==========================
 
     // Solicita un nuevo código de verificación.
@@ -469,6 +545,146 @@ internal object PawlyGraphQl {
             // Identificador temporal del registro
             variables = mapOf(
                 "ticketRegistro" to ticketRegistro
+            )
+        )
+    }
+
+
+    // ==========================
+    // SOLICITAR RECUPERACIÓN
+    // ==========================
+
+    // Solicita un código para recuperar la contraseña.
+    // También permite reenviar el código.
+    suspend fun solicitarRecuperacionPassword(
+        correo: String
+    ): EnvioCodigoCuenta {
+
+        return request(
+
+            // Mutación de recuperación de contraseña
+            document = """
+                mutation SolicitarRecuperacionPassword(
+                    ${'$'}correo: String!
+                ) {
+                    solicitarRecuperacionPassword(
+                        correo: ${'$'}correo
+                    ) {
+                        aceptado
+                        expiraEnSegundos
+                        reenvioEnSegundos
+                    }
+                }
+            """.trimIndent(),
+
+            // Campo de respuesta
+            field = "solicitarRecuperacionPassword",
+
+            // Reutiliza el modelo de envío de códigos
+            type = EnvioCodigoCuenta::class.java,
+
+            // No requiere iniciar sesión
+            token = null,
+
+            // Correo electrónico del usuario
+            variables = mapOf(
+                "correo" to correo.trim().lowercase()
+            )
+        )
+    }
+
+
+    // ==========================
+    // VERIFICAR CÓDIGO
+    // DE RECUPERACIÓN
+    // ==========================
+
+    // Valida el código recibido por correo.
+    // Si es correcto, devuelve una autorización
+    // temporal para restablecer la contraseña.
+    suspend fun verificarCodigoRecuperacion(
+        correo: String,
+        codigo: String
+    ): AutorizacionRecuperacion {
+
+        return request(
+
+            // Mutación de verificación
+            document = """
+                mutation VerificarCodigoRecuperacion(
+                    ${'$'}correo: String!,
+                    ${'$'}codigo: String!
+                ) {
+                    verificarCodigoRecuperacion(
+                        correo: ${'$'}correo,
+                        codigo: ${'$'}codigo
+                    ) {
+                        autorizacion
+                        expiraEnSegundos
+                    }
+                }
+            """.trimIndent(),
+
+            // Campo de respuesta
+            field = "verificarCodigoRecuperacion",
+
+            // Modelo de autorización temporal
+            type = AutorizacionRecuperacion::class.java,
+
+            // Operación pública
+            token = null,
+
+            // Correo y código de seis dígitos
+            variables = mapOf(
+                "correo" to correo.trim().lowercase(),
+                "codigo" to codigo
+            )
+        )
+    }
+
+
+    // ==========================
+    // RESTABLECER CONTRASEÑA
+    // ==========================
+
+    // Utiliza la autorización temporal para guardar
+    // la nueva contraseña del usuario.
+    // El backend revoca las sesiones anteriores.
+    suspend fun restablecerPassword(
+        autorizacion: String,
+        nuevaPassword: String
+    ): CredencialActualizada {
+
+        return request(
+
+            // Mutación para actualizar la contraseña
+            document = """
+                mutation RestablecerPassword(
+                    ${'$'}autorizacion: String!,
+                    ${'$'}nuevaPassword: String!
+                ) {
+                    restablecerPassword(
+                        autorizacion: ${'$'}autorizacion,
+                        nuevaPassword: ${'$'}nuevaPassword
+                    ) {
+                        requiereNuevoLogin
+                    }
+                }
+            """.trimIndent(),
+
+            // Campo de respuesta
+            field = "restablecerPassword",
+
+            // Modelo de credenciales actualizadas
+            type = CredencialActualizada::class.java,
+
+            // No requiere token de sesión
+            token = null,
+
+            // Autorización temporal y contraseña nueva
+            variables = mapOf(
+                "autorizacion" to autorizacion,
+                "nuevaPassword" to nuevaPassword
             )
         )
     }
@@ -571,118 +787,76 @@ internal object PawlyGraphQl {
         val url = endpoint
             ?: throw PawlyGraphQlError("CONFIGURATION")
 
-        // Ejecuta la solicitud HTTP
-        val response = service.execute(
-            url,
-            token?.let { "Bearer $it" },
-            GraphQlRequest(document, variables)
-        )
-
-
-        // ==========================
-        // ERRORES HTTP
-        // ==========================
-
-        if (!response.isSuccessful) {
-
-            // Obtiene un tiempo de espera si HTTP lo incluye
-            val retryAfter = response.headers()["Retry-After"]
-                ?.toIntOrNull()
-
-            // Libera los recursos de la respuesta
-            response.errorBody()?.close()
-
-            // Identifica el código HTTP recibido
-            throw PawlyGraphQlError(
-
-                code = when (response.code()) {
-
-                    401 -> "UNAUTHENTICATED"
-
-                    403 -> "FORBIDDEN"
-
-                    429 -> "RATE_LIMITED"
-
-                    503 -> "SERVICE_UNAVAILABLE"
-
-                    else -> null
-                },
-
-                retryAfter = retryAfter
-            )
+        val diagnose = BuildConfig.DEBUG && field in profileOperations
+        // Solo metadatos fijos. No se registran cabeceras, documentos, variables ni mensajes del servidor.
+        if (diagnose) Log.d("PawlyPerfil", "operacion=$field fase=envio autenticada=${token != null}")
+        val response = try {
+            service.execute(url, token?.let { "Bearer $it" }, GraphQlRequest(document, variables))
+        } catch (error: JsonParseException) {
+            if (diagnose) Log.w("PawlyPerfil", "operacion=$field fase=decodificar_http")
+            if (field in profileOperations) throw PawlyGraphQlError("INVALID_RESPONSE")
+            throw error
+        } catch (error: IOException) {
+            if (diagnose) Log.w("PawlyPerfil", "operacion=$field fase=conexion")
+            throw error
         }
 
-
-        // ==========================
-        // RESPUESTA DEL SERVIDOR
-        // ==========================
-
-        val body = response.body()
-            ?: throw PawlyGraphQlError(null)
-
-
-        // ==========================
-        // ERRORES GRAPHQL
-        // ==========================
-
-        // GraphQL puede devolver errores
-        // incluso cuando HTTP responde con 200.
-        val error = body
-            .get("errors")
-            ?.takeIf { it.isJsonArray }
-            ?.asJsonArray
-            ?.firstOrNull()
-            ?.takeIf { it.isJsonObject }
-            ?.asJsonObject
-
-        if (error != null) {
-
-            // Información adicional del error
-            val extensions = error
-                .get("extensions")
-                ?.takeIf { it.isJsonObject }
-                ?.asJsonObject
-
-            // Código de error del backend
-            val code = extensions
-                ?.get("code")
-                ?.takeIf { it.isJsonPrimitive }
-                ?.asString
-
-            // Tiempo de espera para reintentar
-            val retryAfter = extensions
-                ?.get("retryAfter")
-                ?.takeIf { it.isJsonPrimitive }
-                ?.asString
-                ?.toIntOrNull()
-
-            // Envía el error al ViewModel
-            throw PawlyGraphQlError(
-                code = code,
-                retryAfter = retryAfter
-            )
+        val status = response.code()
+        val headerRetryAfter = response.headers()["Retry-After"]?.toIntOrNull()
+        val profileOperation = field in profileOperations
+        val body = if (response.isSuccessful) {
+            response.body()
+        } else {
+            response.errorBody()?.use { errorBody ->
+                if (profileOperation) runCatching {
+                    gson.fromJson(errorBody.charStream(), JsonObject::class.java)
+                }.getOrNull() else null
+            }
+        }
+        val extensions = body?.get("errors")?.takeIf { it.isJsonArray }?.asJsonArray
+            ?.firstOrNull()?.takeIf { it.isJsonObject }?.asJsonObject
+            ?.let { error ->
+                error.get("extensions")?.takeIf { it.isJsonObject }?.asJsonObject ?: JsonObject()
+            }
+        val httpCode = when (status) {
+            401 -> "UNAUTHENTICATED"
+            403 -> "FORBIDDEN"
+            429 -> "RATE_LIMITED"
+            503 -> "SERVICE_UNAVAILABLE"
+            else -> null
+        }
+        if (!response.isSuccessful || extensions != null) {
+            val serverCode = extensions?.get("code")?.takeIf { it.isJsonPrimitive }?.asString
+            val code = if (profileOperation) {
+                serverCode?.takeIf { it in profileErrorCodes } ?: httpCode ?: "REQUEST_REJECTED"
+            } else serverCode ?: httpCode
+            val retryAfter = extensions?.get("retryAfter")?.takeIf { it.isJsonPrimitive }
+                ?.asString?.toIntOrNull() ?: headerRetryAfter
+            if (diagnose) Log.w("PawlyPerfil", "operacion=$field fase=rechazo http=$status codigo=$code")
+            throw PawlyGraphQlError(code, retryAfter)
         }
 
-
-        // ==========================
-        // PROCESAR DATOS
-        // ==========================
-
-        // Comprueba que exista un objeto data válido
-        val dataObject = body
-            .get("data")
-            ?.takeIf { it.isJsonObject }
-            ?.asJsonObject
-            ?: throw PawlyGraphQlError(null)
-
-        // Obtiene el resultado solicitado
-        val data = dataObject
-            .get(field)
-            ?.takeUnless { it.isJsonNull }
-            ?: throw PawlyGraphQlError(null)
-
-        // Convierte el JSON en el modelo Kotlin
-        return gson.fromJson(data, type)
-            ?: throw PawlyGraphQlError(null)
+        val data = body?.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+            ?.get(field)?.takeUnless { it.isJsonNull }
+        val decoded = try {
+            data?.let { gson.fromJson(it, type) }
+        } catch (error: JsonParseException) {
+            if (!profileOperation) throw error
+            null
+        }
+        if (decoded == null) {
+            if (diagnose) Log.w("PawlyPerfil", "operacion=$field fase=decodificar_datos http=$status")
+            throw PawlyGraphQlError(if (profileOperation) "INVALID_RESPONSE" else null)
+        }
+        if (diagnose) Log.d("PawlyPerfil", "operacion=$field fase=respuesta http=$status")
+        return decoded
     }
+
+    private val profileOperations = setOf("me", "actualizarPerfil", "solicitarCambioCorreo", "confirmarCambioCorreo")
+    private val profileErrorCodes = setOf(
+        "UNAUTHENTICATED", "FORBIDDEN", "RATE_LIMITED", "SERVICE_UNAVAILABLE",
+        "INVALID_CREDENTIALS", "EMAIL_UNAVAILABLE", "INVALID_CODE", "BAD_USER_INPUT",
+        "STALE_AUTHORIZATION", "GRAPHQL_PARSE_FAILED", "GRAPHQL_VALIDATION_FAILED",
+        "BAD_REQUEST", "INTERNAL_SERVER_ERROR"
+    )
 }
