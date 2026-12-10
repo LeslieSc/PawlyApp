@@ -76,6 +76,7 @@ fun LoginScreenView(
     onRegisterClick: ()-> Unit,
     // Acción para abrir la recuperación de contraseña
     onForgotPasswordClick: () -> Unit,
+    sessionMessage: String? = null,
     viewModel: LoginViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -151,6 +152,11 @@ fun LoginScreenView(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+
+                    sessionMessage?.let { message ->
+                        Text(message, color = primaryBrown, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(12.dp))
+                    }
 
                     // ==========================
                     // LOGO

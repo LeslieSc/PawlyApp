@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 // Modelos de recuperación
 import com.example.pawlyapp.ui.auth.model.ForgotPasswordStep
 import com.example.pawlyapp.ui.auth.model.ForgotPasswordUiState
+import com.example.pawlyapp.ui.auth.model.PasswordRules
 
 // Comunicación con el backend
 import com.example.pawlyapp.ui.auth.network.PawlyGraphQl
@@ -67,9 +68,6 @@ class ForgotPasswordViewModel : ViewModel() {
     private var resendDeadline = 0L
     private var authorizationDeadline = 0L
 
-    // Caracteres especiales permitidos por el backend
-    private val specialCharacters =
-        "!@#${'$'}%^&*(),.?\":{}|<>_-+="
 
 
     // ==========================
@@ -404,16 +402,13 @@ class ForgotPasswordViewModel : ViewModel() {
 
         val error = when {
 
-            state.nuevaPassword.length < 8 ->
+            PasswordRules.isTooShort(state.nuevaPassword) ->
                 "La contraseña debe tener al menos 8 caracteres."
 
-            state.nuevaPassword
-                .toByteArray(Charsets.UTF_8).size > 72 ->
+            PasswordRules.isTooLong(state.nuevaPassword) ->
                 "La contraseña es demasiado larga."
 
-            state.nuevaPassword.none {
-                it in specialCharacters
-            } ->
+            PasswordRules.lacksSpecialCharacter(state.nuevaPassword) ->
                 "Incluye al menos un carácter especial válido."
 
             state.confirmPassword.isBlank() ->

@@ -57,6 +57,39 @@ fun VerifyEmailScreenView(
     val uiState by viewModel.uiState.collectAsState()
 
 
+    EmailVerificationContent(
+        email = uiState.correo,
+        code = uiState.codigo,
+        expiresIn = uiState.expiraEnSegundos,
+        resendIn = uiState.reenvioEnSegundos,
+        busy = uiState.isLoading,
+        success = uiState.successMessage,
+        error = uiState.error,
+        cancelLabel = "Regresar al registro",
+        onCodeChange = viewModel::onCodigoChange,
+        onConfirm = viewModel::verificarCorreo,
+        onResend = viewModel::reenviarCodigo,
+        onCancel = viewModel::volverAlRegistro
+    )
+}
+
+// Comparte el formulario y los avisos del código entre registro y cambio de correo.
+@Composable
+internal fun EmailVerificationContent(
+    email: String,
+    code: String,
+    expiresIn: Int,
+    resendIn: Int,
+    busy: Boolean,
+    success: String?,
+    error: String?,
+    cancelLabel: String,
+    onCodeChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onResend: () -> Unit,
+    onCancel: () -> Unit,
+    canConfirm: Boolean = true
+) {
     // ==========================
     // COLORES DEL TEMA
     // ==========================
@@ -85,10 +118,10 @@ fun VerifyEmailScreenView(
     // ==========================
 
     // Convierte los segundos restantes a minutos
-    val minutes = uiState.expiraEnSegundos / 60
+    val minutes = expiresIn / 60
 
     // Obtiene los segundos restantes
-    val seconds = uiState.expiraEnSegundos % 60
+    val seconds = expiresIn % 60
 
     // Formatea el tiempo como MM:SS
     val formattedTime =
@@ -216,8 +249,8 @@ fun VerifyEmailScreenView(
 
                 Text(
 
-                    // Muestra el correo utilizado durante el registro
-                    text = uiState.correo,
+                    // Muestra el destino del código
+                    text = email,
 
                     color = primaryBrown,
 
@@ -238,10 +271,10 @@ fun VerifyEmailScreenView(
                 OutlinedTextField(
 
                     // Código introducido por el usuario
-                    value = uiState.codigo,
+                    value = code,
 
                     // El ViewModel limita la entrada a seis dígitos
-                    onValueChange = viewModel::onCodigoChange,
+                    onValueChange = onCodeChange,
 
                     label = {
                         Text("Código de verificación")
@@ -270,7 +303,7 @@ fun VerifyEmailScreenView(
                         ),
 
                     // Deshabilita el campo durante una solicitud
-                    enabled = !uiState.isLoading,
+                    enabled = !busy,
 
                     colors = OutlinedTextFieldDefaults.colors(
 
@@ -297,7 +330,7 @@ fun VerifyEmailScreenView(
                 // VENCIMIENTO DEL CÓDIGO
                 // ==========================
 
-                if (uiState.expiraEnSegundos > 0) {
+                if (expiresIn > 0) {
 
                     Text(
 
@@ -327,7 +360,7 @@ fun VerifyEmailScreenView(
                 // MENSAJES INFORMATIVOS
                 // ==========================
 
-                uiState.successMessage?.let { message ->
+                success?.let { message ->
 
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -349,7 +382,7 @@ fun VerifyEmailScreenView(
                 // MENSAJES DE ERROR
                 // ==========================
 
-                uiState.error?.let { error ->
+                error?.let { error ->
 
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -377,16 +410,16 @@ fun VerifyEmailScreenView(
 
                     // Ejecuta la mutación de verificación
                     onClick = {
-                        viewModel.verificarCorreo()
+                        onConfirm()
                     },
 
                     // Solamente permite verificar cuando:
                     // - No hay una solicitud activa.
                     // - El código tiene seis dígitos.
                     // - El código todavía no expira.
-                    enabled = !uiState.isLoading &&
-                            uiState.codigo.length == 6 &&
-                            uiState.expiraEnSegundos > 0,
+                    enabled = !busy &&
+                            code.length == 6 &&
+                            expiresIn > 0 && canConfirm,
 
                     modifier = Modifier
                         .fillMaxWidth()
@@ -432,24 +465,24 @@ fun VerifyEmailScreenView(
 
                     // Solicita un nuevo código al servidor
                     onClick = {
-                        viewModel.reenviarCodigo()
+                        onResend()
                     },
 
                     // Solo permite reenviar cuando
                     // termina el tiempo de espera.
-                    enabled = !uiState.isLoading &&
-                            uiState.reenvioEnSegundos == 0
+                    enabled = !busy &&
+                            resendIn == 0
 
                 ) {
 
                     Text(
 
                         text = if (
-                            uiState.reenvioEnSegundos > 0
+                            resendIn > 0
                         ) {
 
                             "Reenviar código en " +
-                                    "${uiState.reenvioEnSegundos} s"
+                                    "${resendIn} s"
 
                         } else {
 
@@ -469,18 +502,18 @@ fun VerifyEmailScreenView(
 
                     // Elimina el ticket local y regresa al formulario
                     onClick = {
-                        viewModel.volverAlRegistro()
+                        onCancel()
                     },
 
-                    enabled = !uiState.isLoading
+                    enabled = !busy
 
                 ) {
 
                     Text(
 
-                        text = "Regresar al registro",
+                        text = cancelLabel,
 
-                        color = if (uiState.isLoading) {
+                        color = if (busy) {
                             textSoft
                         } else {
                             primaryBrown
@@ -498,7 +531,7 @@ fun VerifyEmailScreenView(
         // ==========================
 
         // Reutiliza el componente existente de PawlyApp
-        if (uiState.isLoading) {
+        if (busy) {
 
             PawLoaderOverlay()
         }

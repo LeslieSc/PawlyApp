@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 // Modelos del registro
 import com.example.pawlyapp.ui.auth.model.RegisterStep
 import com.example.pawlyapp.ui.auth.model.RegisterUiState
+import com.example.pawlyapp.ui.auth.model.PasswordRules
 
 // Comunicación con GraphQL
 import com.example.pawlyapp.ui.auth.network.PawlyGraphQl
@@ -64,9 +65,6 @@ class RegisterViewModel : ViewModel() {
     private var expirationDeadline: Long = 0L
     private var resendDeadline: Long = 0L
 
-    // Caracteres especiales permitidos por el backend
-    private val specialCharacters =
-        "!@#${'$'}%^&*(),.?\":{}|<>_-+="
 
 
     // ==========================
@@ -199,15 +197,15 @@ class RegisterViewModel : ViewModel() {
                 "Ingresa un correo electrónico válido."
 
             // Longitud mínima de contraseña
-            state.password.length < 8 ->
+            PasswordRules.isTooShort(state.password) ->
                 "La contraseña debe tener al menos 8 caracteres."
 
             // Longitud máxima admitida por el backend
-            state.password.toByteArray(Charsets.UTF_8).size > 72 ->
+            PasswordRules.isTooLong(state.password) ->
                 "La contraseña es demasiado larga."
 
             // Comprueba los caracteres especiales permitidos
-            state.password.none { it in specialCharacters } ->
+            PasswordRules.lacksSpecialCharacter(state.password) ->
                 "La contraseña debe incluir un carácter especial válido."
 
             // Comprueba la confirmación

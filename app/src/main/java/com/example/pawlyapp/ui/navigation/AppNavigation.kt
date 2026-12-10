@@ -1,6 +1,7 @@
 
 package com.example.pawlyapp.ui.navigation
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.padding
 
 import androidx.compose.material.icons.Icons
@@ -22,12 +23,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import androidx.navigation.compose.NavHost
@@ -55,7 +60,9 @@ import com.example.pawlyapp.ui.breeds.view.BreedsView
 import com.example.pawlyapp.ui.onboarding.data.OnboardingPreferences
 import com.example.pawlyapp.ui.onboarding.view.OnboardingView
 
+import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.ChangePasswordScreen
 import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.view.HomePersonalinformationView
+import com.example.pawlyapp.ui.personalinformation.homePersonalinformation.viewmodel.HomePersonalinformationViewModel
 
 import com.example.pawlyapp.ui.tracker.homeTracker.view.HomeTrackerView
 import com.example.pawlyapp.ui.tracker.reminders.WalkRemindersView
@@ -139,6 +146,15 @@ fun AppNavigation(
 ) {
 
     val rootNavController = rememberNavController()
+    var loginMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    val returnToLogin: (String) -> Unit = { message ->
+        // El JWT ya se revocó o expiró. Elimina las rutas autenticadas.
+        loginMessage = message
+        rootNavController.navigate("login") {
+            popUpTo("tabs") { inclusive = true }
+            launchSingleTop = true
+        }
+    }
 
     val context = LocalContext.current
 
@@ -199,10 +215,9 @@ fun AppNavigation(
         composable("login") {
 
             LoginScreenView(
-
-                // Navega a la pantalla principal
-                // después de iniciar sesión correctamente.
+                sessionMessage = loginMessage,
                 onLoginSuccess = {
+                    loginMessage = null
 
                     rootNavController.navigate("tabs") {
 
@@ -296,6 +311,19 @@ fun AppNavigation(
         // PANTALLAS CON BARRA INFERIOR
         // ====================================
 
+        composable("change-password") {
+            val profileViewModel: HomePersonalinformationViewModel = viewModel(
+                viewModelStoreOwner = LocalActivity.current as FragmentActivity
+            )
+            ChangePasswordScreen(
+                onBack = { rootNavController.popBackStack() },
+                onLoginRequired = { message ->
+                    profileViewModel.resetProfile()
+                    returnToLogin(message)
+                }
+            )
+        }
+
         composable("tabs") {
 
             val logoutViewModel: LogoutViewModel =
@@ -304,7 +332,10 @@ fun AppNavigation(
             TabsScaffold(
                 abrirAlertas = abrirAlertas,
                 alAbrirAlertas = alAbrirAlertas,
-
+                onLoginRequired = returnToLogin,
+                onChangePassword = {
+                    rootNavController.navigate("change-password") { launchSingleTop = true }
+                },
                 onLogout = {
 
                     logoutViewModel.logout {
@@ -331,7 +362,9 @@ fun AppNavigation(
 private fun TabsScaffold(
     abrirAlertas: Boolean,
     alAbrirAlertas: () -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onLoginRequired: (String) -> Unit,
+    onChangePassword: () -> Unit
 ) {
 
     val navController = rememberNavController()
@@ -551,6 +584,8 @@ private fun TabsScaffold(
                 HomePersonalinformationView(
 
                     onLogout = onLogout,
+                    onLoginRequired = onLoginRequired,
+                    onChangePassword = onChangePassword.takeIf { cuentaPawly },
 
                     onDogId = {
 

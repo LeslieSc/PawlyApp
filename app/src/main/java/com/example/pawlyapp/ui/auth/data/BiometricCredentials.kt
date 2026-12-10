@@ -249,6 +249,11 @@ class BiometricCredentials(context: Context) {
     // ELIMINAR CREDENCIALES
     // ==========================
 
+    // El almacén actual tiene un titular. Conserva sus credenciales si es otra cuenta.
+    internal fun clearCredentialsFor(userId: String) {
+        if (ownerId() == userId) clearCredentials()
+    }
+
     fun clearCredentials() {
 
         try {
